@@ -29,7 +29,7 @@ export function AccessSection() {
               BalloAds gives you the tools to launch impactful marketing campaigns with ease.
             </p>
             <p className="ds-body">
-              Whether you&apos;re a startup, an enterprise, or a service provider — reach the right
+              Whether you&apos;re a startup, an enterprise, or a service provider - reach the right
               audience today.
             </p>
           </div>
