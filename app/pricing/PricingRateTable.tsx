@@ -4,12 +4,27 @@
 // on the backoffice Pricing Ladder is shown, one row per volume band and one
 // column per channel, with a "your messages" box that fills in what each
 // channel would cost.
+// With pricingCurrencies on, a picker also shows every figure converted from
+// kwacha at a daily rate (lib/fxRatesApi.ts). Billing stays in kwacha.
 // Styles: app/styles/pages/pricing.css (`.prt-*`).
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
 import { type LadderBand, type LadderPlatform, resolveRate } from "@/lib/pricingLadderTypes";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import {
+  BASE_CURRENCY,
+  availableCurrencies,
+  describeDate,
+  describeRate,
+  findCurrency,
+  formatRate,
+  formatTotal,
+  rateFor,
+  type Currency,
+  type FxRates,
+} from "@/lib/currency";
 
 export type RateTableTab = {
   key: string;
@@ -33,15 +48,10 @@ const MAX_MESSAGES = 1_000_000;
 // The ladder marks an open-ended top band with an end of 0, or a very large one.
 const OPEN_ENDED = 1_000_000;
 
-const count = (n: number) => n.toLocaleString("en-US");
+// The visitor's last pick, so /pricing and /pricing/unlimited agree.
+const CURRENCY_STORAGE_KEY = "balloads.pricing-currency";
 
-function money(symbol: string, value: number) {
-  const rounded = Math.round(value * 100) / 100;
-  return `${symbol}${rounded.toLocaleString("en-US", {
-    minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
+const count = (n: number) => n.toLocaleString("en-US");
 
 function bandLabel(band: LadderBand, index: number, total: number) {
   const open = band.thresholdEnd <= 0 || band.thresholdEnd >= OPEN_ENDED;
@@ -80,16 +90,52 @@ export default function PricingRateTable({
   tabs,
   initialKey,
   currency,
+  fx = null,
 }: {
   tabs: RateTableTab[];
   initialKey: string;
   currency: string;
+  /** Daily rates from kwacha; null hides the currency picker. */
+  fx?: FxRates | null;
 }) {
   const inputId = useId();
+  const currencyId = useId();
   const [activeKey, setActiveKey] = useState(initialKey);
   const [typed, setTyped] = useState(String(DEFAULT_MESSAGES));
 
-  const symbol = currency === "ZMW" || currency === "" ? "K" : currency;
+  // Ladder prices are in the plan currency. Rates are only known from kwacha,
+  // so any other plan currency keeps the table as it is, with no picker.
+  const base: Currency = findCurrency(currency || BASE_CURRENCY) ?? {
+    code: BASE_CURRENCY,
+    symbol: currency,
+    name: currency,
+  };
+  const choices = useMemo(() => availableCurrencies(fx), [fx]);
+  const [pickerOn, setPickerOn] = useState(false);
+  const [shownCode, setShownCode] = useState(base.code);
+  useEffect(() => {
+    if (!isFeatureEnabled("pricingCurrencies")) return;
+    setPickerOn(true);
+    try {
+      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved && choices.some((c) => c.code === saved)) setShownCode(saved as Currency["code"]);
+    } catch {
+      /* storage blocked: start in kwacha */
+    }
+  }, [choices]);
+  const showPicker = pickerOn && base.code === BASE_CURRENCY && choices.length > 1;
+  const shown = (showPicker && choices.find((c) => c.code === shownCode)) || base;
+  const factor = shown.code === base.code ? 1 : (rateFor(fx, shown.code) ?? 1);
+  const converted = shown.code !== base.code;
+
+  function pickCurrency(code: string) {
+    setShownCode(code as Currency["code"]);
+    try {
+      window.localStorage.setItem(CURRENCY_STORAGE_KEY, code);
+    } catch {
+      /* not remembered, still shown */
+    }
+  }
   const tab = tabs.find((t) => t.key === activeKey && !t.href) ?? tabs.find((t) => !t.href);
   const bands = useMemo(
     () => [...(tab?.bands ?? [])].sort((a, b) => a.thresholdStart - b.thresholdStart),
@@ -112,7 +158,7 @@ export default function PricingRateTable({
           ? "-"
           : bands.length === 0 || rate === null
             ? "Contact us"
-            : money(symbol, rate * messages),
+            : formatTotal(shown, rate * messages * factor),
     };
   });
 
@@ -154,22 +200,43 @@ export default function PricingRateTable({
               ),
             )}
           </div>
-          <div className="prt__volume">
-            <label htmlFor={inputId} className="prt__label">
-              Your messages
-            </label>
-            <input
-              id={inputId}
-              className="prt__input"
-              type="number"
-              inputMode="numeric"
-              // min is the step base: 0 keeps the arrow keys on multiples of 250.
-              min={0}
-              max={MAX_MESSAGES}
-              step={250}
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-            />
+          <div className="prt__fields">
+            {showPicker && (
+              <div className="prt__volume">
+                <label htmlFor={currencyId} className="prt__label">
+                  Currency
+                </label>
+                <select
+                  id={currencyId}
+                  className="prt__input prt__select"
+                  value={shown.code}
+                  onChange={(e) => pickCurrency(e.target.value)}
+                >
+                  {choices.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} - {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="prt__volume">
+              <label htmlFor={inputId} className="prt__label">
+                Your messages
+              </label>
+              <input
+                id={inputId}
+                className="prt__input"
+                type="number"
+                inputMode="numeric"
+                // min is the step base: 0 keeps the arrow keys on multiples of 250.
+                min={0}
+                max={MAX_MESSAGES}
+                step={250}
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+              />
+            </div>
           </div>
         </div>
 
@@ -203,13 +270,25 @@ export default function PricingRateTable({
                 <th scope="row">{bandLabel(band, i, bands.length)}</th>
                 {rows.map((row) => (
                   <td key={row.platform} className="prt__num">
-                    {row.rates[i] === null ? "On request" : `${symbol}${row.rates[i]!.toFixed(2)}`}
+                    {row.rates[i] === null ? "On request" : formatRate(shown, row.rates[i]! * factor)}
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
+
+        {converted && bands.length > 0 && (
+          <p className="prt__fx" role="status">
+            Prices in {shown.code} are approximate, converted at {describeRate(shown.code, factor)}
+            {describeDate(fx?.updatedAt ?? "") ? ` (rate of ${describeDate(fx!.updatedAt)})` : ""}. You
+            are billed in Zambian kwacha, so the amount you pay in {shown.code} depends on your bank or
+            mobile money rate.{" "}
+            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">
+              Rates by ExchangeRate-API
+            </a>
+          </p>
+        )}
 
         <div className="prt__foot">
           <p className="prt__footnote">{footnote}</p>

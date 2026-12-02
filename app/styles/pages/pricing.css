@@ -263,8 +263,50 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Currency picker and volume side by side; they wrap under each other on
+   a narrow screen. */
+.prt__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.prt__select {
+  width: 15rem;
+  padding-right: 2.5rem;
+  font-size: 1.0625rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1.1rem;
+  cursor: pointer;
+}
+
+.prt__select option {
+  color: #000;
+  background: #fff;
+}
+
+/* Under the table while another currency is shown: what the figures mean. */
+.prt__fx {
+  max-width: 52rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #c9d0ec;
+}
+
+.prt__fx a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .prt__tab:focus-visible,
 .prt__input:focus-visible,
+.prt__fx a:focus-visible,
 .prt-btn:focus-visible {
   outline: 3px solid #6bdfff;
   outline-offset: 3px;
@@ -391,8 +433,18 @@
     display: none;
   }
 
+  /* Converted totals run longer (MK131,054): small enough to stay on one
+     line, and wrapping only rather than running into the next column. */
   .prt__total {
-    font-size: 1.0625rem;
+    font-size: 0.875rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .prt__fields,
+  .prt__fields .prt__volume,
+  .prt__select {
+    width: 100%;
   }
 
   .prt__band.is-active th:first-child {
