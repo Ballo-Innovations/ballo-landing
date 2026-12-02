@@ -1,54 +1,51 @@
 // Daily exchange rates from kwacha, for the pricing page's currency picker
 // (flag: pricingCurrencies). Server only.
 //
-// Source: ExchangeRate-API's open endpoint (no key, updates once a day,
-// attribution requested). Cached for a day, so it costs one upstream request
-// per day per deployment, not one per visitor. Any failure returns null and
-// the page falls back to kwacha only.
+// First choice is this environment's BalloAds API, `GET /pricing/currencies`
+// (ADR-0115), so the site and the web app show the same rate. Where that
+// route is not live yet (404 while the backend flag is off, as on prod today)
+// or has no rates, the site falls back to ExchangeRate-API's open endpoint
+// directly. Any other failure returns null and the page shows kwacha only.
 
-import { CURRENCIES, type CurrencyCode, type FxRates } from "./currency";
+import { headers } from "next/headers";
 
-const FX_URL = "https://open.er-api.com/v6/latest/ZMW";
-const FX_REVALIDATE_SECONDS = 60 * 60 * 24;
-const FX_TIMEOUT_MS = 5000;
+import { resolvePublicApiBase } from "./publicApiBase";
+import { parseBackendResponse, parseFxResponse } from "./fxRatesParse";
+import type { FxRates } from "./currency";
 
-type OpenErApiResponse = {
-  result?: string;
-  time_last_update_utc?: string;
-  rates?: Record<string, unknown>;
-};
+export { parseBackendResponse, parseFxResponse } from "./fxRatesParse";
 
-/** Keeps only the currencies the site offers, with a usable rate. */
-export function parseFxResponse(json: unknown): FxRates | null {
-  if (json === null || typeof json !== "object") return null;
-  const body = json as OpenErApiResponse;
-  if (body.result !== "success" || !body.rates || typeof body.rates !== "object") return null;
-  const rates: Partial<Record<CurrencyCode, number>> = {};
-  for (const { code } of CURRENCIES) {
-    const value = body.rates[code];
-    if (typeof value === "number" && Number.isFinite(value) && value > 0) rates[code] = value;
+const DIRECT_URL = "https://open.er-api.com/v6/latest/ZMW";
+// The backend caches rates itself (12h) and sends max-age=3600; an hour here
+// picks up its refreshes the same day.
+const BACKEND_REVALIDATE_SECONDS = 60 * 60;
+const DIRECT_REVALIDATE_SECONDS = 60 * 60 * 24;
+const TIMEOUT_MS = 5000;
+
+async function fetchJson(url: string, revalidate: number, label: string): Promise<unknown | null> {
+  try {
+    const res = await fetch(url, {
+      next: { revalidate },
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      // 404 from the backend just means the route is not live there yet.
+      if (res.status !== 404) console.error(`[fxRatesApi] ${label} non-OK response`, { url, status: res.status });
+      return null;
+    }
+    return await res.json();
+  } catch (err) {
+    console.error(`[fxRatesApi] ${label} fetch failed`, { url, err });
+    return null;
   }
-  delete rates.ZMW;
-  if (Object.keys(rates).length === 0) return null;
-  const parsed = body.time_last_update_utc ? new Date(body.time_last_update_utc) : null;
-  const updatedAt = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : "";
-  return { rates, updatedAt };
 }
 
 export async function getFxRates(): Promise<FxRates | null> {
-  try {
-    const res = await fetch(FX_URL, {
-      next: { revalidate: FX_REVALIDATE_SECONDS },
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(FX_TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.error("[fxRatesApi] non-OK response", { status: res.status });
-      return null;
-    }
-    return parseFxResponse(await res.json());
-  } catch (err) {
-    console.error("[fxRatesApi] fetch failed", { err });
-    return null;
-  }
+  const base = resolvePublicApiBase((await headers()).get("host"));
+  const fromBackend = parseBackendResponse(
+    await fetchJson(`${base}/pricing/currencies`, BACKEND_REVALIDATE_SECONDS, "backend"),
+  );
+  if (fromBackend) return fromBackend;
+  return parseFxResponse(await fetchJson(DIRECT_URL, DIRECT_REVALIDATE_SECONDS, "direct"));
 }
