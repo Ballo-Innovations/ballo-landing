@@ -1,6 +1,7 @@
 import { getPricingPlans } from "@/lib/pricingApi";
 import { getProcessSteps } from "@/lib/processStepsApi";
 import { getLadder } from "@/lib/pricingLadderApi";
+import { getFxRates } from "@/lib/fxRatesApi";
 import PricingUnlimitedPageClient from "./PricingUnlimitedPageClient";
 
 // No `force-dynamic`: this route already renders per-request because its CMS
@@ -13,10 +14,11 @@ export default async function PricingUnlimitedPage() {
   // "Unlimited" == the ladder's "no expiry" duration (0) — priced live from
   // the same Recurring plan content shown on /pricing, not a separate
   // flat-rate plan type.
-  const [plans, rawSteps, bands] = await Promise.all([
+  const [plans, rawSteps, bands, fx] = await Promise.all([
     getPricingPlans("Recurring"),
     getProcessSteps("pricing-cta"),
     getLadder(0),
+    getFxRates(),
   ]);
 
   const stepsFlow = rawSteps.map((step) => ({
@@ -27,5 +29,5 @@ export default async function PricingUnlimitedPage() {
     iconName: step.iconName,
   }));
 
-  return <PricingUnlimitedPageClient plans={plans} bands={bands} stepsFlow={stepsFlow} />;
+  return <PricingUnlimitedPageClient plans={plans} bands={bands} stepsFlow={stepsFlow} fx={fx} />;
 }

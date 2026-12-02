@@ -19,6 +19,7 @@ import {
 } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
 import PricingRateTable, { type RateTableTab } from "./PricingRateTable";
+import type { FxRates } from "@/lib/currency";
 
 // The value the server and the first client render agree on. A `?features=`
 // override is applied after mount, like every other flag on the site.
@@ -234,11 +235,13 @@ export default function PricingPageClient({
   stepsFlow,
   durations,
   laddersByDuration,
+  fx,
 }: {
   plans: PricingPlan[];
   stepsFlow: HowItWorksStepStrip[];
   durations: number[];
   laddersByDuration: Record<number, LadderBand[]>;
+  fx: FxRates | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -301,6 +304,7 @@ export default function PricingPageClient({
         tabs={tabs}
         initialKey={tabs[0].key}
         currency={plans[0]?.currency ?? "ZMW"}
+        fx={fx}
       />
     );
   }

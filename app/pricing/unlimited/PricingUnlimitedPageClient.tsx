@@ -12,6 +12,7 @@ import { resolveIcon } from "@/lib/iconRegistry";
 import { type LadderBand, resolveRate } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
 import PricingRateTable from "../PricingRateTable";
+import type { FxRates } from "@/lib/currency";
 
 // The value the server and the first client render agree on. A `?features=`
 // override is applied after mount, like every other flag on the site.
@@ -171,10 +172,12 @@ export default function PricingUnlimitedPageClient({
   plans,
   bands,
   stepsFlow,
+  fx,
 }: {
   plans: PricingPlan[];
   bands: LadderBand[];
   stepsFlow: HowItWorksStepStrip[];
+  fx: FxRates | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -212,6 +215,7 @@ export default function PricingUnlimitedPageClient({
         ]}
         initialKey="no-expiry"
         currency={plans[0]?.currency ?? "ZMW"}
+        fx={fx}
       />
     );
   }

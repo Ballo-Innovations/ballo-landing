@@ -1,6 +1,7 @@
 import { getPricingPlans } from "@/lib/pricingApi";
 import { getProcessSteps } from "@/lib/processStepsApi";
 import { getAllLadders } from "@/lib/pricingLadderApi";
+import { getFxRates } from "@/lib/fxRatesApi";
 import PricingPageClient from "./PricingPageClient";
 
 // No `force-dynamic`: this route already renders per-request because its CMS
@@ -10,10 +11,11 @@ import PricingPageClient from "./PricingPageClient";
 // in front of every visitor.
 
 export default async function PricingPage() {
-  const [plans, rawSteps, { durations, laddersByDuration }] = await Promise.all([
+  const [plans, rawSteps, { durations, laddersByDuration }, fx] = await Promise.all([
     getPricingPlans("Recurring"),
     getProcessSteps("pricing-cta"),
     getAllLadders(),
+    getFxRates(),
   ]);
 
   const stepsFlow = rawSteps.map((step) => ({
@@ -30,6 +32,7 @@ export default async function PricingPage() {
       stepsFlow={stepsFlow}
       durations={durations}
       laddersByDuration={laddersByDuration}
+      fx={fx}
     />
   );
 }

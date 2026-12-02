@@ -25,7 +25,8 @@ export type FeatureName =
   | "guidesCarousel"
   | "professionalDesign"
   | "howItWorksDesign"
-  | "pricingRateTable";
+  | "pricingRateTable"
+  | "pricingCurrencies";
 
 const STORAGE_KEY = "balloads.feature-overrides";
 
@@ -80,6 +81,9 @@ const FEATURE_ALIASES: Record<string, FeatureName> = {
   pricing: "pricingRateTable",
   ratetable: "pricingRateTable",
   pricingratetable: "pricingRateTable",
+  currency: "pricingCurrencies",
+  currencies: "pricingCurrencies",
+  pricingcurrencies: "pricingCurrencies",
 };
 
 /**
@@ -123,6 +127,7 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   professionalDesign: process.env.NEXT_PUBLIC_FEATURE_PROFESSIONAL_DESIGN,
   howItWorksDesign: process.env.NEXT_PUBLIC_FEATURE_HOW_IT_WORKS_DESIGN,
   pricingRateTable: process.env.NEXT_PUBLIC_FEATURE_PRICING_RATE_TABLE,
+  pricingCurrencies: process.env.NEXT_PUBLIC_FEATURE_PRICING_CURRENCIES,
 };
 
 const ALL_FEATURES = Object.keys(FEATURE_ENV_VALUES) as FeatureName[];
