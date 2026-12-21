@@ -123,7 +123,7 @@ const NAV: NavEntry[] = [
     name: "Solutions",
     children: [
       { name: "For Business", href: "/business" },
-      { name: "For Professionals", href: "/professional" },
+      { name: "Professional Services", href: "/professional" },
     ],
   },
   {
