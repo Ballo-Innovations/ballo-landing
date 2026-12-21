@@ -55,7 +55,6 @@ const Footer = ({
                 <li><Link href="/how-it-works">How it works</Link></li>
                 <li><Link href="/pricing">Pricing</Link></li>
                 <li><Link href="/blog">Blog</Link></li>
-                <li><Link href="/faq">FAQ</Link></li>
                 <li><Link href="/careers">Careers</Link></li>
               </ul>
             </div>

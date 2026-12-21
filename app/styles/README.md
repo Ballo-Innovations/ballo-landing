@@ -20,7 +20,6 @@ app/styles/
     ├── blog.css
     ├── blog-slug.css
     ├── careers.css
-    ├── faq.css
     ├── how-it-works.css
     ├── knowledge-base.css
     ├── live-chat.css
@@ -55,7 +54,6 @@ Page-specific styles organized by route:
 - `blog.css` - Blog listing page (`/blog`)
 - `blog-slug.css` - Individual blog post page (`/blog/[slug]`)
 - `careers.css` - Careers page (`/careers`)
-- `faq.css` - FAQ page (`/faq`)
 - `how-it-works.css` - How it works page (`/how-it-works`)
 - `knowledge-base.css` - Knowledge base page (`/knowledge-base`)
 - `live-chat.css` - Live chat page (`/live-chat`)

@@ -132,7 +132,6 @@ const NAV: NavEntry[] = [
       { name: "Knowledge Base", href: "/knowledge-base" },
       { name: "Blog", href: "/blog" },
       { name: "API Docs", href: "/api" },
-      { name: "FAQ", href: "/faq" },
       { name: "What's New", href: "/whats-new" },
       { name: "Brutus AI", href: "/brutus" },
     ],
