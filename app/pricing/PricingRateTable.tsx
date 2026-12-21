@@ -2,8 +2,8 @@
 
 // Pricing as one rate table (flag: pricingRateTable). Every per-message rate
 // on the backoffice Pricing Ladder is shown, one row per volume band and one
-// column per channel, with a "your messages" box that fills in what each
-// channel would cost.
+// column per channel, with a calculator under it: type a volume and it
+// shows what each channel would cost and lights up the band it falls in.
 // With pricingCurrencies on, a picker also shows every figure converted from
 // kwacha at a daily rate (lib/fxRatesApi.ts). Billing stays in kwacha.
 // Styles: app/styles/pages/pricing.css (`.prt-*`).
@@ -162,7 +162,12 @@ export default function PricingRateTable({
     };
   });
 
-  const yourLabel = messages > 0 ? `Your ${count(messages)} messages` : "Your total";
+  const calcNote =
+    bands.length === 0
+      ? ""
+      : messages > 0
+        ? `Total for ${count(messages)} messages${bands.length > 1 ? ", at the rate of the highlighted band" : ""}.`
+        : "Type how many messages you plan to send.";
   const footnote =
     bands.length === 0
       ? "These messages are priced on request. Tell us your volume and we will send a quote."
@@ -174,8 +179,8 @@ export default function PricingRateTable({
         <header className="prt__head">
           <h1 className="prt__title">Dynamic, Transparent Pricing</h1>
           <p className="prt__lede">
-            Every rate we charge per message, in one table. Type your own volume to see what you
-            would pay.
+            Every rate we charge per message, in one table. Type your own volume under it to see
+            what you would pay.
           </p>
         </header>
 
@@ -220,23 +225,6 @@ export default function PricingRateTable({
                 </select>
               </div>
             )}
-            <div className="prt__volume">
-              <label htmlFor={inputId} className="prt__label">
-                Your messages
-              </label>
-              <input
-                id={inputId}
-                className="prt__input"
-                type="number"
-                inputMode="numeric"
-                // min is the step base: 0 keeps the arrow keys on multiples of 250.
-                min={0}
-                max={MAX_MESSAGES}
-                step={250}
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-              />
-            </div>
           </div>
         </div>
 
@@ -257,14 +245,6 @@ export default function PricingRateTable({
             </tr>
           </thead>
           <tbody>
-            <tr className="prt__yours">
-              <th scope="row">{yourLabel}</th>
-              {rows.map((row) => (
-                <td key={row.platform} className="prt__num prt__total" aria-live="polite">
-                  {row.total}
-                </td>
-              ))}
-            </tr>
             {bands.map((band, i) => (
               <tr key={band.thresholdStart} className={`prt__band${i === active ? " is-active" : ""}`}>
                 <th scope="row">{bandLabel(band, i, bands.length)}</th>
@@ -277,6 +257,40 @@ export default function PricingRateTable({
             ))}
           </tbody>
         </table>
+
+        <section className="prt__calc" aria-labelledby={`${inputId}-title`}>
+          <h2 id={`${inputId}-title`} className="prt__calc-title">
+            Work out your cost
+          </h2>
+          <div className="prt__calc-row">
+            <div className="prt__volume">
+              <label htmlFor={inputId} className="prt__label">
+                Your messages
+              </label>
+              <input
+                id={inputId}
+                className="prt__input"
+                type="number"
+                inputMode="numeric"
+                // min is the step base: 0 keeps the arrow keys on multiples of 250.
+                min={0}
+                max={MAX_MESSAGES}
+                step={250}
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+              />
+            </div>
+            <dl className="prt__totals" aria-live="polite">
+              {rows.map((row) => (
+                <div key={row.platform} className="prt__totals-item">
+                  <dt className="prt__label">{row.name}</dt>
+                  <dd className="prt__total">{row.total}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          {calcNote && <p className="prt__calc-note">{calcNote}</p>}
+        </section>
 
         {converted && bands.length > 0 && (
           <p className="prt__fx" role="status">

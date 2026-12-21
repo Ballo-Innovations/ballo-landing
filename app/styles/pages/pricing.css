@@ -369,22 +369,59 @@
   font-weight: 500;
 }
 
-/* The visitor's own totals: the answer, so it comes first and largest. */
-.prt__table .prt__yours th,
-.prt__table .prt__yours td {
-  padding-block: clamp(1.1rem, 2.2vw, 1.875rem);
+/* Calculator under the table: volume in, one total per channel out. */
+.prt__calc {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: clamp(1.5rem, 2.5vw, 2rem);
   border-bottom: 3px solid #2373af;
 }
 
-.prt__yours th {
-  font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+.prt__calc-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
   font-weight: 700;
 }
 
+.prt__calc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.prt__totals {
+  display: flex;
+  flex: 1 1 28rem;
+  justify-content: flex-end;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  margin: 0;
+}
+
+.prt__totals-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: right;
+}
+
+.prt__totals dd {
+  margin: 0;
+}
+
 .prt__total {
-  font-size: clamp(1.15rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.prt__calc-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #c9d0ec;
 }
 
 /* A band the visitor's volume is not in steps back; theirs stays white. */
@@ -435,8 +472,24 @@
 
   /* Converted totals run longer (MK131,054): small enough to stay on one
      line, and wrapping only rather than running into the next column. */
+  .prt__calc-row .prt__volume,
+  .prt__calc-row .prt__input {
+    width: 100%;
+  }
+
+  .prt__totals {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .prt__totals-item {
+    min-width: 0;
+    text-align: left;
+  }
+
   .prt__total {
-    font-size: 0.875rem;
+    font-size: 1.25rem;
     white-space: normal;
     overflow-wrap: anywhere;
   }
