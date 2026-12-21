@@ -1,5 +1,9 @@
 import { getFaqs } from "@/lib/faqApi";
+import type { Metadata } from "next";
 import GuidesPageClient from "./GuidesPageClient";
+
+// Hidden for now: out of the nav and out of search, still reachable by direct link.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // No `force-dynamic`: this route already renders per-request because its CMS
 // helpers read headers() to pick the environment's API base. All force-dynamic
