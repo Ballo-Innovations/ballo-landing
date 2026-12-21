@@ -159,21 +159,28 @@ html[data-page-bg="hero"] .blog-page {
   outline-offset: 2px;
 }
 
-/* Category bands */
+/* Category bands. Content edges line up with the header bar
+   (.header__bar in header.css), so the page reads as one frame. */
+.blog-page {
+  --blog-frame: min(calc(100vw - 1.5rem), 84rem);
+  --blog-gutter: calc((100vw - var(--blog-frame)) / 2);
+}
+@media (max-width: 640px) {
+  .blog-page { --blog-frame: calc(100vw - 1rem); }
+}
 .blog-band {
   padding: 3.5rem 0 1rem;
 }
 .blog-band__divider {
-  width: min(1100px, calc(100% - 2rem));
+  width: var(--blog-frame);
   margin: -1rem auto 3.5rem;
   border: 0;
   height: 2px;
   background: linear-gradient(90deg, #2b4fd8, #3a63ff 50%, #2b4fd8);
 }
 .blog-band__head {
-  max-width: 1120px;
+  width: var(--blog-frame);
   margin: 0 auto;
-  padding: 0 1rem;
 }
 .blog-band__title {
   font-size: clamp(1.9rem, 4.2vw, 3.6rem);
@@ -194,10 +201,10 @@ html[data-page-bg="hero"] .blog-page {
   display: flex;
   gap: 1.5rem;
   margin-top: 2.2rem;
-  padding: 0.5rem max(1rem, calc((100vw - 1120px) / 2 + 1rem)) 1rem;
+  padding: 0.5rem var(--blog-gutter) 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(1rem, calc((100vw - 1120px) / 2 + 1rem));
+  scroll-padding-inline: var(--blog-gutter);
   scrollbar-width: none;
 }
 .blog-row::-webkit-scrollbar { display: none; }
@@ -211,9 +218,8 @@ html[data-page-bg="hero"] .blog-page {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 1.5rem;
-  max-width: 1120px;
+  width: var(--blog-frame);
   margin: 2.2rem auto 0;
-  padding: 0 1rem;
 }
 
 /* Article card */
