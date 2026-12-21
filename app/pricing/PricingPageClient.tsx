@@ -18,7 +18,7 @@ import {
   resolveRate,
 } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
-import PricingRateTable, { type RateTableTab } from "./PricingRateTable";
+import PricingRateTable, { buildRateTabs } from "./PricingRateTable";
 import type { FxRates } from "@/lib/currency";
 
 // The value the server and the first client render agree on. A `?features=`
@@ -235,12 +235,14 @@ export default function PricingPageClient({
   stepsFlow,
   durations,
   laddersByDuration,
+  noExpiryBands = [],
   fx,
 }: {
   plans: PricingPlan[];
   stepsFlow: HowItWorksStepStrip[];
   durations: number[];
   laddersByDuration: Record<number, LadderBand[]>;
+  noExpiryBands?: LadderBand[];
   fx: FxRates | null;
 }) {
   const router = useRouter();
@@ -288,17 +290,7 @@ export default function PricingPageClient({
   const [rowTopLeft, rowTopRight, rowBottomLeft, rowBottomRight] = orderedSteps;
 
   if (rateTable) {
-    const tabs: RateTableTab[] = [
-      ...termDurations.map((d) => ({
-        key: String(d),
-        label: durationLabel(d),
-        bands: laddersByDuration[d] ?? [],
-        validity: `Messages are valid for ${d} days from purchase.`,
-      })),
-      { key: "no-expiry", label: "No expiry", href: "/pricing/unlimited" },
-    ];
-    // With no fixed terms published there is still a table to show: "on request".
-    if (termDurations.length === 0) tabs.unshift({ key: "term", label: "Fixed term", bands: [] });
+    const tabs = buildRateTabs(durations, laddersByDuration, noExpiryBands);
     return (
       <PricingRateTable
         tabs={tabs}

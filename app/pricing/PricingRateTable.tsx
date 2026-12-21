@@ -11,7 +11,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import SignUpLink from "@/app/components/waitlist/SignUpLink";
-import { type LadderBand, type LadderPlatform, resolveRate } from "@/lib/pricingLadderTypes";
+import { type LadderBand, type LadderPlatform, durationLabel, resolveRate } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import {
   BASE_CURRENCY,
@@ -36,6 +36,33 @@ export type RateTableTab = {
   /** Sentence about how long messages last, for the footnote. */
   validity?: string;
 };
+
+/**
+ * The validity tabs, the same on /pricing and /pricing/unlimited: every fixed
+ * term, then No expiry. Each tab switches the table in place.
+ */
+export function buildRateTabs(
+  durations: number[],
+  laddersByDuration: Record<number, LadderBand[]>,
+  noExpiryBands: LadderBand[],
+): RateTableTab[] {
+  const terms = durations.filter((d) => d !== 0);
+  const tabs: RateTableTab[] = terms.map((d) => ({
+    key: String(d),
+    label: durationLabel(d),
+    bands: laddersByDuration[d] ?? [],
+    validity: `Messages are valid for ${d} days from purchase.`,
+  }));
+  // With no fixed terms published there is still a table to show: "on request".
+  if (terms.length === 0) tabs.push({ key: "term", label: "Fixed term", bands: [] });
+  tabs.push({
+    key: "no-expiry",
+    label: "No expiry",
+    bands: noExpiryBands,
+    validity: "These messages do not expire.",
+  });
+  return tabs;
+}
 
 const CHANNELS: { platform: LadderPlatform; name: string; note: string }[] = [
   { platform: "Sms", name: "SMS", note: "Per text message" },
