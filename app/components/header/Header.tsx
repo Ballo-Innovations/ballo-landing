@@ -130,7 +130,6 @@ const NAV: NavEntry[] = [
     name: "Resources",
     children: [
       { name: "Knowledge Base", href: "/knowledge-base" },
-      { name: "Guides", href: "/guides" },
       { name: "Blog", href: "/blog" },
       { name: "API Docs", href: "/api" },
       { name: "FAQ", href: "/faq" },
