@@ -43,7 +43,7 @@ const CHANNELS: { platform: LadderPlatform; name: string; note: string }[] = [
   { platform: "WhatsApp", name: "WhatsApp", note: "Per marketing message" },
 ];
 
-const DEFAULT_MESSAGES = 1750;
+const DEFAULT_MESSAGES = 100;
 const MAX_MESSAGES = 1_000_000;
 // The ladder marks an open-ended top band with an end of 0, or a very large one.
 const OPEN_ENDED = 1_000_000;
