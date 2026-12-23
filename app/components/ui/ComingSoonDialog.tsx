@@ -1,7 +1,7 @@
 "use client";
 
 // "Coming soon" popup for the App Store / Google Play badges (design A, chosen
-// 2026-12-23): a navy card with the photo standing on the right and breaking
+// 2026-12-23): a site-blue card with the photo standing on the right and breaking
 // out of its top edge; a bottom sheet on phones.
 //
 // A native <dialog> opened with showModal(): the browser keeps focus inside,
