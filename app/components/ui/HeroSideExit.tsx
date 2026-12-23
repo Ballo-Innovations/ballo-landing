@@ -1139,9 +1139,19 @@ function HeroParts({ children }: { children: React.ReactNode }) {
       place();
     };
     window.addEventListener("resize", onResize);
+    // A part can change size without the window doing so: the hero's CTA row
+    // gains "Learn More" only on the slides whose page is public, so a row
+    // measured while it held just "Sign Up" was sent too short a distance and
+    // its second button was left at the screen edge. Layout size ignores
+    // transforms, so the exit's own movement never retriggers this.
+    const ro = new ResizeObserver(onResize);
+    rootRef.current
+      ?.querySelectorAll<HTMLElement>("[data-hero-exit]")
+      .forEach((el) => ro.observe(el));
     return () => {
       unsub();
       window.removeEventListener("resize", onResize);
+      ro.disconnect();
     };
   }, [scrollYProgress, survey, place]);
 
