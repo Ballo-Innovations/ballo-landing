@@ -369,13 +369,12 @@
   font-weight: 500;
 }
 
-/* Calculator under the table: volume in, one total per channel out. */
+/* Calculator under the table: a one-row table with the same columns, so
+   each total lands under its channel's rates. */
 .prt__calc {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding-bottom: clamp(1.5rem, 2.5vw, 2rem);
-  border-bottom: 3px solid #2373af;
+  gap: 1rem;
 }
 
 .prt__calc-title {
@@ -384,35 +383,38 @@
   font-weight: 700;
 }
 
-.prt__calc-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
+.prt__calc-table th,
+.prt__calc-table td {
+  padding-block: clamp(1rem, 1.8vw, 1.4rem);
+  border-top: 3px solid #2373af;
+  border-bottom: 3px solid #2373af;
+  vertical-align: bottom;
 }
 
-.prt__totals {
-  display: flex;
-  flex: 1 1 28rem;
-  justify-content: flex-end;
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-  margin: 0;
+.prt__calc-label {
+  display: block;
+  margin-bottom: 0.4rem;
 }
 
-.prt__totals-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  text-align: right;
+.prt__calc-table .prt__input {
+  width: 100%;
+  max-width: 14rem;
 }
 
-.prt__totals dd {
-  margin: 0;
+/* The channel name is read out with each total; on wide screens the
+   column heading above already shows it. */
+.prt__calc-channel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .prt__total {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  display: block;
+  font-size: clamp(1.3rem, 2.8vw, 2.5rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -470,22 +472,45 @@
     display: none;
   }
 
-  /* Converted totals run longer (MK131,054): small enough to stay on one
-     line, and wrapping only rather than running into the next column. */
-  .prt__calc-row .prt__volume,
-  .prt__calc-row .prt__input {
-    width: 100%;
+  /* The row stacks: the box spans the width, the three totals sit in a
+     row beneath it, each under its own channel name. Converted totals run
+     longer (MK131,054), so they may wrap rather than overflow. */
+  .prt__calc-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .prt__totals {
-    flex-basis: 100%;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .prt__totals-item {
-    min-width: 0;
+  .prt__calc-table th,
+  .prt__calc-table td {
+    display: block;
+    width: auto;
+    border-top: 0;
     text-align: left;
+  }
+
+  .prt__calc-table th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-bottom: 0.75rem;
+    border-top: 3px solid #2373af;
+    border-bottom: 0;
+  }
+
+  .prt__calc-table .prt__input {
+    max-width: none;
+  }
+
+  .prt__calc-channel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
   }
 
   .prt__total {
