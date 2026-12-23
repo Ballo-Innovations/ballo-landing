@@ -42,8 +42,8 @@ describe("snowBuildFor", () => {
     assert.equal(snowBuildFor(100, 100, 900), 1);
   });
 
-  it("is zero on a page that cannot scroll", () => {
-    assert.equal(snowBuildFor(0, 0, 900), 0);
-    assert.equal(snowBuildFor(100, -5, 900), 0);
+  it("is full on a page too short to scroll, so the theme still shows", () => {
+    assert.equal(snowBuildFor(0, 0, 900), 1);
+    assert.equal(snowBuildFor(0, -5, 900), 1);
   });
 });
