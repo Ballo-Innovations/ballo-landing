@@ -52,3 +52,62 @@
       scale(calc(var(--person-scale, 1) * 0.86));
   }
 }
+
+/* ---------------------------------------------------------------- splash */
+/* ChristmasSplash: full-screen hat drop on the hero blue before the page. */
+.xmas-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: radial-gradient(70% 60% at 50% 45%, #1d4fa8 0%, #153d87 55%, #0d2a62 100%);
+  color: #fff;
+  opacity: 1;
+  transition: opacity 650ms ease, visibility 0s linear 0s;
+  cursor: pointer;
+}
+html[data-xmas-splash="seen"] .xmas-splash { display: none; }
+.xmas-splash--leaving { opacity: 0; visibility: hidden; transition: opacity 650ms ease, visibility 0s linear 650ms; }
+.xmas-splash__stage { position: absolute; inset: 0; }
+.xmas-splash__copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64%;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+  animation: xmas-splash-rise 900ms cubic-bezier(.16, 1, .3, 1) 1.5s both;
+}
+.xmas-splash__title {
+  margin: 0;
+  font-size: clamp(26px, 4.2vw, 48px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.xmas-splash__text {
+  margin: 0.4em 0 0;
+  font-size: clamp(14px, 1.3vw, 17px);
+  color: rgb(255 255 255 / .78);
+}
+.xmas-splash__skip {
+  position: absolute;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / .35);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.xmas-splash__skip:hover { background: rgb(255 255 255 / .12); }
+.xmas-splash__skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes xmas-splash-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-splash, .xmas-splash--leaving { transition: none; }
+  .xmas-splash__copy { animation: none; }
+}
