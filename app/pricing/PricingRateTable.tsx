@@ -39,7 +39,8 @@ export type RateTableTab = {
 
 /**
  * The validity tabs, the same on /pricing and /pricing/unlimited: every fixed
- * term, then No expiry. Each tab switches the table in place.
+ * term, then No expiry when it is published. Each tab switches the table in
+ * place.
  */
 export function buildRateTabs(
   durations: number[],
@@ -55,6 +56,10 @@ export function buildRateTabs(
   }));
   // With no fixed terms published there is still a table to show: "on request".
   if (terms.length === 0) tabs.push({ key: "term", label: "Fixed term", bands: [] });
+  // No expiry shows only while the backoffice publishes it (its duration, 0,
+  // is then in the list); its ladder is fetched separately and would
+  // otherwise show even when hidden there.
+  if (!durations.includes(0)) return tabs;
   tabs.push({
     key: "no-expiry",
     label: "No expiry",
