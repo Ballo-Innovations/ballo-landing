@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   Network,
   Rocket,
@@ -9,6 +8,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import HowItWorksVideo from "@/app/components/sections/HowItWorksVideo";
 import HowItWorksStage from "@/app/components/sections/HowItWorksStage";
 import HowItWorksScroll, {
   type HowItWorksScrollStep,
@@ -17,7 +17,6 @@ import { resolveFlag } from "@/lib/featureFlags";
 import { HowItWorksDesignFlag } from "./HowItWorksDesignFlag";
 import { getProcessSteps } from "@/lib/processStepsApi";
 import { toHowItWorksStep } from "./steps";
-import circuit from "@/public/Assets/hiw-circuit.png";
 
 // No `force-dynamic`: this route already renders per-request because its CMS
 // helpers read headers() to pick the environment's API base. All force-dynamic
@@ -213,20 +212,7 @@ export default async function HowItWorksPage() {
             </WaitlistButton>
           </div>
 
-          <div className="hiw-video">
-            <Image
-              src={circuit}
-              alt="BalloAds real-time performance data demo"
-              className="hiw-video__thumb"
-              priority
-            />
-            {/* TODO: swap for the real demo video when it's supplied. */}
-            <Link href="/guides" className="hiw-video__play" aria-label="Watch the demo video">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-7 w-7">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </Link>
-          </div>
+          <HowItWorksVideo />
         </div>
       </section>
 
