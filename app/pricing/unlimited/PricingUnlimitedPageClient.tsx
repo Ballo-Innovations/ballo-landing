@@ -11,7 +11,7 @@ import type { PricingPlan } from "@/lib/pricingApi";
 import { resolveIcon } from "@/lib/iconRegistry";
 import { type LadderBand, resolveRate } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
-import PricingRateTable from "../PricingRateTable";
+import PricingRateTable, { buildRateTabs } from "../PricingRateTable";
 import type { FxRates } from "@/lib/currency";
 
 // The value the server and the first client render agree on. A `?features=`
@@ -171,11 +171,15 @@ function StepVisual({
 export default function PricingUnlimitedPageClient({
   plans,
   bands,
+  durations,
+  laddersByDuration,
   stepsFlow,
   fx,
 }: {
   plans: PricingPlan[];
   bands: LadderBand[];
+  durations: number[];
+  laddersByDuration: Record<number, LadderBand[]>;
   stepsFlow: HowItWorksStepStrip[];
   fx: FxRates | null;
 }) {
@@ -204,15 +208,7 @@ export default function PricingUnlimitedPageClient({
   if (rateTable) {
     return (
       <PricingRateTable
-        tabs={[
-          { key: "term", label: "Fixed term", href: "/pricing" },
-          {
-            key: "no-expiry",
-            label: "No expiry",
-            bands,
-            validity: "These messages do not expire.",
-          },
-        ]}
+        tabs={buildRateTabs(durations, laddersByDuration, bands)}
         initialKey="no-expiry"
         currency={plans[0]?.currency ?? "ZMW"}
         fx={fx}

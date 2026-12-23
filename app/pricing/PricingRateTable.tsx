@@ -2,8 +2,8 @@
 
 // Pricing as one rate table (flag: pricingRateTable). Every per-message rate
 // on the backoffice Pricing Ladder is shown, one row per volume band and one
-// column per channel, with a "your messages" box that fills in what each
-// channel would cost.
+// column per channel, with a calculator row under it lined up with the
+// channel columns: type a volume and it shows what each channel would cost and lights up the band it falls in.
 // With pricingCurrencies on, a picker also shows every figure converted from
 // kwacha at a daily rate (lib/fxRatesApi.ts). Billing stays in kwacha.
 // Styles: app/styles/pages/pricing.css (`.prt-*`).
@@ -11,7 +11,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import SignUpLink from "@/app/components/waitlist/SignUpLink";
-import { type LadderBand, type LadderPlatform, resolveRate } from "@/lib/pricingLadderTypes";
+import { type LadderBand, type LadderPlatform, durationLabel, resolveRate } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import {
   BASE_CURRENCY,
@@ -37,13 +37,40 @@ export type RateTableTab = {
   validity?: string;
 };
 
+/**
+ * The validity tabs, the same on /pricing and /pricing/unlimited: every fixed
+ * term, then No expiry. Each tab switches the table in place.
+ */
+export function buildRateTabs(
+  durations: number[],
+  laddersByDuration: Record<number, LadderBand[]>,
+  noExpiryBands: LadderBand[],
+): RateTableTab[] {
+  const terms = durations.filter((d) => d !== 0);
+  const tabs: RateTableTab[] = terms.map((d) => ({
+    key: String(d),
+    label: durationLabel(d),
+    bands: laddersByDuration[d] ?? [],
+    validity: `Messages are valid for ${d} days from purchase.`,
+  }));
+  // With no fixed terms published there is still a table to show: "on request".
+  if (terms.length === 0) tabs.push({ key: "term", label: "Fixed term", bands: [] });
+  tabs.push({
+    key: "no-expiry",
+    label: "No expiry",
+    bands: noExpiryBands,
+    validity: "These messages do not expire.",
+  });
+  return tabs;
+}
+
 const CHANNELS: { platform: LadderPlatform; name: string; note: string }[] = [
   { platform: "Sms", name: "SMS", note: "Per text message" },
   { platform: "Email", name: "Email", note: "Per email" },
   { platform: "WhatsApp", name: "WhatsApp", note: "Per marketing message" },
 ];
 
-const DEFAULT_MESSAGES = 1750;
+const DEFAULT_MESSAGES = 100;
 const MAX_MESSAGES = 1_000_000;
 // The ladder marks an open-ended top band with an end of 0, or a very large one.
 const OPEN_ENDED = 1_000_000;
@@ -162,7 +189,12 @@ export default function PricingRateTable({
     };
   });
 
-  const yourLabel = messages > 0 ? `Your ${count(messages)} messages` : "Your total";
+  const calcNote =
+    bands.length === 0
+      ? ""
+      : messages > 0
+        ? `Total for ${count(messages)} messages${bands.length > 1 ? ", at the rate of the highlighted band" : ""}.`
+        : "Type how many messages you plan to send.";
   const footnote =
     bands.length === 0
       ? "These messages are priced on request. Tell us your volume and we will send a quote."
@@ -174,8 +206,8 @@ export default function PricingRateTable({
         <header className="prt__head">
           <h1 className="prt__title">Dynamic, Transparent Pricing</h1>
           <p className="prt__lede">
-            Every rate we charge per message, in one table. Type your own volume to see what you
-            would pay.
+            Every rate we charge per message, in one table. Type your own volume under it to see
+            what you would pay.
           </p>
         </header>
 
@@ -220,23 +252,6 @@ export default function PricingRateTable({
                 </select>
               </div>
             )}
-            <div className="prt__volume">
-              <label htmlFor={inputId} className="prt__label">
-                Your messages
-              </label>
-              <input
-                id={inputId}
-                className="prt__input"
-                type="number"
-                inputMode="numeric"
-                // min is the step base: 0 keeps the arrow keys on multiples of 250.
-                min={0}
-                max={MAX_MESSAGES}
-                step={250}
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-              />
-            </div>
           </div>
         </div>
 
@@ -257,14 +272,6 @@ export default function PricingRateTable({
             </tr>
           </thead>
           <tbody>
-            <tr className="prt__yours">
-              <th scope="row">{yourLabel}</th>
-              {rows.map((row) => (
-                <td key={row.platform} className="prt__num prt__total" aria-live="polite">
-                  {row.total}
-                </td>
-              ))}
-            </tr>
             {bands.map((band, i) => (
               <tr key={band.thresholdStart} className={`prt__band${i === active ? " is-active" : ""}`}>
                 <th scope="row">{bandLabel(band, i, bands.length)}</th>
@@ -277,6 +284,46 @@ export default function PricingRateTable({
             ))}
           </tbody>
         </table>
+
+        {/* The calculator is a one-row table with the rate table's columns,
+            so each total sits straight under its channel's rates. */}
+        <section className="prt__calc" aria-labelledby={`${inputId}-title`}>
+          <h2 id={`${inputId}-title`} className="prt__calc-title">
+            Work out your cost
+          </h2>
+          <table className="prt__table prt__calc-table">
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <label htmlFor={inputId} className="prt__label prt__calc-label">
+                    Your messages
+                  </label>
+                  <input
+                    id={inputId}
+                    className="prt__input"
+                    type="number"
+                    inputMode="numeric"
+                    // min is the step base: 0 keeps the arrow keys on multiples of 250.
+                    min={0}
+                    max={MAX_MESSAGES}
+                    step={250}
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                  />
+                </th>
+                {rows.map((row) => (
+                  <td key={row.platform} className="prt__num">
+                    <span className="prt__calc-channel">{row.name}</span>
+                    <output htmlFor={inputId} className="prt__total" aria-live="polite">
+                      {row.total}
+                    </output>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+          {calcNote && <p className="prt__calc-note">{calcNote}</p>}
+        </section>
 
         {converted && bands.length > 0 && (
           <p className="prt__fx" role="status">
