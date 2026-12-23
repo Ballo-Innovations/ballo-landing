@@ -63,6 +63,9 @@ export default function ComingSoonDialog({
           alt=""
           className="coming-soon__photo"
           sizes="(max-width: 640px) 210px, 360px"
+          // Fetched with the page (a small resized copy), so the photo is already
+          // there when the popup opens instead of popping in a moment later.
+          loading="eager"
         />
         <button type="button" className="coming-soon__close" aria-label="Close" onClick={onClose}>
           <X aria-hidden="true" />
