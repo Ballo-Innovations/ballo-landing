@@ -1,11 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MessageSquare, Send, X } from "lucide-react";
+import { ArrowUpRight, Send, X } from "lucide-react";
 
-import brutusMark from "@/public/BalloAds Logo New/BalloAds-Icon.png";
 import { useRouter } from "next/navigation";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { BrutusChatSource } from "@/lib/brutusChat";
@@ -61,13 +59,10 @@ export function BrutusChatWidget() {
   // Read the flag after mount so the server and client render the same markup.
   // The flag also honours a localStorage override, which only exists client side.
   const [enabled, setEnabled] = useState(false);
-  // brutusStage: the web app's robot replaces the chat icon and the logo.
-  const [robot, setRobot] = useState(false);
   const [launcherHover, setLauncherHover] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   useEffect(() => {
     setEnabled(isFeatureEnabled("siteAssistant"));
-    setRobot(isFeatureEnabled("brutusStage"));
   }, []);
 
   // Questions handed over by the page (the ask box on /brutus).
@@ -216,7 +211,7 @@ export function BrutusChatWidget() {
       {!isOpen ? (
         <button
           type="button"
-          className={`brutus-widget__launcher${robot ? " brutus-widget__launcher--robot" : ""}`}
+          className="brutus-widget__launcher brutus-widget__launcher--robot"
           onClick={() => setIsOpen(true)}
           onMouseEnter={() => setLauncherHover(true)}
           onMouseLeave={() => setLauncherHover(false)}
@@ -228,13 +223,9 @@ export function BrutusChatWidget() {
           {/* The shiny button's rotating rim (see `.shiny-btn__ring` in
               styles/components/buttons.css), recoloured for a pale pill. */}
           <span className="brutus-widget__launcher-ring" aria-hidden="true" />
-          {robot ? (
-            // Animates only while hovered or focused: a live robot on every page
-            // would break this widget's no-per-frame-JS rule.
-            <BrutusRobot size={36} animate={launcherHover} mood="happy" className="brutus-widget__launcher-bot" />
-          ) : (
-            <MessageSquare size={18} aria-hidden="true" />
-          )}
+          {/* Animates only while hovered or focused: a live robot on every page
+              would break this widget's no-per-frame-JS rule. */}
+          <BrutusRobot size={36} animate={launcherHover} mood="happy" className="brutus-widget__launcher-bot" />
           <span className="brutus-widget__launcher-label">Ask Brutus</span>
         </button>
       ) : null}
@@ -242,12 +233,8 @@ export function BrutusChatWidget() {
       {isOpen ? (
         <section id="brutus-widget-panel" className="brutus-widget__panel" aria-label="Ask Brutus">
           <header className="brutus-widget__header">
-            <span className={`brutus-widget__avatar${robot ? " brutus-widget__avatar--robot" : ""}`}>
-              {robot ? (
-                <BrutusRobot size={34} mood={isSending ? "thinking" : "idle"} />
-              ) : (
-                <Image src={brutusMark} alt="" aria-hidden="true" sizes="32px" />
-              )}
+            <span className="brutus-widget__avatar brutus-widget__avatar--robot">
+              <BrutusRobot size={34} mood={isSending ? "thinking" : "idle"} />
             </span>
             <div className="brutus-widget__identity">
               <p className="brutus-widget__title">Brutus</p>
