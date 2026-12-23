@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/siteSettingsApi";
 import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import HomeClient, { type HomeTestimonialItem, type HomeLogoItem } from "./HomeClient";
 import HomeMobile from "./components/home-mobile/HomeMobile";
-import HomeResponsive from "./components/home-mobile/HomeResponsive";
+import HomeResponsive, { MOBILE_HOME_QUERY, TABLET_HOME_QUERY } from "./components/home-mobile/HomeResponsive";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { headers } from "next/headers";
 
@@ -205,10 +205,16 @@ export default async function Home() {
   // (crawlers included) start on the desktop page.
   const ua = (await headers()).get("user-agent") ?? "";
   const phone = /iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone|Opera Mini/i.test(ua);
+  // tabletHome stretches the stacked page to tablets. Android tablets say so
+  // in their agent; iPads since iPadOS 13 claim to be a Mac, so they start on
+  // the desktop page and switch after hydration.
+  const tablets = isFeatureEnabled("tabletHome");
+  const tablet = tablets && /iPad|Android(?!.*Mobile)|Tablet|Silk|Kindle/i.test(ua);
 
   return (
     <HomeResponsive
-      initial={phone ? "mobile" : "desktop"}
+      initial={phone || tablet ? "mobile" : "desktop"}
+      query={tablets ? TABLET_HOME_QUERY : MOBILE_HOME_QUERY}
       desktop={desktop}
       mobile={
         <HomeMobile

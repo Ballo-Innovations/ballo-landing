@@ -450,3 +450,138 @@
     margin: -0.6rem;
   }
 }
+
+/* ---- Tablets (flag tabletHome: the stacked page up to 1199px) ----
+   Same sections, laid out for the wider screen: one centred column of at most
+   64rem for the copy, swipe rows still running edge to edge, bigger type,
+   buttons at their natural width, Brutus side by side, more logo columns. */
+@media (min-width: 768px) {
+  .hm {
+    --hm-pad: max(2.5rem, calc((100% - 64rem) / 2));
+    padding-top: 7.5rem;
+  }
+  .hm-section {
+    padding-block: 4rem;
+  }
+  .hm-eyebrow {
+    font-size: 0.85rem;
+  }
+  .hm-h2 {
+    font-size: 2.6rem;
+    margin-bottom: 1.25rem;
+  }
+  .hm-h2--sm {
+    font-size: 2.1rem;
+  }
+  .hm-body,
+  .hm-lede {
+    font-size: 1.2rem;
+    max-width: 46rem;
+  }
+  .hm-hint {
+    font-size: 0.95rem;
+  }
+  .hm-actions > * {
+    flex: 0 0 auto;
+  }
+
+  .hm-hero__title {
+    max-width: 36rem;
+    font-size: clamp(3rem, 6vw, 3.75rem);
+  }
+  .hm-hero .hm-lede {
+    max-width: 32rem;
+  }
+  .hm-hero__art {
+    width: min(55vw, 28rem);
+    margin-top: 3rem;
+  }
+
+  .hm-swipe {
+    gap: 1.25rem;
+  }
+  .hm-why {
+    width: 20rem;
+  }
+  .hm-why__stage {
+    height: 17rem;
+  }
+  .hm-who {
+    width: 16rem;
+  }
+  .hm-who__img {
+    height: 11rem;
+  }
+  .hm-quote {
+    width: 24rem;
+  }
+
+  .hm-brutus__copy {
+    padding: 2rem 2.25rem 2.25rem;
+  }
+
+  .hm-logos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .hm-logo {
+    height: 5.25rem;
+  }
+  .hm-backer__img {
+    height: 2.4rem;
+  }
+}
+
+/* Tablets held sideways: hero copy beside the photo, as on desktop, so the
+   photo is not pushed below a 768px-tall screen; Brutus side by side. */
+@media (min-width: 960px) {
+  .hm-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 3rem;
+    align-content: center;
+    text-align: left;
+  }
+  .hm-hero > :not(.hm-hero__art) {
+    grid-column: 1;
+  }
+  .hm-hero__art {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0;
+    justify-self: center;
+  }
+  .hm-hero__title,
+  .hm-hero .hm-lede {
+    margin-inline: 0;
+  }
+  .hm-hero .hm-actions {
+    justify-content: flex-start;
+  }
+
+  .hm-brutus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .hm-brutus__film {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+  .hm-brutus__copy {
+    align-self: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hm-logos {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .hm-why {
+    width: 21rem;
+  }
+}
