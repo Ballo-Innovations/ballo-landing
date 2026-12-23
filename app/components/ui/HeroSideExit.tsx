@@ -1101,6 +1101,7 @@ function HeroParts({ children }: { children: React.ReactNode }) {
     const p = window.scrollY < 8 ? 0 : scrollYProgress.get();
     const groupT = at(p, ITEMS_OUT);
     const parts = partsRef.current;
+    let allGone = parts.length > 0;
 
     parts.forEach(({ el, dx, speed, base }, i) => {
       const own = staggered(groupT, i, parts.length, ITEM_STAGGER);
@@ -1119,7 +1120,14 @@ function HeroParts({ children }: { children: React.ReactNode }) {
       el.style.transform =
         t > 0.0005 ? `translate3d(${(dx * t).toFixed(1)}px, 0, 0)${base}` : "";
       el.style.willChange = t > 0.0005 && t < 0.999 ? "transform" : "auto";
+      if (t < 0.999) allGone = false;
     });
+
+    // Once every part has left, the hero's own boxes (the grid, the section)
+    // are still here, empty and invisible, at a higher z-index than the phone,
+    // and they would catch every click meant for it (the store badges on the
+    // device). Hand the stage through until the hero comes back.
+    if (rootRef.current) rootRef.current.style.pointerEvents = allGone ? "none" : "";
   }, [scrollYProgress]);
 
   React.useEffect(() => {
