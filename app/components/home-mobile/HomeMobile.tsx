@@ -49,6 +49,62 @@ const ABOUT =
   "data-driven campaign management. Whether you\u2019re a startup, an enterprise, or a service " +
   "provider, BalloAds gives you the tools to launch impactful marketing campaigns with ease.";
 
+/**
+ * "What We're About", option 9 of the mobile about review (pinned zoom): the
+ * heading is pinned under the header and settles from 1.45x to its own size
+ * as the visitor scrolls, then the paragraph and a cyan rule fade up beneath
+ * it. Driven by scroll position, one rAF per frame. Reduced motion shows the
+ * finished state.
+ */
+function AboutZoom() {
+  const wrap = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLParagraphElement>(null);
+  const rule = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = wrap.current;
+      if (!el || !title.current || !body.current || !rule.current) return;
+      const r = el.getBoundingClientRect();
+      const run = r.height - window.innerHeight;
+      const t = still || run <= 0 ? 1 : Math.min(Math.max(-r.top / run, 0), 1);
+      const e = 1 - Math.pow(1 - Math.min(t / 0.55, 1), 3);
+      title.current.style.transform = `translateY(${((1 - e) * 80).toFixed(1)}px) scale(${(1.45 - 0.45 * e).toFixed(3)})`;
+      const b = Math.min(Math.max((t - 0.45) / 0.4, 0), 1);
+      body.current.style.opacity = String(b);
+      body.current.style.transform = `translateY(${((1 - b) * 24).toFixed(1)}px)`;
+      rule.current.style.width = `${(b * 70).toFixed(1)}%`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <section ref={wrap} className="hm-zoom" aria-labelledby="hm-about-title">
+      <div className="hm-zoom__stage hm-pad">
+        <h2 ref={title} id="hm-about-title" className="hm-zoom__title">
+          <span>What We&apos;re About.</span>
+        </h2>
+        <div ref={rule} className="hm-zoom__rule" aria-hidden="true" />
+        <p ref={body} className="hm-zoom__body">
+          {ABOUT}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /** More items than this and a row shows "3 / 12" with arrows instead of dots. */
 const MAX_DOTS = 8;
 
@@ -234,10 +290,7 @@ export default function HomeMobile({
       </section>
 
       {/* ---- What we're about ---- */}
-      <section className="hm-section hm-pad">
-        <h2 className="hm-h2">What We&apos;re About</h2>
-        <p className="hm-body">{ABOUT}</p>
-      </section>
+      <AboutZoom />
 
       {/* ---- Why choose ---- */}
       <section className="hm-section">
