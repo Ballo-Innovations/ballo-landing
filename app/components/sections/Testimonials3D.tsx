@@ -409,15 +409,22 @@ export function Testimonials3D({ items }: { items: HomeTestimonialItem[] }) {
     dialogRef.current?.focus({ preventScroll: true });
   }, [active]);
 
+  // With fewer quotes than cards, they repeat at staggered offsets. With
+  // enough to fill the plane, each column takes its own run of quotes so every
+  // one appears, and the columns grow taller instead of repeating.
+  const perColumn = Math.max(PER_COLUMN, Math.ceil(items.length / COLUMNS));
   const columns = React.useMemo(() => {
     if (items.length === 0) return [];
+    const fills = items.length >= COLUMNS * PER_COLUMN;
     return Array.from({ length: COLUMNS }, (_, c) =>
-      Array.from({ length: PER_COLUMN }, (_, k) => {
-        const index = (c + k * COLUMNS + Math.floor(c / 2)) % items.length;
+      Array.from({ length: perColumn }, (_, k) => {
+        const index = fills
+          ? (c * perColumn + k) % items.length
+          : (c + k * COLUMNS + Math.floor(c / 2)) % items.length;
         return { index, t: items[index] };
       }),
     );
-  }, [items]);
+  }, [items, perColumn]);
 
   if (columns.length === 0) return null;
 
@@ -450,7 +457,7 @@ export function Testimonials3D({ items }: { items: HomeTestimonialItem[] }) {
                 key={c}
                 className={`t3d__col${c % 2 ? " t3d__col--rev" : ""}`}
                 style={
-                  { ["--dur" as string]: `${38 + c * 5}s` } as React.CSSProperties
+                  { ["--dur" as string]: `${((38 + c * 5) * perColumn) / PER_COLUMN}s` } as React.CSSProperties
                 }
               >
                 <div className="t3d__track">
