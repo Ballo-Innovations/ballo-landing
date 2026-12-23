@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 import ConcentricRings from "@/app/components/ui/ConcentricRings";
 import { FadeUpReveal } from "@/app/components/ui/FadeUpReveal";
-import { useWaitlist } from "@/app/components/waitlist/WaitlistProvider";
 import { BrutusPhoneChat } from "@/app/components/brutus/BrutusPhoneChat";
 import { BRUTUS_CAPABILITIES } from "@/app/components/brutus/content";
 // Page styles are loaded through styles/index.css (styles/pages/brutus.css),
@@ -15,13 +14,13 @@ import { BRUTUS_CAPABILITIES } from "@/app/components/brutus/content";
 // mock's styling.
 
 import waGlow from "@/public/Assets/2.png";
+import { APP_LINKS } from "@/lib/appLinks";
 
 // Full-bleed hero background video (lives in the asset library; path encoded
 // for the spaces in the folder/filename).
 const HERO_VIDEO = encodeURI("/BalloAds Assets 2/BalloAds Asset Videos.mp4");
 
 export default function BrutusPage() {
-  const { openWaitlist } = useWaitlist();
   const router = useRouter();
   const [prompt, setPrompt] = useState("");
 
@@ -99,7 +98,7 @@ export default function BrutusPage() {
               className="brutus-wa-glow"
               style={{ maxWidth: "none", maxHeight: "none" }}
             />
-            <BrutusPhoneChat priority onCta={openWaitlist} />
+            <BrutusPhoneChat priority onCta={() => window.location.assign(APP_LINKS.signUp)} />
           </div>
         </div>
 
@@ -145,9 +144,9 @@ export default function BrutusPage() {
           </ul>
 
           <div className="brutus-capabilities__ctas">
-            <button type="button" onClick={openWaitlist} className="btn-primary group">
+            <a href={APP_LINKS.signUp} className="btn-primary group">
               Get Started
-            </button>
+            </a>
             <Link href="/live-chat" className="btn-secondary group">
               Contact us
             </Link>

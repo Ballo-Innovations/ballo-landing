@@ -6,7 +6,7 @@ import { FadeUpReveal } from "../ui/FadeUpReveal";
 import { Marquee } from "../ui/Marquee";
 import { ShinyButton } from "../ui/ShinyButton";
 import { useAnimateWhenVisible } from "../ui/useAnimateWhenVisible";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" — the 21st.dev "CTA with marquee" layout: the
@@ -134,7 +134,6 @@ function Tile({ item }: { item: Industry }) {
 }
 
 export function WhoCinematicSection() {
-  const { openWaitlist } = useWaitlist();
   const animRef = useAnimateWhenVisible<HTMLElement>();
 
   return (
@@ -150,7 +149,7 @@ export function WhoCinematicSection() {
               <p>Banks, clinics, schools, shops, nonprofits, government.</p>
               <p>One dashboard, whatever you are sending.</p>
             </div>
-            <ShinyButton onClick={openWaitlist}>
+            <ShinyButton href={APP_LINKS.signUp}>
               Start your first campaign
             </ShinyButton>
           </div>

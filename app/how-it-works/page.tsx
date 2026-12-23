@@ -7,7 +7,7 @@ import {
   Lightbulb,
   ShieldCheck,
 } from "lucide-react";
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import HowItWorksVideo from "@/app/components/sections/HowItWorksVideo";
 import HowItWorksStage from "@/app/components/sections/HowItWorksStage";
 import HowItWorksScroll, {
@@ -177,10 +177,10 @@ export default async function HowItWorksPage() {
             automate workflows, boost conversions, and drive business growth.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <WaitlistButton className="hiw-btn hiw-btn--primary">
+            <SignUpLink className="hiw-btn hiw-btn--primary">
               Get Started
               <CircleArrow />
-            </WaitlistButton>
+            </SignUpLink>
             <Link href="/guides" className="hiw-btn hiw-btn--secondary">
               Watch Demo
               <CircleArrow />
@@ -206,10 +206,10 @@ export default async function HowItWorksPage() {
             <p className="hiw-spotlight__copy">
               Get started and make use of your real performance data today!
             </p>
-            <WaitlistButton className="hiw-btn hiw-btn--primary shrink-0">
+            <SignUpLink className="hiw-btn hiw-btn--primary shrink-0">
               Try it Now
               <CircleArrow />
-            </WaitlistButton>
+            </SignUpLink>
           </div>
 
           <HowItWorksVideo />

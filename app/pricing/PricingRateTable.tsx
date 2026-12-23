@@ -10,7 +10,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import { type LadderBand, type LadderPlatform, resolveRate } from "@/lib/pricingLadderTypes";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import {
@@ -293,10 +293,10 @@ export default function PricingRateTable({
         <div className="prt__foot">
           <p className="prt__footnote">{footnote}</p>
           <div className="prt__ctas">
-            <WaitlistButton className="prt-btn prt-btn--primary" ariaLabel="Get started with BalloAds">
+            <SignUpLink className="prt-btn prt-btn--primary" ariaLabel="Get started with BalloAds">
               Get Started
               <CircleArrow />
-            </WaitlistButton>
+            </SignUpLink>
             <Link href="/live-chat" className="prt-btn prt-btn--light">
               Contact us
               <CircleArrow />

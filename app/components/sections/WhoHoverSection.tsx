@@ -6,9 +6,9 @@ import {
   ServicesHoverModal,
   type HoverModalItem,
 } from "../ui/services-with-animated-hover-modal";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { industries } from "./WhoCinematicSection";
 import { TAGS } from "./whoIndustryTags";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" as a hover list (ADR 0007), behind `whoHoverList`.
@@ -29,7 +29,6 @@ const ITEMS: HoverModalItem[] = industries.map((item, i) => ({
 }));
 
 export function WhoHoverSection() {
-  const { openWaitlist } = useWaitlist();
 
   return (
     <section className="who-hover">
@@ -47,12 +46,12 @@ export function WhoHoverSection() {
         <ServicesHoverModal
           items={ITEMS}
           cursorLabel="Start"
-          onSelect={() => openWaitlist()}
+          onSelect={() => window.location.assign(APP_LINKS.signUp)}
           className="who-hover__list"
         />
 
         <div className="who-hover__cta">
-          <ShinyButton onClick={openWaitlist}>Start your first campaign</ShinyButton>
+          <ShinyButton href={APP_LINKS.signUp}>Start your first campaign</ShinyButton>
         </div>
       </div>
     </section>

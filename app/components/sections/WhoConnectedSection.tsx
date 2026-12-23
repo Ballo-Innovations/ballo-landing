@@ -3,9 +3,9 @@
 import { FadeUpReveal } from "../ui/FadeUpReveal";
 import { ShinyButton } from "../ui/ShinyButton";
 import { CalendlyCarousel, type CarouselItem } from "../ui/connected-carousel";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { industries } from "./WhoCinematicSection";
 import { TAGS } from "./whoIndustryTags";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" as a connected carousel (ADR 0005), behind
@@ -30,7 +30,6 @@ const ITEMS: CarouselItem[] = industries.map((item) => ({
 }));
 
 export function WhoConnectedSection() {
-  const { openWaitlist } = useWaitlist();
 
   return (
     <section className="who-connected">
@@ -63,7 +62,7 @@ export function WhoConnectedSection() {
       </ul>
 
       <div className="who-connected__cta">
-        <ShinyButton onClick={openWaitlist}>Start your first campaign</ShinyButton>
+        <ShinyButton href={APP_LINKS.signUp}>Start your first campaign</ShinyButton>
       </div>
     </section>
   );

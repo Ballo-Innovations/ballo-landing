@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { StaticImageData } from "next/image";
-import WaitlistButton from "../waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import "./channel-page.css";
 
 /**
@@ -59,9 +59,9 @@ export default function ChannelPage({
             <h1 className="channel-hero__headline">{headline}</h1>
             <p className="channel-hero__intro">{intro}</p>
             <div className="channel-hero__actions">
-              <WaitlistButton className="btn-primary" ariaLabel={`Sign up for BalloAds ${name}`}>
+              <SignUpLink className="btn-primary" ariaLabel={`Sign up for BalloAds ${name}`}>
                 Sign Up
-              </WaitlistButton>
+              </SignUpLink>
               <Link href="/pricing" className="btn-secondary">
                 View Pricing
               </Link>
@@ -133,9 +133,9 @@ export default function ChannelPage({
             Join the waitlist and be first to reach your audience the moment BalloAds goes live.
           </p>
           <div className="channel-cta__actions">
-            <WaitlistButton className="btn-primary" ariaLabel={`Sign up for BalloAds ${name}`}>
+            <SignUpLink className="btn-primary" ariaLabel={`Sign up for BalloAds ${name}`}>
               Sign Up
-            </WaitlistButton>
+            </SignUpLink>
             <Link href="/how-it-works" className="btn-secondary">
               See how it works
             </Link>

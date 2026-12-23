@@ -1,5 +1,5 @@
 import Link from "next/link";
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import ConcentricRings from "@/app/components/ui/ConcentricRings";
 import "@/app/styles/pages/professional.css";
 
@@ -236,10 +236,10 @@ export default async function ProfessionalServicesPage() {
           </ul>
 
           <div className="prof-support__ctas">
-            <WaitlistButton className="prof-btn prof-btn--light" ariaLabel="Sign up for BalloAds">
+            <SignUpLink className="prof-btn prof-btn--light" ariaLabel="Sign up for BalloAds">
               Get Started
               <CircleArrow />
-            </WaitlistButton>
+            </SignUpLink>
             <Link href="/live-chat" className="prof-btn prof-btn--outline">
               Contact us
               <CircleArrow />

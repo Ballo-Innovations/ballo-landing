@@ -6,8 +6,8 @@ import {
   CircularSplitRoll,
   type CircularSplitRollItem,
 } from "../ui/circular-split-roll";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { industries } from "./WhoCinematicSection";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" as a circular split roll (ADR 0006), behind
@@ -27,7 +27,6 @@ const ITEMS: CircularSplitRollItem[] = industries.map((item) => ({
 }));
 
 export function WhoRollSection() {
-  const { openWaitlist } = useWaitlist();
 
   return (
     <section className="who-roll">
@@ -42,7 +41,7 @@ export function WhoRollSection() {
       <CircularSplitRoll items={ITEMS} radius={440} cardSize={240} />
 
       <div className="who-roll__cta">
-        <ShinyButton onClick={openWaitlist}>Start your first campaign</ShinyButton>
+        <ShinyButton href={APP_LINKS.signUp}>Start your first campaign</ShinyButton>
       </div>
     </section>
   );

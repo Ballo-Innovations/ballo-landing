@@ -3,7 +3,7 @@
 import { ShinyButton } from "../ui/ShinyButton";
 import { useAnimateWhenVisible } from "../ui/useAnimateWhenVisible";
 import { StackSpread, type StackSpreadCard } from "../ui/stack-spread";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?", as a stack of industries that scatters on scroll.
@@ -145,7 +145,6 @@ const CARDS: StackSpreadCard[] = industries.map((item, i) => {
 });
 
 export function WhoStackSection() {
-  const { openWaitlist } = useWaitlist();
   const ctaRef = useAnimateWhenVisible<HTMLDivElement>();
 
   return (
@@ -160,7 +159,7 @@ export function WhoStackSection() {
           forever until this button arrived), so the wrapper carries the
           observer that pauses them once the section scrolls away. */}
       <div ref={ctaRef}>
-        <ShinyButton onClick={openWaitlist}>
+        <ShinyButton href={APP_LINKS.signUp}>
           Start your first campaign
         </ShinyButton>
       </div>

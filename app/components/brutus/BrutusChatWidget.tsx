@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, MessageSquare, Send, X } from "lucide-react";
 
 import brutusMark from "@/public/BalloAds Logo New/BalloAds-Icon.png";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
+import { useRouter } from "next/navigation";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { BrutusChatSource } from "@/lib/brutusChat";
 import { MAX_MESSAGE_CHARS } from "@/lib/brutusChat";
@@ -54,7 +54,7 @@ export function BrutusChatWidget() {
   const nextId = useRef(1);
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { openWaitlist } = useWaitlist();
+  const router = useRouter();
 
   // Read the flag after mount so the server and client render the same markup.
   // The flag also honours a localStorage override, which only exists client side.
@@ -84,8 +84,8 @@ export function BrutusChatWidget() {
 
   const handoff = useCallback(() => {
     setIsOpen(false);
-    openWaitlist();
-  }, [openWaitlist]);
+    router.push("/live-chat");
+  }, [router]);
 
   const send = useCallback(
     async (raw: string) => {

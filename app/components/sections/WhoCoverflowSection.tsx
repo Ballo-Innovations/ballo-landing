@@ -3,9 +3,9 @@
 import { FadeUpReveal } from "../ui/FadeUpReveal";
 import { ShinyButton } from "../ui/ShinyButton";
 import { CoverflowCarousel, type CoverflowSlide } from "../ui/coverflow-carousel";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { industries } from "./WhoCinematicSection";
 import { TAGS } from "./whoIndustryTags";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" as a coverflow (ADR 0008), behind `whoCoverflow`.
@@ -27,7 +27,6 @@ const SLIDES: CoverflowSlide[] = industries.map((item) => ({
 }));
 
 export function WhoCoverflowSection() {
-  const { openWaitlist } = useWaitlist();
 
   return (
     <section className="who-cf">
@@ -50,7 +49,7 @@ export function WhoCoverflowSection() {
       />
 
       <div className="who-cf__cta">
-        <ShinyButton onClick={openWaitlist}>Start your first campaign</ShinyButton>
+        <ShinyButton href={APP_LINKS.signUp}>Start your first campaign</ShinyButton>
       </div>
     </section>
   );
