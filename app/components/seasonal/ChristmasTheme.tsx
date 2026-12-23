@@ -8,12 +8,10 @@
  * With the setting off nothing here renders and the page is untouched.
  *
  * What it does:
- *  - light snow falls around the nav bar and settles on its pills;
- *  - the settled snow builds up as the visitor scrolls down the page
- *    (nothing at the top, full after a few scrolls) and thins again on
- *    the way back to the top;
- *  - once the snow is full a Santa hat drops onto the logo, and lifts off
- *    again when the snow starts to go;
+ *  - light snow falls around the nav bar;
+ *  - snow caps sit on every pill (logo, menu, Book a demo, Sign in) and a
+ *    Santa hat sits on the logo, all there from the first paint, with no
+ *    waiting for a scroll;
  *  - on the home page the hero carousel also swaps to its Christmas photos
  *    (HomeClient, through useChristmasActive).
  * The nav decoration is on every page; the photos are home only.
@@ -21,7 +19,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { readReviewChoice, resolveChristmas, snowBuildFor } from "@/lib/christmasTheme";
+import { readReviewChoice, resolveChristmas } from "@/lib/christmasTheme";
 import "./christmas.css";
 
 export const XMAS_EVENT = "balloads:xmas";
@@ -249,7 +247,7 @@ function NavSnowfall({ pills, bandHeight }: { pills: Box[]; bandHeight: number }
 /**
  * A rounded snow ridge for a pill's top edge: thick in the middle, thinning
  * where it drapes over the rounded ends, with a pale shaded underside and
- * two icicles that only form once most of the snow has settled.
+ * two icicles.
  */
 function SnowCap({ box }: { box: Box }) {
   const w = box.width;
@@ -295,11 +293,11 @@ function SnowCap({ box }: { box: Box }) {
 
 /* ------------------------------------------------------------ santa hat */
 
-function SantaHat({ box, on }: { box: Box; on: boolean }) {
+function SantaHat({ box }: { box: Box }) {
   const size = Math.max(26, box.height * 0.95);
   return (
     <svg
-      className={on ? "xmas-hat is-on" : "xmas-hat"}
+      className="xmas-hat"
       width={size}
       height={size * 0.86}
       viewBox="0 0 50 43"
@@ -312,62 +310,6 @@ function SantaHat({ box, on }: { box: Box; on: boolean }) {
       <circle cx="45" cy="20" r="5" fill="#fff" />
     </svg>
   );
-}
-
-/**
- * Publishes the settled-snow amount as --xmas-snow on <html> and returns true
- * once the snow is fully built, which is the Santa hat's cue to drop.
- */
-function useSnowBuild(enabled: boolean, resetKey: string): boolean {
-  const [full, setFull] = useState(false);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (!enabled) {
-      root.style.removeProperty("--xmas-snow");
-      setFull(false);
-      return;
-    }
-    let raf = 0;
-    const sync = () => {
-      raf = 0;
-      const snow = snowBuildFor(window.scrollY, root.scrollHeight - window.innerHeight, window.innerHeight);
-      root.style.setProperty("--xmas-snow", snow.toFixed(3));
-      setFull(snow >= 1);
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(sync);
-    };
-    sync();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    // The pinned hero changes the page height after hydration.
-    const late = window.setTimeout(schedule, 1500);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(late);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      root.style.removeProperty("--xmas-snow");
-    };
-  }, [enabled, resetKey]);
-  return full;
-}
-
-/**
- * The hat drops a beat after the snow finishes building, so the two read as
- * one sequence, and lifts straight away when the snow starts to go.
- */
-function useHatCue(snowFull: boolean): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (!snowFull) {
-      setOn(false);
-      return;
-    }
-    const t = window.setTimeout(() => setOn(true), 220);
-    return () => window.clearTimeout(t);
-  }, [snowFull]);
-  return on;
 }
 
 /* ------------------------------------------------------------------ root */
@@ -395,16 +337,23 @@ export function ChristmasTheme({ cmsOn }: { cmsOn: boolean }) {
   }, [on, pathname]);
 
   // Pages change under the fixed header, so measure again after navigation.
-  const snowFull = useSnowBuild(on, pathname);
-  const hatOn = useHatCue(snowFull);
-  const [logoPill, navPill, authPill, logoMark, header] = useRects(
-    [".header__pill--logo", ".header__pill--nav", ".header__auth-signin", ".header__logo-mark", ".header__bar"],
+  // Book a demo and Sign in share `.header__auth-signin`, so each is named by
+  // its own class: a plain `.header__auth-signin` only ever found Book a demo.
+  const [logoPill, navPill, demoPill, signInPill, logoMark, header] = useRects(
+    [
+      ".header__pill--logo",
+      ".header__pill--nav",
+      ".header__auth-demo",
+      ".header__auth-menu .header__auth-signin",
+      ".header__logo-mark",
+      ".header__bar",
+    ],
     on,
     pathname,
   );
 
   if (!on) return null;
-  const pills = [logoPill, navPill, authPill].filter(isPill);
+  const pills = [logoPill, navPill, demoPill, signInPill].filter(isPill);
   const bandHeight = header ? Math.round(header.top + header.height + 34) : 0;
 
   return (
@@ -413,7 +362,7 @@ export function ChristmasTheme({ cmsOn }: { cmsOn: boolean }) {
       {pills.map((p, i) => (
         <SnowCap key={i} box={p} />
       ))}
-      {logoMark ? <SantaHat box={logoMark} on={hatOn} /> : null}
+      {logoMark ? <SantaHat box={logoMark} /> : null}
     </div>
   );
 }
