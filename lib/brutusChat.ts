@@ -78,11 +78,57 @@ type BrutusProcessResponse = {
   data?: unknown;
   error?: string;
   message?: string;
+  /** Machine-readable reason on a refusal: rate_limited, spend_ceiling, payment_required. */
+  code?: string;
+  /** Seconds to wait, sent alongside the Retry-After header on a 429. */
+  retryAfter?: number;
 };
 
-export type BrutusChatResult =
-  | { ok: true; answer: BrutusChatAnswer }
-  | { ok: false; status: number; error: string };
+export type BrutusChatFailure = {
+  ok: false;
+  status: number;
+  error: string;
+  /** Set only when Brutus asked us to slow down (429). */
+  retryAfterSeconds?: number;
+};
+
+export type BrutusChatResult = { ok: true; answer: BrutusChatAnswer } | BrutusChatFailure;
+
+const RETRY_AFTER_MIN_SECONDS = 1;
+/** A tenant-wide limit upstream must not park a site visitor for an hour. */
+const RETRY_AFTER_MAX_SECONDS = 60;
+const RETRY_AFTER_DEFAULT_SECONDS = 5;
+
+/**
+ * Read a Retry-After value, which is either a number of seconds or an HTTP
+ * date, into whole seconds between 1 and 60. Missing or unreadable gives 5.
+ */
+export function parseRetryAfterSeconds(
+  value: string | null | undefined,
+  now: number = Date.now(),
+): number {
+  const raw = (value ?? "").trim();
+  if (!raw) return RETRY_AFTER_DEFAULT_SECONDS;
+
+  let seconds: number;
+  if (/^[+-]?\d+(\.\d+)?$/.test(raw)) {
+    seconds = Number(raw);
+  } else {
+    const at = Date.parse(raw);
+    if (!Number.isFinite(at)) return RETRY_AFTER_DEFAULT_SECONDS;
+    seconds = (at - now) / 1000;
+  }
+  if (!Number.isFinite(seconds)) return RETRY_AFTER_DEFAULT_SECONDS;
+
+  return Math.min(RETRY_AFTER_MAX_SECONDS, Math.max(RETRY_AFTER_MIN_SECONDS, Math.ceil(seconds)));
+}
+
+/** Response headers the route adds to a failure: Retry-After when there is a wait. */
+export function brutusFailureHeaders(failure: BrutusChatFailure): Record<string, string> | undefined {
+  return failure.retryAfterSeconds === undefined
+    ? undefined
+    : { "Retry-After": String(failure.retryAfterSeconds) };
+}
 
 /**
  * Coerce the task response into the widget's shape.
@@ -140,7 +186,12 @@ function isConnectivityError(err: unknown): boolean {
   );
 }
 
-export async function callBrutusChat(request: BrutusChatRequest): Promise<BrutusChatResult> {
+export async function callBrutusChat(
+  request: BrutusChatRequest,
+  /** Tests pass their own fetch; everything else uses the global one. */
+  deps: { fetchImpl?: typeof fetch } = {},
+): Promise<BrutusChatResult> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
   const { baseUrl, apiKey, productId, contextId } = getBrutusConfig();
   if (!baseUrl) {
     // Local dev hits this whenever BRUTUS_BASE_URL is unset, and the flag
@@ -157,7 +208,7 @@ export async function callBrutusChat(request: BrutusChatRequest): Promise<Brutus
   }
 
   const send = () =>
-    fetch(`${baseUrl}/brutus/v1/tasks`, {
+    fetchImpl(`${baseUrl}/brutus/v1/tasks`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -240,6 +291,38 @@ export async function callBrutusChat(request: BrutusChatRequest): Promise<Brutus
       status: response.status,
       body: text.slice(0, 300),
     });
+
+    // Brutus is asking us to slow down. Pass the wait on (clamped) so the
+    // widget's existing 429 handling applies, and do not retry here: sleeping
+    // on Retry-After would eat this function's time budget.
+    if (response.status === 429) {
+      const header = response.headers.get("retry-after");
+      const fromBody = typeof json?.retryAfter === "number" ? String(json.retryAfter) : null;
+      return {
+        ok: false,
+        status: 429,
+        error: "Brutus is busy right now. Give it a few seconds and try again.",
+        retryAfterSeconds: parseRetryAfterSeconds(header ?? fromBody),
+      };
+    }
+
+    // Out of credit (402) or over the daily spend ceiling (403 spend_ceiling).
+    // Retrying cannot help, and a visitor to a marketing page must never be
+    // told about our billing, so this is a plain "unavailable" with the
+    // hand-off to the team. The reason goes to the server log only.
+    const code = typeof json?.code === "string" ? json.code : undefined;
+    if (response.status === 402 || (response.status === 403 && code === "spend_ceiling")) {
+      console.error("[brutusChat] usage limit reached upstream", {
+        status: response.status,
+        code: code ?? "payment_required",
+      });
+      return {
+        ok: false,
+        status: 503,
+        error: "Brutus is resting right now. Our team can help you in the meantime.",
+      };
+    }
+
     // 404 means the feature flag is off upstream — that is "unavailable", not "broken".
     const status = response.status === 404 ? 503 : 502;
     return {
