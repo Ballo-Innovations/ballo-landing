@@ -9,7 +9,7 @@ import { openBrutus } from "./brutusAsk";
 import { APP_LINKS } from "@/lib/appLinks";
 
 /**
- * /brutus page (flag: brutusStage). One site-blue screen: the headline across the top, the live robot on the left
+ * /brutus page. One site-blue screen: the headline across the top, the live robot on the left
  * and the four things Brutus does as big numbers on the right, then an arched section with the calls to action.
  */
 
