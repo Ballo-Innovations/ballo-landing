@@ -1,0 +1,92 @@
+/* =============================================================
+   /brutus design options under review (flag: brutusStage).
+   See components/brutus/BrutusOptions.tsx. Colourways are set
+   through the custom properties on .bo--<design>.
+   ============================================================= */
+
+.brutus-page[data-design="stage"] { background: #f6f8fc; color: #0a1330; overflow-x: clip; }
+
+.bo {
+  --ink: #0b2a5c;
+  --muted: #4a5a78;
+  --accent: #3b8fd9;
+  --hero-bg: #dcebfa;
+  --hero-ink: #0b2a5c;
+  --hero-muted: #33476b;
+  --hero-glow: transparent;
+  --mark: rgba(59, 143, 217, 0.07);
+  --arc-bg: #f8fafd;
+  --row-1: #d6e8fa; --row-1-ink: #0b2a5c;
+  --row-2: #d3efe9; --row-2-ink: #0b2a5c;
+  --row-3: #e3e4fa; --row-3-ink: #0b2a5c;
+  --row-4: #ffffff; --row-4-ink: #0b2a5c;
+  --kicker: #2b6fb3;
+  position: relative;
+}
+.bo-frame { width: min(calc(100vw - 3rem), 80rem); margin: 0 auto; position: relative; }
+.bo-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--kicker); }
+.bo-h2 { font-size: clamp(2.1rem, 3.8vw, 3.4rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--ink); text-align: center; }
+.bo-lead { text-align: center; color: var(--muted); font-size: 1.15rem; margin-top: 0.9rem; }
+.bo-botbtn { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.bo-botbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+
+/* ================= B ================= */
+.bo-b__hero { position: relative; overflow: hidden; background: var(--hero-bg); padding: 8.5rem 0 13rem; }
+.bo-b__hero::before { content: ""; position: absolute; inset: 0; background: var(--hero-glow); pointer-events: none; }
+.bo-b__mark { position: absolute; left: 50%; bottom: 6.5rem; transform: translateX(-50%); font-family: var(--font-ubuntu), "Ubuntu", sans-serif; font-weight: 700; font-size: clamp(7rem, 19vw, 19rem); line-height: 1; letter-spacing: -0.05em; color: var(--mark); white-space: nowrap; pointer-events: none; user-select: none; }
+.bo-b__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem; }
+.bo-b__bot { position: relative; display: grid; place-items: center; }
+.bo-b__disc { display: none; }
+.bo-b__title { font-size: clamp(2.9rem, 5.6vw, 5.3rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--hero-ink); margin-top: 1rem; }
+.bo-b__title span { color: var(--title-2, inherit); }
+.bo-b__sub { font-size: 1.15rem; line-height: 1.6; color: var(--hero-muted); margin-top: 1.4rem; max-width: 32rem; }
+.bo-b__arc { position: relative; background: var(--arc-bg); margin-top: -9rem; padding: 7rem 0 8rem; border-radius: 50% 50% 0 0 / 9rem 9rem 0 0; }
+
+/* B5: B1's colours on one screen, the stacked rows under the heading. */
+.bo--b5 { --hero-bg: #153d87; --hero-ink: #fff; --hero-muted: rgba(255, 255, 255, 0.78); --mark: rgba(255, 255, 255, 0.05);
+  --hero-glow: radial-gradient(45% 60% at 22% 50%, rgba(59, 143, 217, 0.6), transparent 70%);
+  --row-1: #dbe9fb; --row-2: #c1dbf6; --row-3: #a6caf1; --row-4: #ffffff; }
+.bo--b5 .bo-b__hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 8rem 0 12rem; }
+.bo-b__title--wide { text-align: center; font-size: clamp(2.1rem, 6vw, 5.6rem) !important; margin: 0 auto 1rem; }
+.bo--b5 .bo-num { margin-top: 0; }
+.bo--b5 .bo-b__mark { bottom: 5rem; }
+.bo--b5 .bo-b__title { font-size: clamp(2.6rem, 4.6vw, 4.4rem); margin-top: 0; }
+/* Headline in the home page hero's style (.hero-headline): uppercase Ubuntu 700 thickened by a stroke. */
+.bo-b__title--home { font-weight: 700; -webkit-text-stroke: 0.022em currentColor; paint-order: stroke fill; letter-spacing: 0; line-height: 0.96; text-transform: uppercase; font-size: clamp(2rem, 4.2vw, 4rem) !important; }
+.bo-b__arc.bo-b__arc--cta { text-align: center; padding: 3.5rem 0 4.25rem; }
+@media (max-width: 900px) { .bo-b__arc.bo-b__arc--cta { padding: 3rem 0 3.25rem; } }
+.bo-b__cta-title { color: var(--ink); margin-inline: auto; }
+.bo-b__arc--cta .bo-frame { display: flex; flex-direction: column; align-items: center; }
+.bo-b__title .bo-hl-cyan { color: #8be1ff; }
+.bo-b__title .bo-hl-sky { color: transparent; -webkit-text-stroke: 0; background: linear-gradient(90deg, #ffffff, #8be1ff 45%, #3b8fd9); -webkit-background-clip: text; background-clip: text; }
+/* Big numbers on the blue hero */
+.bo--b5 .bo-num { margin-top: 2rem; max-width: 36rem; }
+.bo--b5 .bo-num li { grid-template-columns: 4.2rem 1fr; padding: 1.1rem 0; border-color: rgba(255, 255, 255, 0.16); }
+.bo--b5 .bo-num__n { font-size: 2.4rem; -webkit-text-stroke-color: #8be1ff; }
+.bo--b5 .bo-num li:hover .bo-num__n { color: #8be1ff; }
+.bo--b5 .bo-num h3 { color: #fff; font-size: 1.25rem; }
+.bo--b5 .bo-num p { color: rgba(255, 255, 255, 0.72); font-size: 0.98rem; }
+.bo-b__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+/* On the light section the site's pale CTA washes out: solid hero blue instead. */
+.bo-b__ctas .btn-primary { background: #153d87; border-color: #153d87; color: #fff; box-shadow: 0 14px 30px -12px rgba(21, 61, 135, 0.65); }
+.bo-b__ctas .btn-primary::before { background: #1d4fa8; }
+.bo-b__ctas .btn-primary:focus-visible, .bo-b__ctas .btn-secondary:focus-visible { outline: 3px solid #3b8fd9; outline-offset: 3px; }
+.bo-b__ctas .btn-secondary { color: #153d87; border: 1.5px solid #153d87; background: #fff; }
+.bo-b__ctas .btn-secondary:hover { background: #153d87; color: #fff; }
+
+/* Big numbers */
+.bo-num { list-style: none; margin: 0; padding: 0; }
+.bo-num li { display: grid; grid-template-columns: 5rem 1fr; gap: 0.5rem; padding: 1.5rem 0; border-bottom: 1px solid #dbe2ee; }
+.bo-num li:first-child { border-top: 1px solid #dbe2ee; }
+.bo-num__n { font-family: var(--font-ubuntu), "Ubuntu", sans-serif; font-weight: 700; font-size: 2.8rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #3b8fd9; transition: color 0.25s; }
+.bo-num li:hover .bo-num__n { color: #3b8fd9; }
+.bo-num h3 { font-size: 1.35rem; color: #0a1330; }
+.bo-num p { margin-top: 0.35rem; color: #4a5a78; line-height: 1.55; }
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 900px) {
+  .bo-b__hero { padding: 7rem 0 10rem; }
+  .bo-b__grid { grid-template-columns: 1fr; gap: 0.5rem; }
+  .bo-b__arc { margin-top: -5rem; padding: 4.5rem 0 5rem; border-radius: 50% 50% 0 0 / 4rem 4rem 0 0; }
+
+}

@@ -1,0 +1,24 @@
+/* =============================================================
+   Brutus robot, launcher and the /brutus page shell (flag: brutusStage).
+   main[data-design="pending"] (before the flag is read) keeps the
+   page empty so neither design flashes.
+   ============================================================= */
+
+/* ---------- Robot (the web app's, see components/brutus/BrutusRobot.tsx) ---------- */
+.brutus-robot { position: relative; display: inline-block; flex: none; }
+.brutus-robot > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brutus-robot__live { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* Ask Brutus launcher with the robot in a pale disc at the pill's left. */
+.brutus-widget__launcher--robot { padding: 0.3rem 1.1rem 0.3rem 0.3rem; }
+.brutus-widget__launcher-bot { border-radius: 50%; background: rgba(255, 255, 255, 0.75); }
+@media (max-width: 26rem) {
+  .brutus-widget__launcher--robot { padding: 0.3rem; }
+}
+.brutus-widget__avatar--robot { padding: 0; background: rgba(255, 255, 255, 0.9); overflow: hidden; }
+
+.brutus-page[data-design="pending"] { min-height: 100vh; }
+
+/* ---------- Shared ---------- */
+.brutus-page[data-design="stage"] { background: #02040c; color: #fff; overflow-x: clip; }
+
