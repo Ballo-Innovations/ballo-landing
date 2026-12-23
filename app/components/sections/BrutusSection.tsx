@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { motion, useMotionValueEvent, useTransform } from "framer-motion";
 
@@ -50,9 +49,9 @@ export function BrutusStageCopy() {
       </div>
       <div className="brutus-stage__cta">
         <ShinyButton href="/brutus">Meet Brutus</ShinyButton>
-        <Link href="/live-chat" className="btn-secondary group">
+        <a href="mailto:lombe.lusale@balloinnovations.com" className="btn-secondary group">
           Talk to us
-        </Link>
+        </a>
       </div>
     </>
   );

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@chatwoot/captain-avatar':
+        specifier: 0.2.0
+        version: 0.2.0
       '@fontsource/carlito':
         specifier: ^5.2.8
         version: 5.2.8
@@ -62,6 +65,16 @@ importers:
       zod:
         specifier: ^4.3.6
         version: 4.4.3
+    optionalDependencies:
+      '@img/sharp-linux-x64':
+        specifier: 0.34.5
+        version: 0.34.5
+      '@tailwindcss/oxide-linux-x64-gnu':
+        specifier: 4.1.11
+        version: 4.1.11
+      lightningcss-linux-x64-gnu:
+        specifier: 1.30.1
+        version: 1.30.1
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3
@@ -99,22 +112,20 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
-    optionalDependencies:
-      '@img/sharp-linux-x64':
-        specifier: 0.34.5
-        version: 0.34.5
-      '@tailwindcss/oxide-linux-x64-gnu':
-        specifier: 4.1.11
-        version: 4.1.11
-      lightningcss-linux-x64-gnu:
-        specifier: 1.30.1
-        version: 1.30.1
 
 packages:
 
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
+
+  '@chatwoot/captain-avatar@0.2.0':
+    resolution: {integrity: sha512-ZFvsZFkQ9aO0zPidtvnx0G67vp9HPv8RkkvjZyMmibXe9tTUdxtXHbPvmY4GBkl2+m37kBtehk+oqfqILc7p2g==}
+    peerDependencies:
+      vue: '>=3.3.0'
+    peerDependenciesMeta:
+      vue:
+        optional: true
 
   '@emnapi/core@1.10.0':
     resolution: {integrity: sha512-yq6OkJ4p82CAfPl0u9mQebQHKPJkY7WrIuk205cTYnYe+k2Z8YBh11FrbRG/H6ihirqcacOgl2BIO8oyMQLeXw==}
@@ -1336,6 +1347,7 @@ packages:
   eslint@9.39.4:
     resolution: {integrity: sha512-XoMjdBOwe/esVgEvLmNsD3IRHkm7fbKIUGvrleloJXUZgDHig2IPWNniv+GwjyJXzuNqVjlr5+4yVUZjycJwfQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -2524,6 +2536,8 @@ packages:
 snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
+
+  '@chatwoot/captain-avatar@0.2.0': {}
 
   '@emnapi/core@1.10.0':
     dependencies:

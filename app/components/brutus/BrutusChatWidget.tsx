@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { BrutusChatSource } from "@/lib/brutusChat";
 import { MAX_MESSAGE_CHARS } from "@/lib/brutusChat";
+import { BrutusRobot } from "./BrutusRobot";
+import { BRUTUS_ASK_EVENT, BRUTUS_OPEN_EVENT, type BrutusAskDetail } from "./brutusAsk";
 
 /**
  * The "Ask Brutus" chat widget: answers visitor questions from content already
@@ -59,7 +61,37 @@ export function BrutusChatWidget() {
   // Read the flag after mount so the server and client render the same markup.
   // The flag also honours a localStorage override, which only exists client side.
   const [enabled, setEnabled] = useState(false);
-  useEffect(() => setEnabled(isFeatureEnabled("siteAssistant")), []);
+  // brutusStage: the web app's robot replaces the chat icon and the logo.
+  const [robot, setRobot] = useState(false);
+  const [launcherHover, setLauncherHover] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => {
+    setEnabled(isFeatureEnabled("siteAssistant"));
+    setRobot(isFeatureEnabled("brutusStage"));
+  }, []);
+
+  // Questions handed over by the page (the ask box on /brutus).
+  useEffect(() => {
+    if (!enabled) return;
+    const onAsk = (event: Event) => {
+      const detail = (event as CustomEvent<BrutusAskDetail>).detail;
+      if (!detail?.question) return;
+      detail.handled = true;
+      setIsOpen(true);
+      setPending(detail.question);
+    };
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ handled: boolean }>).detail;
+      if (detail) detail.handled = true;
+      setIsOpen(true);
+    };
+    window.addEventListener(BRUTUS_ASK_EVENT, onAsk);
+    window.addEventListener(BRUTUS_OPEN_EVENT, onOpen);
+    return () => {
+      window.removeEventListener(BRUTUS_ASK_EVENT, onAsk);
+      window.removeEventListener(BRUTUS_OPEN_EVENT, onOpen);
+    };
+  }, [enabled]);
 
   // Keep the newest turn in view. `scrollTop` on the thread only, never the
   // page, so opening the widget cannot pull the visitor out of a section.
@@ -158,6 +190,12 @@ export function BrutusChatWidget() {
     [isSending, messages],
   );
 
+  useEffect(() => {
+    if (!pending || !isOpen || isSending) return;
+    setPending(null);
+    void send(pending);
+  }, [pending, isOpen, isSending, send]);
+
   if (!enabled) return null;
 
   const last = messages[messages.length - 1];
@@ -170,15 +208,25 @@ export function BrutusChatWidget() {
       {!isOpen ? (
         <button
           type="button"
-          className="brutus-widget__launcher"
+          className={`brutus-widget__launcher${robot ? " brutus-widget__launcher--robot" : ""}`}
           onClick={() => setIsOpen(true)}
+          onMouseEnter={() => setLauncherHover(true)}
+          onMouseLeave={() => setLauncherHover(false)}
+          onFocus={() => setLauncherHover(true)}
+          onBlur={() => setLauncherHover(false)}
           aria-expanded={false}
           aria-controls="brutus-widget-panel"
         >
           {/* The shiny button's rotating rim (see `.shiny-btn__ring` in
               styles/components/buttons.css), recoloured for a pale pill. */}
           <span className="brutus-widget__launcher-ring" aria-hidden="true" />
-          <MessageSquare size={18} aria-hidden="true" />
+          {robot ? (
+            // Animates only while hovered or focused: a live robot on every page
+            // would break this widget's no-per-frame-JS rule.
+            <BrutusRobot size={36} animate={launcherHover} mood="happy" className="brutus-widget__launcher-bot" />
+          ) : (
+            <MessageSquare size={18} aria-hidden="true" />
+          )}
           <span className="brutus-widget__launcher-label">Ask Brutus</span>
         </button>
       ) : null}
@@ -186,8 +234,12 @@ export function BrutusChatWidget() {
       {isOpen ? (
         <section id="brutus-widget-panel" className="brutus-widget__panel" aria-label="Ask Brutus">
           <header className="brutus-widget__header">
-            <span className="brutus-widget__avatar">
-              <Image src={brutusMark} alt="" aria-hidden="true" sizes="32px" />
+            <span className={`brutus-widget__avatar${robot ? " brutus-widget__avatar--robot" : ""}`}>
+              {robot ? (
+                <BrutusRobot size={34} mood={isSending ? "thinking" : "idle"} />
+              ) : (
+                <Image src={brutusMark} alt="" aria-hidden="true" sizes="32px" />
+              )}
             </span>
             <div className="brutus-widget__identity">
               <p className="brutus-widget__title">Brutus</p>
