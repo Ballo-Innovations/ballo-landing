@@ -20,71 +20,27 @@
 }
 
 /* ---------- settled snow on the pills ----------
-   --xmas-snow runs 0 (top of the page) to 1 (a few scrolls down), set by useSnowBuild.
-   The ridge rises from nothing, the shading follows, and the icicles only
-   form in the last stretch. */
+   Full from the first paint on every page: no build-up on scroll. */
 
 .xmas-cap {
   position: fixed;
   overflow: visible;
   filter: drop-shadow(0 2px 3px rgba(4, 10, 50, 0.4));
-  opacity: clamp(0, calc(var(--xmas-snow, 0) * 14), 1);
-}
-
-.xmas-cap__snow {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: scaleY(calc(0.06 + 0.94 * var(--xmas-snow, 0)));
 }
 
 .xmas-cap__shade {
-  opacity: calc(0.9 * var(--xmas-snow, 0));
-}
-
-.xmas-cap__drip {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  transform: scaleY(clamp(0, calc((var(--xmas-snow, 0) - 0.62) * 2.7), 1));
+  opacity: 0.9;
 }
 
 /* ---------- Santa hat ----------
-   Hidden above the logo until the nav snow is full, then drops in with a
-   small bounce; lifts away again when the snow starts to go. */
+   Sits on the logo from the first paint, tipped to one side. */
 
 .xmas-hat {
   position: fixed;
   overflow: visible;
   filter: drop-shadow(0 2px 3px rgba(4, 10, 50, 0.4));
   transform-origin: 30% 80%;
-  opacity: 0;
-  transform: translateY(-70px) rotate(-38deg);
-  transition:
-    opacity 0.25s ease,
-    transform 0.4s cubic-bezier(0.55, 0, 0.8, 0.3);
-}
-
-.xmas-hat.is-on {
-  opacity: 1;
-  transform: translateY(0) rotate(-16deg);
-  animation: xmas-hat-drop 0.95s cubic-bezier(0.25, 0.8, 0.35, 1) both;
-}
-
-@keyframes xmas-hat-drop {
-  0% { opacity: 0; transform: translateY(-90px) rotate(-48deg); }
-  18% { opacity: 1; }
-  52% { transform: translateY(3px) rotate(-6deg); }
-  70% { transform: translateY(-7px) rotate(-22deg); }
-  86% { transform: translateY(1px) rotate(-13deg); }
-  100% { opacity: 1; transform: translateY(0) rotate(-16deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .xmas-hat,
-  .xmas-hat.is-on {
-    animation: none;
-    transform: rotate(-16deg);
-    transition: opacity 0.2s ease;
-  }
+  transform: rotate(-16deg);
 }
 
 /* The festive photos are taller than the originals (hats), so on phones they
