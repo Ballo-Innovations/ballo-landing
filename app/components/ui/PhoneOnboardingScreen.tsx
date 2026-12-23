@@ -21,7 +21,7 @@ import logoIcon from "@/public/BalloAds Logo New/BalloAds-Icon.png";
 export function PhoneOnboardingScreen({
   nextRef,
 }: {
-  nextRef?: React.Ref<HTMLButtonElement>;
+  nextRef?: React.Ref<HTMLSpanElement>;
 }) {
   return (
     <div className="phone-ui">
@@ -49,9 +49,11 @@ export function PhoneOnboardingScreen({
         </span>
       </div>
 
-      <button ref={nextRef} type="button" className="phone-ui-next">
+      {/* A picture of the app's button, not a control: nothing on the site
+          responds to it, so it is not focusable or tappable. */}
+      <span ref={nextRef} className="phone-ui-next" aria-hidden="true">
         Next
-      </button>
+      </span>
     </div>
   );
 }
