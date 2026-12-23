@@ -893,6 +893,11 @@
     display: none;
   }
 
+  /* Desktop: keep the outer pills 2rem from the screen edges. */
+  .header__bar {
+    width: min(calc(100vw - 4rem), 84rem);
+  }
+
   /* Desktop bar: all three islands (logo, centre nav, sign-in) are painted by
      the same glass bitmap (nav-glass-pill.png) instead of the CSS glass recipe,
      so they read as one cut of material rather than three similar gradients.
@@ -1082,9 +1087,9 @@
 @media (min-width: 1440px) {
   /* The bar's 84rem cap leaves each side gutter about 253px, and the two
      pills need about 265px: widen the bar while the demo pill is shown so the
-     links stay centred and clear of it. */
+     links stay centred and clear of it, and keep 2rem from each screen edge. */
   .header__bar--demo {
-    width: min(calc(100vw - 1.5rem), 90rem);
+    width: min(calc(100vw - 4rem), 90rem);
   }
 
   .header__auth-demo {
