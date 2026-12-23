@@ -92,6 +92,24 @@
   outline-offset: 3px;
 }
 
+/* Phones: tucked below the screen edge while the visitor scrolls down, so it
+   stops covering the ends of text lines (BrutusChatWidget, lib/launcherTuck.ts).
+   Keyboard focus always brings it back. */
+@media (max-width: 767.98px) {
+  .brutus-widget__launcher {
+    transition:
+      transform 0.28s var(--liquid-ease, ease),
+      opacity 0.2s ease,
+      background 0.2s var(--liquid-ease, ease);
+  }
+
+  .brutus-widget__launcher[data-tucked="true"]:not(:focus-visible) {
+    transform: translateY(calc(100% + 2rem));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 /* ---------- Panel ---------- */
 .brutus-widget__panel {
   position: fixed;
@@ -474,6 +492,10 @@
   .brutus-widget__launcher,
   .brutus-widget__launcher:hover {
     transition: none;
+    transform: none;
+  }
+
+  .brutus-widget__launcher[data-tucked="true"]:not(:focus-visible) {
     transform: none;
   }
 

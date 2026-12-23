@@ -12,6 +12,7 @@ import type { BrutusChatSource } from "@/lib/brutusChat";
 import { MAX_MESSAGE_CHARS } from "@/lib/brutusChat";
 import { BrutusRobot } from "./BrutusRobot";
 import { BRUTUS_ASK_EVENT, BRUTUS_OPEN_EVENT, type BrutusAskDetail } from "./brutusAsk";
+import { LAUNCHER_TUCK_QUERY, nextTucked } from "@/lib/launcherTuck";
 
 /**
  * The "Ask Brutus" chat widget: answers visitor questions from content already
@@ -92,6 +93,48 @@ export function BrutusChatWidget() {
       window.removeEventListener(BRUTUS_OPEN_EVENT, onOpen);
     };
   }, [enabled]);
+
+  // Phones: the button sits over the end of the text lines, so it tucks away
+  // while the visitor scrolls down and returns on the way up or near either
+  // end of the page (lib/launcherTuck.ts). One passive listener, coalesced to
+  // a frame, and React only re-renders when the answer flips.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    if (!enabled || isOpen) return;
+    const mq = window.matchMedia(LAUNCHER_TUCK_QUERY);
+    let lastY = window.scrollY;
+    let current = false;
+    let frame = 0;
+    const decide = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const next = mq.matches
+        ? nextTucked({
+            tucked: current,
+            lastY,
+            y,
+            viewport: window.innerHeight,
+            page: document.documentElement.scrollHeight,
+          })
+        : false;
+      if (next !== current || Math.abs(y - lastY) >= 8 || !mq.matches) lastY = y;
+      if (next !== current) {
+        current = next;
+        setTucked(next);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(decide);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mq.addEventListener("change", decide);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mq.removeEventListener("change", decide);
+      if (frame) cancelAnimationFrame(frame);
+      setTucked(false);
+    };
+  }, [enabled, isOpen]);
 
   // Other pages (the contact page) open the panel with this event.
   useEffect(() => {
@@ -224,6 +267,7 @@ export function BrutusChatWidget() {
           onBlur={() => setLauncherHover(false)}
           aria-expanded={false}
           aria-controls="brutus-widget-panel"
+          data-tucked={tucked ? "true" : undefined}
         >
           {/* The shiny button's rotating rim (see `.shiny-btn__ring` in
               styles/components/buttons.css), recoloured for a pale pill. */}
