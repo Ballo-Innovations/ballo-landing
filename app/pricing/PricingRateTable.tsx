@@ -2,8 +2,8 @@
 
 // Pricing as one rate table (flag: pricingRateTable). Every per-message rate
 // on the backoffice Pricing Ladder is shown, one row per volume band and one
-// column per channel, with a calculator under it: type a volume and it
-// shows what each channel would cost and lights up the band it falls in.
+// column per channel, with a calculator row under it lined up with the
+// channel columns: type a volume and it shows what each channel would cost and lights up the band it falls in.
 // With pricingCurrencies on, a picker also shows every figure converted from
 // kwacha at a daily rate (lib/fxRatesApi.ts). Billing stays in kwacha.
 // Styles: app/styles/pages/pricing.css (`.prt-*`).
@@ -285,37 +285,43 @@ export default function PricingRateTable({
           </tbody>
         </table>
 
+        {/* The calculator is a one-row table with the rate table's columns,
+            so each total sits straight under its channel's rates. */}
         <section className="prt__calc" aria-labelledby={`${inputId}-title`}>
           <h2 id={`${inputId}-title`} className="prt__calc-title">
             Work out your cost
           </h2>
-          <div className="prt__calc-row">
-            <div className="prt__volume">
-              <label htmlFor={inputId} className="prt__label">
-                Your messages
-              </label>
-              <input
-                id={inputId}
-                className="prt__input"
-                type="number"
-                inputMode="numeric"
-                // min is the step base: 0 keeps the arrow keys on multiples of 250.
-                min={0}
-                max={MAX_MESSAGES}
-                step={250}
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-              />
-            </div>
-            <dl className="prt__totals" aria-live="polite">
-              {rows.map((row) => (
-                <div key={row.platform} className="prt__totals-item">
-                  <dt className="prt__label">{row.name}</dt>
-                  <dd className="prt__total">{row.total}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <table className="prt__table prt__calc-table">
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <label htmlFor={inputId} className="prt__label prt__calc-label">
+                    Your messages
+                  </label>
+                  <input
+                    id={inputId}
+                    className="prt__input"
+                    type="number"
+                    inputMode="numeric"
+                    // min is the step base: 0 keeps the arrow keys on multiples of 250.
+                    min={0}
+                    max={MAX_MESSAGES}
+                    step={250}
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                  />
+                </th>
+                {rows.map((row) => (
+                  <td key={row.platform} className="prt__num">
+                    <span className="prt__calc-channel">{row.name}</span>
+                    <output htmlFor={inputId} className="prt__total" aria-live="polite">
+                      {row.total}
+                    </output>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
           {calcNote && <p className="prt__calc-note">{calcNote}</p>}
         </section>
 
