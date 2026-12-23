@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
 
 export type StackedCard = {
   title: string;
@@ -18,6 +19,15 @@ const DEFAULT_ITEMS: StackedCard[] = [
   { title: "Lifestyle with Medicine", img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=640&h=900&q=70" },
   { title: "Growing your business online", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=640&h=900&q=70" },
 ];
+
+/**
+ * The cards paint their photo as a CSS background, which skips Next's image
+ * optimiser, so a CMS cover went out as its full original (2.2 MB for one PNG)
+ * on phones too. The hero card is at most 320px wide: ask for the optimised
+ * file at that size, whose `src` is the 2x (640px) WebP.
+ */
+const cardImageUrl = (src: string) =>
+  getImageProps({ src, alt: "", width: 320, height: 457 }).props.src;
 
 /* Tier ratios relative to the hero card (measured from the original). */
 const SCALES = [1, 0.77, 0.64, 0.5];
@@ -142,7 +152,7 @@ export function StackedCardCarousel({
               style={{
                 width: heroW,
                 height: heroH,
-                backgroundImage: `url(${item.img})`,
+                backgroundImage: `url(${cardImageUrl(item.img)})`,
                 transform: `translateX(calc(-50% + ${x}px)) translateY(${y}px) scale(${s})`,
                 zIndex: visible ? Z_BY_TIER[tEff] : 0,
                 opacity: visible ? 1 : 0,
