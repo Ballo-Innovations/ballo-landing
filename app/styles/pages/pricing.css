@@ -481,7 +481,8 @@
   }
 
   .prt__calc-table th,
-  .prt__calc-table td {
+  .prt__calc-table td,
+  .prt__calc-table .prt__num {
     display: block;
     width: auto;
     border-top: 0;
