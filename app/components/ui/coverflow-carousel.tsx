@@ -11,6 +11,7 @@
  */
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -45,6 +46,11 @@ export interface CoverflowCarouselProps {
   cardWidth?: string;
   /** Card height as a multiple of its width; 1 is square. */
   cardAspect?: number;
+  /**
+   * The `sizes` hint for the card images, matching `cardWidth` per breakpoint,
+   * so phones download a card-sized file rather than the full original.
+   */
+  imageSizes?: string;
   /** Space between cards, as a fraction of card width. */
   gap?: number;
   loop?: boolean;
@@ -93,6 +99,7 @@ export function CoverflowCarousel({
   fade = 0.1,
   cardWidth = "clamp(148px, 22vw, 260px)",
   cardAspect = 1,
+  imageSizes = "(max-width: 767px) 60vw, 260px",
   gap = 0.05,
   loop = true,
   showCaption = false,
@@ -471,12 +478,16 @@ export function CoverflowCarousel({
                   backgroundColor: "#0d1347",
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                {/* Eager: the cards sit in a 3D rake, where lazy loading
+                    misjudges which ones are on screen. */}
+                <Image
                   src={slide.src}
                   alt={slide.alt}
+                  fill
+                  sizes={imageSizes}
+                  loading="eager"
                   draggable={false}
-                  className="h-full w-full select-none object-cover"
+                  className="select-none object-cover"
                 />
                 {showOverlay && slide.title ? (
                   <div className="cf-overlay pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#02001e]/90 via-[#02001e]/45 to-transparent p-4 text-left">

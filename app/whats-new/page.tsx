@@ -69,7 +69,7 @@ export default async function WhatsNewPage() {
   const announcements = await getAnnouncements();
 
   return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
+    <main className="min-h-screen bg-[var(--dark-blue)] text-white pt-32 pb-20 px-4">
       <div className="container mx-auto max-w-3xl">
         <h1 className="text-5xl font-bold mb-4">What&apos;s New</h1>
         <p className="landing-body text-white/80 mb-12">

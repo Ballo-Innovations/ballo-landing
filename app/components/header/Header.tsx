@@ -185,6 +185,23 @@ const Header = () => {
     setPendingPath(null);
   }, [pathname]);
 
+  // Escape closes whichever menu is open; closing the mobile sheet hands focus
+  // back to the button that opened it, so keyboard users are not stranded.
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!mobileOpen && openGroup === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (mobileOpen) {
+        setMobileOpen(false);
+        mobileToggleRef.current?.focus();
+      }
+      setOpenGroup(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen, openGroup]);
+
   // Safety net: if a navigation stalls, drop the pending state so the loading
   // bar and predictive highlight don't get stuck.
   useEffect(() => {
@@ -380,6 +397,7 @@ const Header = () => {
           </div>
 
           <button
+            ref={mobileToggleRef}
             type="button"
             className="header__nav-toggle"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -452,9 +470,9 @@ const Header = () => {
             className={`header__mobile-sheet glass-surface-nav ${
               hasScrolled ? "header__mobile-sheet--scrolled" : ""
             }`}
-            initial={{ opacity: 0, y: -12, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: -12, x: "-50%" }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
           >
             {NAV.map((entry) => {

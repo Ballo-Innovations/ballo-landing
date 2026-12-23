@@ -43,6 +43,7 @@ export function WhoCoverflowSection() {
         slides={SLIDES}
         label="Industries BalloAds serves"
         cardWidth="clamp(200px, 26vw, 340px)"
+        imageSizes="(max-width: 769px) 200px, (max-width: 1307px) 26vw, 340px"
         showOverlay
         autoPlay={3500}
         showPagination

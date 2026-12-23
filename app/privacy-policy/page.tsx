@@ -18,7 +18,7 @@ export default async function PrivacyPolicyPage() {
 
   if (!page) {
     return (
-      <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
+      <main className="min-h-screen bg-[var(--dark-blue)] text-white pt-32 pb-20 px-4">
         <div className="container mx-auto">
           <h1 className="text-5xl font-bold mb-8">Privacy Policy</h1>
           <p className="text-xl text-white/80">
@@ -30,7 +30,7 @@ export default async function PrivacyPolicyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
+    <main className="min-h-screen bg-[var(--dark-blue)] text-white pt-32 pb-20 px-4">
       <div className="container mx-auto">
         <h1 className="text-5xl font-bold mb-8">{page.title}</h1>
         <div
