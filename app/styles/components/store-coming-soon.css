@@ -1,4 +1,4 @@
-/* "Coming soon" popup for the store badges. See components/ui/ComingSoonDialog.tsx.
+/* "Coming soon" popup for the store badges. See components/ui/ComingSoonDialog.tsx. */
 .coming-soon {
   /* Undo the browser's <dialog> box: the card is the visible surface, and the
      photo needs room to rise above it. */
