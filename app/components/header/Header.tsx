@@ -507,6 +507,9 @@ const Header = () => {
             className={`header__mobile-sheet glass-surface-nav ${
               hasScrolled ? "header__mobile-sheet--scrolled" : ""
             }`}
+            // Lenis smooth scroll would otherwise take the wheel/touch and
+            // scroll the page behind the sheet instead of the sheet itself.
+            data-lenis-prevent
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
