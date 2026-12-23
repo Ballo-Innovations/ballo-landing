@@ -13,28 +13,34 @@ import { useLayoutEffect, useState, type ReactNode } from "react";
  * crossing the breakpoint ends up on the right page, and rotating or resizing
  * swaps it again.
  */
+/** Phones only (mobileHome alone). */
 export const MOBILE_HOME_QUERY = "(max-width: 767.98px)";
+/** Phones and tablets (mobileHome with tabletHome). */
+export const TABLET_HOME_QUERY = "(max-width: 1199.98px)";
 
 type Mode = "mobile" | "desktop";
 
 export default function HomeResponsive({
   initial,
+  query = MOBILE_HOME_QUERY,
   mobile,
   desktop,
 }: {
   initial: Mode;
+  /** Widths that get the stacked page. */
+  query?: string;
   mobile: ReactNode;
   desktop: ReactNode;
 }) {
   const [mode, setMode] = useState<Mode>(initial);
 
   useLayoutEffect(() => {
-    const mq = window.matchMedia(MOBILE_HOME_QUERY);
+    const mq = window.matchMedia(query);
     const apply = () => setMode(mq.matches ? "mobile" : "desktop");
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
-  }, []);
+  }, [query]);
 
   return <>{mode === "mobile" ? mobile : desktop}</>;
 }
