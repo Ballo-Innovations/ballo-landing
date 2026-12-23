@@ -1,5 +1,7 @@
 "use client";
 
+import { openBookDemo } from "@/lib/demoBooking/open";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -346,7 +348,7 @@ export default function FeaturesPage() {
       <section className="features-stats">
         <FadeUpReveal delay={0.08} className="features-stats__row">
           <div className="features-stat">
-            <p className="features-stat__value">3.5mill</p>
+            <p className="features-stat__value">3.5M</p>
             <h3 className="features-stat__title">Reach</h3>
             <p className="features-stat__body">
               Get instant access to millions of active users across web push, pop-ups, SMS, email, and
@@ -376,7 +378,8 @@ export default function FeaturesPage() {
                 <span>industry starts here.</span>
               </h3>
             </div>
-            <Link href="https://crm.balloads.com/demo" className="features-cta__button">
+            <Link href={isFeatureEnabled("bookDemo") ? "/book-demo?from=features" : "https://crm.balloads.com/demo"}
+              onClick={(e) => openBookDemo(e, "features")} className="features-cta__button">
               Book a free demo
               <span className="features-cta__button-icon" aria-hidden="true">
                 <ChevronRight strokeWidth={2.25} />

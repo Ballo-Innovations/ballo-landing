@@ -4,9 +4,9 @@ import { getMarketingChannel } from "@/lib/marketingChannelsApi";
 import heroImage from "@/public/BalloAds Assets 2/22.png";
 
 export const metadata: Metadata = {
-  title: "WhatsApp Marketing | BalloAds",
+  title: "WhatsApp Marketing",
   description:
-    "Reach customers on WhatsApp with BalloAds — broadcast campaigns, rich messaging and delivery insights from one platform.",
+    "Reach customers on WhatsApp with BalloAds: broadcast campaigns, rich messaging and delivery insights from one platform.",
 };
 
 const FALLBACK_HEADLINE = "WhatsApp marketing with precision";

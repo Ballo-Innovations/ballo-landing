@@ -16,6 +16,8 @@ export type FeatureName =
   | "blogCoverflow"
   | "tubesCursor"
   | "legalPages"
+  | "bookDemo"
+  | "subscriptionPages"
   | "trustedLockScreen"
   | "sectionTitles"
   | "defaultPageBg"
@@ -120,6 +122,13 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   blogCoverflow: process.env.NEXT_PUBLIC_FEATURE_BLOG_COVERFLOW,
   tubesCursor: process.env.NEXT_PUBLIC_FEATURE_TUBES_CURSOR,
   legalPages: process.env.NEXT_PUBLIC_FEATURE_LEGAL_PAGES,
+  // Demo booking (/book-demo, the modal, /api/demo/*), from balloads-classic.
+  // Already true in Production; no ?features= alias on purpose, as on classic.
+  bookDemo: process.env.NEXT_PUBLIC_FEATURE_BOOK_DEMO,
+  // /subscription and its form. The form only saves to the visitor's own
+  // browser and never reaches the business, so it stays off until it posts to
+  // the backend's public subscribe route.
+  subscriptionPages: process.env.NEXT_PUBLIC_FEATURE_SUBSCRIPTION_PAGES,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,

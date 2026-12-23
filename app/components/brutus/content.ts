@@ -37,7 +37,7 @@ export const BRUTUS_CAPABILITIES: BrutusCapability[] = [
     title: "System Integration",
     short: "Every channel",
     description:
-      "Brutus plugs straight into your WhatsApp, SMS, email, and web channels — one assistant across every touchpoint.",
+      "Brutus plugs straight into your WhatsApp, SMS, email, and web channels: one assistant across every touchpoint.",
   },
   {
     id: "automation",
@@ -59,5 +59,5 @@ export const BRUTUS_CAPABILITIES: BrutusCapability[] = [
 export const BRUTUS_CHAT = [
   { from: "brutus", text: "Hi! I'm Brutus. How can I help your business today?" },
   { from: "you", text: "Send my new offer to all my WhatsApp contacts." },
-  { from: "brutus", text: "On it — reaching 1,240 contacts now. ✅" },
+  { from: "brutus", text: "On it, reaching 1,240 contacts now. ✅" },
 ] as const;

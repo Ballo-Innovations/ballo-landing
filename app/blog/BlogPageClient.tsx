@@ -43,7 +43,7 @@ function ArticleRow({
 }
 
 function categoryIntro(category: string, count: number): string {
-  return `Stories, guides and updates on ${category.toLowerCase()} from the Ballo team — ${count} article${
+  return `Stories, guides and updates on ${category.toLowerCase()} from the Ballo team: ${count} article${
     count === 1 ? "" : "s"
   } to explore, with practical ideas you can put to work in your own campaigns.`;
 }

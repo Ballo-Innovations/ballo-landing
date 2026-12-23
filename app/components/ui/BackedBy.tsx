@@ -164,7 +164,7 @@ export function BackedBy({
                 </div>
 
                 <span className="sr-only">
-                  {logo.role ? `${logo.alt} — ${logo.role}` : logo.alt}
+                  {logo.role ? `${logo.alt}, ${logo.role}` : logo.alt}
                 </span>
               </li>
             );

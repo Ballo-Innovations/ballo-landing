@@ -62,7 +62,7 @@ export default function BrutusPage() {
             <FadeUpReveal yOffset={40} className="brutus-hero__copy">
               <span className="brutus-eyebrow">
                 <Sparkles size={14} aria-hidden="true" />
-                Meet Brutus — your AI assistant
+                Meet Brutus, your AI assistant
               </span>
               <h1 className="brutus-hero__headline">
                 A new way to <span className="brutus-hero__headline-accent">think and create</span>

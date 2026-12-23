@@ -12,6 +12,7 @@ import "./globals.css";
 import Header from "./components/header/Header";
 import Footer from "./components/footer/Footer";
 import { WaitlistProvider } from "./components/waitlist/WaitlistProvider";
+import { BookDemoModal } from "./components/ui/BookDemoModal";
 import { SmoothScroll } from "./components/ui/SmoothScroll";
 import { PageBgFlag } from "./components/ui/PageBgFlag";
 import { ChristmasTheme } from "./components/seasonal/ChristmasTheme";
@@ -36,9 +37,31 @@ const ubuntuMono = Ubuntu_Mono({
   variable: "--font-ubuntu-mono",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://balloads.com";
+const SITE_DESCRIPTION =
+  "BalloAds is the AI marketing platform for Zambian businesses: send SMS, WhatsApp and email campaigns to the right audience from one dashboard, with Brutus, your AI assistant, writing and replying for you.";
+
+// Pages set `title: "Pricing"` and get "Pricing"; the home page
+// uses the default. Share cards come from app/opengraph-image.tsx.
 export const metadata: Metadata = {
-  title: "Ballo Ads",
-  description: "Ballo Ads",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "BalloAds | AI marketing for SMS, WhatsApp and email",
+    template: "%s | BalloAds",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: "BalloAds",
+  openGraph: {
+    type: "website",
+    siteName: "BalloAds",
+    locale: "en_ZM",
+    // No title, description or url here: Next fills og:title and
+    // og:description from each page's own metadata when they are absent, so
+    // a shared /pricing link shows "Pricing | BalloAds", not the home card.
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export const viewport: Viewport = {
@@ -82,6 +105,8 @@ export default async function RootLayout({
             contactPhone={siteSettings.contact_phone}
             contactEmail={siteSettings.contact_email}
           />
+          {/* Book a demo opens here from any "Book a demo" link (lib/demoBooking/open). */}
+          <BookDemoModal />
           {/* Floating "Ask Brutus" assistant. Inside WaitlistProvider so an
               answer it can't ground can hand off to the waitlist form. */}
           <BrutusChatWidget />

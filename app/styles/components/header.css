@@ -1068,3 +1068,58 @@
   }
 }
 
+
+/* ===== Book a demo (from balloads-classic, flag bookDemo) =====
+   A pill beside Sign in only once both fit beside the centred links (from
+   1440px, with a wider bar); narrower desktops get it as the first entry of the Sign in menu,
+   phones and tablets as a full-width button in the sheet. */
+.header__auth-demo {
+  display: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 1440px) {
+  /* The bar's 84rem cap leaves each side gutter about 253px, and the two
+     pills need about 265px: widen the bar while the demo pill is shown so the
+     links stay centred and clear of it. */
+  .header__bar--demo {
+    width: min(calc(100vw - 1.5rem), 90rem);
+  }
+
+  .header__auth-demo {
+    display: inline-flex;
+  }
+
+  .header__dropdown-link--demo {
+    display: none;
+  }
+}
+
+.header__dropdown-link--demo {
+  text-decoration: none;
+}
+
+.header__mobile-demo {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-decoration: none;
+  color: #020055;
+  background: #fff;
+}
+
+.header__mobile-demo:focus-visible {
+  outline: 2px solid #3fdbff;
+  outline-offset: 2px;
+}
+
+/* Two auth pills share the right gutter at wide widths: never let "Sign in"
+   wrap to two lines when it gets tight. */
+.header__auth-signin {
+  white-space: nowrap;
+}

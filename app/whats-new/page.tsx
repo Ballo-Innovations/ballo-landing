@@ -78,7 +78,7 @@ export default async function WhatsNewPage() {
         </p>
 
         {announcements.length === 0 ? (
-          <p className="text-lg text-white/60">Nothing new yet — check back soon.</p>
+          <p className="text-lg text-white/60">Nothing new yet. Check back soon.</p>
         ) : (
           <ul className="flex flex-col gap-5">
             {announcements.map((item) => (

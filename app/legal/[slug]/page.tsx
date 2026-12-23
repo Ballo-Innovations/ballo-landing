@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const doc = await getLegalDocument(slug);
   if (!doc) return {};
-  return { title: `${doc.title} | BalloAds`, description: doc.summary || undefined };
+  return { title: doc.title, description: doc.summary || undefined };
 }
 
 export default async function LegalDocumentPage({ params }: { params: Promise<{ slug: string }> }) {

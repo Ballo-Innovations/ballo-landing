@@ -186,7 +186,10 @@ export default function ResourcesPageClient({ faqs }: { faqs: FaqEntry[] }) {
               >
                 {/* Trigger Button */}
                 <button
+                  type="button"
                   onClick={() => toggleFaq(index)}
+                  aria-expanded={activeFaq === index}
+                  aria-controls={`faq-answer-${faq.id}`}
                   className="flex w-full items-center justify-between px-6 py-5 text-left transition-colors"
                 >
                   <span className={`text-lg font-semibold leading-tight ${
@@ -194,7 +197,7 @@ export default function ResourcesPageClient({ faqs }: { faqs: FaqEntry[] }) {
                   }`}>
                     {faq.question}
                   </span>
-                  <span className={`ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current transition-transform duration-300 ${
+                  <span aria-hidden="true" className={`ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current transition-transform duration-300 ${
                     activeFaq === index ? "bg-blue-600 text-white border-blue-600 rotate-180" : "text-gray-400"
                   }`}>
                     {activeFaq === index ? "−" : "+"}
@@ -203,6 +206,9 @@ export default function ResourcesPageClient({ faqs }: { faqs: FaqEntry[] }) {
 
                 {/* Collapsible Content */}
                 <div
+                  id={`faq-answer-${faq.id}`}
+                  aria-hidden={activeFaq !== index}
+                  inert={activeFaq !== index}
                   className={`transition-all duration-300 ease-in-out ${
                     activeFaq === index
                       ? "max-h-[500px] opacity-100 pb-6 px-6"

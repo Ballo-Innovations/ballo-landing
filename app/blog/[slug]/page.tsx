@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getPostBySlug, getPublishedPosts } from "@/lib/blogApi";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import BlogPostContent from "./BlogPostContent";
 
 // No `force-dynamic`: this route already renders per-request because its CMS
@@ -44,5 +45,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // other than this one.
   const morePosts = latest.filter((p) => p.slug !== post.slug).slice(0, 6);
 
-  return <BlogPostContent post={post} relatedPosts={relatedPosts} morePosts={morePosts} />;
+  return (
+    <BlogPostContent
+      post={post}
+      relatedPosts={relatedPosts}
+      morePosts={morePosts}
+      showSubscribe={isFeatureEnabled("subscriptionPages")}
+    />
+  );
 }

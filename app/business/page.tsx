@@ -12,6 +12,7 @@ import man from "@/public/BalloAds Assets 2/18.png";
 import { GapTypewriter } from "./GapTypewriter";
 import { BusinessDesign } from "./BusinessDesign";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
+import { openBookDemo } from "@/lib/demoBooking/open";
 
 // The value the server and the first client render agree on. A `?features=`
 // override is applied after mount, like every other flag on the site.
@@ -259,7 +260,8 @@ const HeroSection: React.FC = () => {
               unlock new revenue, accelerate growth and engage your audience in real time.
             </p>
             <Link
-              href="https://crm.balloads.com/demo"
+              href={isFeatureEnabled("bookDemo") ? "/book-demo?from=business" : "https://crm.balloads.com/demo"}
+              onClick={(e) => openBookDemo(e, "business")}
               className="inline-flex items-center gap-3 w-fit px-8 py-4 rounded-full bg-white text-[var(--dark-blue)] font-semibold text-lg shadow-lg hover:bg-[var(--brand-color-2)] transition-colors"
             >
               Book a free demo
