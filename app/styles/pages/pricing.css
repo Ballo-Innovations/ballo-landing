@@ -369,22 +369,61 @@
   font-weight: 500;
 }
 
-/* The visitor's own totals: the answer, so it comes first and largest. */
-.prt__table .prt__yours th,
-.prt__table .prt__yours td {
-  padding-block: clamp(1.1rem, 2.2vw, 1.875rem);
-  border-bottom: 3px solid #2373af;
+/* Calculator under the table: a one-row table with the same columns, so
+   each total lands under its channel's rates. */
+.prt__calc {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.prt__yours th {
-  font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+.prt__calc-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
   font-weight: 700;
+}
+
+.prt__calc-table th,
+.prt__calc-table td {
+  padding-block: clamp(1rem, 1.8vw, 1.4rem);
+  border-top: 3px solid #2373af;
+  border-bottom: 3px solid #2373af;
+  vertical-align: bottom;
+}
+
+.prt__calc-label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.prt__calc-table .prt__input {
+  width: 100%;
+  max-width: 14rem;
+}
+
+/* The channel name is read out with each total; on wide screens the
+   column heading above already shows it. */
+.prt__calc-channel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .prt__total {
-  font-size: clamp(1.15rem, 2.6vw, 2.25rem);
+  display: block;
+  font-size: clamp(1.3rem, 2.8vw, 2.5rem);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.prt__calc-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #c9d0ec;
 }
 
 /* A band the visitor's volume is not in steps back; theirs stays white. */
@@ -433,10 +472,50 @@
     display: none;
   }
 
-  /* Converted totals run longer (MK131,054): small enough to stay on one
-     line, and wrapping only rather than running into the next column. */
+  /* The row stacks: the box spans the width, the three totals sit in a
+     row beneath it, each under its own channel name. Converted totals run
+     longer (MK131,054), so they may wrap rather than overflow. */
+  .prt__calc-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prt__calc-table th,
+  .prt__calc-table td,
+  .prt__calc-table .prt__num {
+    display: block;
+    width: auto;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .prt__calc-table th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-bottom: 0.75rem;
+    border-top: 3px solid #2373af;
+    border-bottom: 0;
+  }
+
+  .prt__calc-table .prt__input {
+    max-width: none;
+  }
+
+  .prt__calc-channel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
   .prt__total {
-    font-size: 0.875rem;
+    font-size: 1.25rem;
     white-space: normal;
     overflow-wrap: anywhere;
   }
