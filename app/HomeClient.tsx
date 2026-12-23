@@ -33,6 +33,13 @@ import woman from "@/public/Assets/11.png";
 import woman2 from "@/public/Assets/13.png";
 import woman3 from "@/public/Assets/10.png";
 import man from "@/public/Assets/14.png";
+import { useChristmasActive } from "./components/seasonal/ChristmasTheme";
+// Christmas counterparts of the four hero cutouts, shown while the CMS
+// Christmas theme is on (same people and poses, festive outfits).
+import manXmas from "@/public/Assets/christmas/man-phone-santa.png";
+import womanPhoneXmas from "@/public/Assets/christmas/woman-phone-santa.png";
+import womanLaptopXmas from "@/public/Assets/christmas/woman-laptop-santa.png";
+import womanArmsXmas from "@/public/Assets/christmas/woman-arms-elf.png";
 import ConcentricRings from "./components/ui/ConcentricRings";
 // Not lazy, unlike the section it comes from: this runs on the hero's own pin,
 // so it is on screen within a screen or two of the top.
@@ -106,6 +113,8 @@ const features = [
       "Experience automated email marketing for higher conversions. BalloAds gives you....",
     image: woman3,
     imageFrame: { scale: 1, x: "0%", y: "0%" },
+    christmasImage: womanPhoneXmas,
+    christmasFrame: { scale: 1, x: "0%", y: "0%" },
     href: "/whatsapp-marketing",
   },
   {
@@ -115,6 +124,8 @@ const features = [
       "Experience automated email marketing for higher conversions. BalloAds gives you....",
     image: man,
     imageFrame: { scale: 0.9, x: "0%", y: "0%" },
+    christmasImage: manXmas,
+    christmasFrame: { scale: 0.9, x: "0%", y: "0%" },
     href: "/sms-marketing",
   },
   {
@@ -124,6 +135,8 @@ const features = [
       "Experience automated email marketing for higher conversions. BalloAds gives you....",
     image: woman,
     imageFrame: { scale: 1.2, x: "-18%", y: "0%" },
+    christmasImage: womanLaptopXmas,
+    christmasFrame: { scale: 1.2, x: "-18%", y: "0%" },
     href: "/email-marketing",
   },
   {
@@ -133,19 +146,26 @@ const features = [
       "Experience automated email marketing for higher conversions. BalloAds gives you....",
     image: woman2,
     imageFrame: { scale: 1, x: "-15%", y: "0%" },
+    christmasImage: womanArmsXmas,
+    christmasFrame: { scale: 1, x: "-15%", y: "0%" },
     href: "/features",
   },
 ];
 
 export default function HomeClient({
+  christmas = false,
   testimonials,
   partnerLogos,
   backerLogos,
 }: {
+  christmas?: boolean;
   testimonials: HomeTestimonialItem[];
   partnerLogos: HomeLogoItem[];
   backerLogos: HomeLogoItem[];
 }) {
+  // CMS Christmas theme: the server's value paints first, a `?xmas=` review
+  // override can change it after mount.
+  const christmasOn = useChristmasActive(christmas);
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -491,30 +511,33 @@ export default function HomeClient({
                 with `priority` to hide the cost, which competed with the real
                 LCP image for bandwidth. Mounting all four decodes each once and
                 deletes the preload hack outright. */}
-                {features.map((feature, index) => (
+                {features.map((feature, index) => {
+                  const frame = christmasOn ? feature.christmasFrame : feature.imageFrame;
+                  return (
                   <div
                     key={feature.title}
                     className={`hero-person-figure${index === currentSlide ? " is-active" : ""}`}
                     aria-hidden={index !== currentSlide}
                   >
                     <Image
-                      src={feature.image}
+                      key={christmasOn ? "christmas" : "standard"}
+                      src={christmasOn ? feature.christmasImage : feature.image}
                       alt={index === currentSlide ? feature.title : ""}
                       fill
                       sizes="(max-width: 768px) 90vw, 45vw"
                       className="hero-person-img object-contain object-bottom"
                       style={
                         {
-                          ["--person-scale" as string]:
-                            feature.imageFrame.scale,
-                          ["--person-x" as string]: feature.imageFrame.x,
-                          ["--person-y" as string]: feature.imageFrame.y,
+                          ["--person-scale" as string]: frame.scale,
+                          ["--person-x" as string]: frame.x,
+                          ["--person-y" as string]: frame.y,
                         } as React.CSSProperties
                       }
                       priority={index === 0}
                     />
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>

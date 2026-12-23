@@ -14,7 +14,9 @@ import Footer from "./components/footer/Footer";
 import { WaitlistProvider } from "./components/waitlist/WaitlistProvider";
 import { SmoothScroll } from "./components/ui/SmoothScroll";
 import { PageBgFlag } from "./components/ui/PageBgFlag";
+import { ChristmasTheme } from "./components/seasonal/ChristmasTheme";
 import { resolveFlag } from "@/lib/featureFlags";
+import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import { BrutusChatWidget } from "./components/brutus/BrutusChatWidget";
 import { resolveSocialLinks } from "./components/social/socialLinks";
 import { getSocialLinks } from "@/lib/socialLinksApi";
@@ -70,6 +72,9 @@ export default async function RootLayout({
         <WaitlistProvider>
           <SmoothScroll />
           <PageBgFlag />
+          {/* Seasonal decorations on the home route, switched on from the
+              CMS (Site settings > Christmas theme). */}
+          <ChristmasTheme cmsOn={isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY])} />
           <Header />
           {children}
           <Footer
