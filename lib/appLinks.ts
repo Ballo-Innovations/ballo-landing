@@ -19,6 +19,8 @@ export const APP_LINKS = {
   developerSignIn: `${DEVELOPER_PORTAL_URL}/login`,
   /** Create a developer portal account. */
   developerSignUp: `${DEVELOPER_PORTAL_URL}/register`,
-  /** API documentation, reached through the developer portal. */
-  developerDocs: `${DEVELOPER_PORTAL_URL}/docs`,
+  /** Production API documentation. Override with NEXT_PUBLIC_API_DOCS_URL. */
+  developerDocs: trimSlash(
+    process.env.NEXT_PUBLIC_API_DOCS_URL || "https://docs.balloads.com",
+  ),
 } as const;

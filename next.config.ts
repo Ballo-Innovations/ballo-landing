@@ -17,10 +17,10 @@ const nextConfig: NextConfig = {
       // The FAQ moved into /resources (Landing #65); keep old links working.
       { source: "/faq", destination: "/resources", permanent: true },
       // Unlinked Send SMS page from the old site; API docs now live in the
-      // developer portal (lib/appLinks.ts developerDocs).
+      // docs site, docs.balloads.com (lib/appLinks.ts developerDocs).
       {
         source: "/resources/api",
-        destination: `${(process.env.NEXT_PUBLIC_DEVELOPER_PORTAL_URL || "https://developer.balloads.com").replace(/\/+$/, "")}/docs`,
+        destination: (process.env.NEXT_PUBLIC_API_DOCS_URL || "https://docs.balloads.com").replace(/\/+$/, ""),
         permanent: false,
       },
     ];
