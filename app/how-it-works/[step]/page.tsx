@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import { getProcessStepBySlug, getProcessSteps } from "@/lib/processStepsApi";
 import { toHowItWorksStep } from "../steps";
 
@@ -140,10 +140,10 @@ export default async function HowItWorksStepPage({
             </div>
 
             <div className="mt-12 flex flex-wrap items-center gap-4">
-              <WaitlistButton className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-color-1)] px-8 py-4 text-base font-semibold text-white shadow-lg transition">
+              <SignUpLink className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-color-1)] px-8 py-4 text-base font-semibold text-white shadow-lg transition">
                 Get Started
                 <Arrow className="h-5 w-5" />
-              </WaitlistButton>
+              </SignUpLink>
               <Link
                 href="/live-chat"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-semibold text-[var(--brand-color-1)] transition"

@@ -28,7 +28,6 @@ import { Testimonials3D } from "./components/sections/Testimonials3D";
 import { FinalCta } from "./components/sections/FinalCta";
 import { FadeUpReveal } from "./components/ui/FadeUpReveal";
 import { useAnimateWhenVisible } from "./components/ui/useAnimateWhenVisible";
-import { useWaitlist } from "./components/waitlist/WaitlistProvider";
 
 import woman from "@/public/Assets/11.png";
 import woman2 from "@/public/Assets/13.png";
@@ -53,6 +52,7 @@ import { JourneyPhone } from "./components/ui/JourneyPhone";
 // Bayport mark specifically — kept here even though the rest of the fallback
 // client-logo images now live in page.tsx alongside FALLBACK_PARTNER_LOGOS.
 import logoBayport from "@/public/Client Logos/bayport color.png";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /** The scrolling pills under "Why Choose BalloAds?" — archived, see ADR 0001. */
 const SHOW_WHY_CHIPS = false;
@@ -146,7 +146,6 @@ export default function HomeClient({
   partnerLogos: HomeLogoItem[];
   backerLogos: HomeLogoItem[];
 }) {
-  const { openWaitlist } = useWaitlist();
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -316,13 +315,9 @@ export default function HomeClient({
                 />
               </p>
               <div className="hero-actions aside-copy-cta">
-                <button
-                  type="button"
-                  onClick={openWaitlist}
-                  className="btn-primary group"
-                >
+                <a href={APP_LINKS.signUp} className="btn-primary group">
                   Get Started
-                </button>
+                </a>
                 <Link href="/how-it-works" className="btn-secondary group">
                   Learn More
                 </Link>
@@ -356,13 +351,9 @@ export default function HomeClient({
               {/* Archived 2026-10-15 until they have a new home: see
                 docs/adr/0001-archive-why-halo-and-chips.md. */}
               {SHOW_WHY_CHIPS ? <WhyFeatureChips /> : null}
-              <button
-                type="button"
-                onClick={openWaitlist}
-                className="btn-primary group aside-copy-cta"
-              >
+              <a href={APP_LINKS.signUp} className="btn-primary group aside-copy-cta">
                 Get Started
-              </button>
+              </a>
             </div>
           }
           /* Act three, beat 1: the phone's own screen crossfades from the
@@ -463,13 +454,9 @@ export default function HomeClient({
                     className="hero-actions justify-center md:justify-start"
                     data-hero-exit
                   >
-                    <button
-                      type="button"
-                      onClick={openWaitlist}
-                      className="btn-primary group"
-                    >
+                    <a href={APP_LINKS.signUp} className="btn-primary group">
                       Sign Up
-                    </button>
+                    </a>
                     <Link
                       href={features[currentSlide].href}
                       className="btn-secondary group"

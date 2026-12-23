@@ -19,7 +19,6 @@ import {
 import { getLenis } from "@/app/components/ui/SmoothScroll";
 import phoneFrame from "@/public/Assets/phone-frame.png";
 import BalloLoader from "@/app/components/ui/BalloLoader";
-import { useWaitlist } from "@/app/components/waitlist/WaitlistProvider";
 import { WhyFeatureChips } from "@/app/components/ui/FeatureChips";
 import { TextReveal } from "@/app/components/ui/TextReveal";
 import { useDustMirror } from "@/app/components/ui/DustMirror";
@@ -28,6 +27,7 @@ import {
   useOptionalContainerScrollContext,
 } from "@/app/components/ui/AnimatedVideoOnScroll";
 import { at, type Range } from "@/lib/cinematic";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * Why Choose BalloAds — a pinned phone with a vertical card carousel.
@@ -596,7 +596,6 @@ export function WhyCardSequence({ range }: { range: Range }) {
  */
 export function WhyScrollSection() {
   const containerRef = useRef<HTMLElement>(null);
-  const { openWaitlist } = useWaitlist();
   const pinned = useMatchMedia(PINNED_QUERY);
 
   const { total, swaps, snapPoints } = useMemo(
@@ -645,14 +644,13 @@ export function WhyScrollSection() {
             <motion.div variants={FADE}>
               <WhyFeatureChips />
             </motion.div>
-            <motion.button
+            <motion.a
               variants={FADE}
-              type="button"
-              onClick={openWaitlist}
+              href={APP_LINKS.signUp}
               className="btn-primary group aside-copy-cta"
             >
               Get Started
-            </motion.button>
+            </motion.a>
           </motion.div>
 
           <motion.div

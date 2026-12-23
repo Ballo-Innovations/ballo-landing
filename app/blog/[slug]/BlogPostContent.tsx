@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import ConcentricRings from "@/app/components/ui/ConcentricRings";
 import { FadeUpReveal } from "@/app/components/ui/FadeUpReveal";
 import { BlogBody } from "@/components/blog/BlogBody";
@@ -175,7 +175,7 @@ export default function BlogPostContent({
       )}
 
       <div className="post-ctas">
-        <WaitlistButton className="btn-primary">Get Started</WaitlistButton>
+        <SignUpLink className="btn-primary">Get Started</SignUpLink>
         <Link href="/subscription" className="btn-secondary">
           Subscribe
         </Link>

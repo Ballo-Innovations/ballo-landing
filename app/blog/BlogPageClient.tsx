@@ -7,7 +7,7 @@ import { StackedCardCarousel, StackedCard } from "../components/ui/StackedCardCa
 import { CoverflowCarousel, type CoverflowSlide } from "../components/ui/coverflow-carousel";
 import { FadeUpReveal } from "../components/ui/FadeUpReveal";
 import ConcentricRings from "../components/ui/ConcentricRings";
-import WaitlistButton from "@/app/components/waitlist/WaitlistButton";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { BlogPost, BlogPostPagination } from "@/lib/blogApi";
 import { ArticleCard } from "./ArticleCard";
@@ -311,9 +311,9 @@ export default function BlogPageClient({
         <div className="blog-support__inner">
           <FadeUpReveal yOffset={30} duration={0.6} className="blog-subscribe">
             <h3 className="blog-subscribe__title">Get more on what you like to see right here</h3>
-            <WaitlistButton className="btn-secondary">
+            <Link href="/subscription" className="btn-secondary">
               Subscribe
-            </WaitlistButton>
+            </Link>
           </FadeUpReveal>
 
           <div className="blog-support__body">
@@ -336,9 +336,9 @@ export default function BlogPageClient({
             </FadeUpReveal>
 
             <div className="blog-support__ctas">
-              <WaitlistButton className="btn-primary">
+              <SignUpLink className="btn-primary">
                 Get Started
-              </WaitlistButton>
+              </SignUpLink>
               <Link href="/live-chat" className="btn-secondary">
                 Contact us
               </Link>

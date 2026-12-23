@@ -524,6 +524,11 @@
    design canvas. Step section: HowItWorksScroll.tsx.
    ============================================================= */
 
+/* Header scrim in the page's grey (see header.css .header__scrim). */
+body:has(.how-it-works-page[data-design="on"]) {
+  --header-scrim: #dfe0e1;
+}
+
 .how-it-works-page[data-design="on"] {
   --hiwd-gutter: clamp(1rem, 5.8vw, 4.9rem);
   /* `clip`, not `hidden`: a scroll container here would stop the step

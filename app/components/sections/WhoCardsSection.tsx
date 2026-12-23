@@ -3,8 +3,8 @@
 import { FadeUpReveal } from "../ui/FadeUpReveal";
 import { FinancialHero } from "../ui/hero-section";
 import { ShinyButton } from "../ui/ShinyButton";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { industries } from "./WhoCinematicSection";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * "Who can use BalloAds?" as copy beside two tilted photo cards (ADR 0004),
@@ -19,7 +19,6 @@ const front = industries.find((i) => i.id === "sme") ?? industries[0];
 const back = industries.find((i) => i.id === "education") ?? industries[1];
 
 export function WhoCardsSection() {
-  const { openWaitlist } = useWaitlist();
 
   return (
     <FadeUpReveal yOffset={0}>
@@ -45,7 +44,7 @@ export function WhoCardsSection() {
           </>
         }
         action={
-          <ShinyButton onClick={openWaitlist}>
+          <ShinyButton href={APP_LINKS.signUp}>
             Start your first campaign
           </ShinyButton>
         }

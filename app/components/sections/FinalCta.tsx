@@ -6,8 +6,8 @@ import { FloatingGlassIcons } from "../ui/FloatingGlassIcons";
 import { ShinyButton } from "../ui/ShinyButton";
 import { StoreBadge } from "../ui/StoreBadge";
 import { useAnimateWhenVisible } from "../ui/useAnimateWhenVisible";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
 import { SectionTitle } from "../ui/SectionTitle";
+import { APP_LINKS } from "@/lib/appLinks";
 
 /**
  * The closing CTA: copy and actions on the left, channels on glass on the right.
@@ -20,7 +20,6 @@ import { SectionTitle } from "../ui/SectionTitle";
  */
 
 export function FinalCta() {
-  const { openWaitlist } = useWaitlist();
   const ref = useAnimateWhenVisible<HTMLElement>();
 
   return (
@@ -40,7 +39,7 @@ export function FinalCta() {
           </FadeUpReveal>
 
           <FadeUpReveal yOffset={24} delay={0.1} className="cta-mq__actions">
-            <ShinyButton onClick={openWaitlist}>Get started free</ShinyButton>
+            <ShinyButton href={APP_LINKS.signUp}>Get started free</ShinyButton>
             <Link href="/pricing" className="btn-secondary group">
               See pricing
             </Link>

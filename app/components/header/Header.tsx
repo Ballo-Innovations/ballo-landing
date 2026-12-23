@@ -13,7 +13,7 @@ import {
 import { ChevronDown, Menu, X } from "lucide-react";
 import logo_1 from "@/public/BalloAds Logo New/BalloAds-logo.png";
 import logo_2 from "@/public/BalloAds Logo New/BalloAds-logo-full.png";
-import { useWaitlist } from "../waitlist/WaitlistProvider";
+import { APP_LINKS } from "@/lib/appLinks";
 
 // Strategy 2 — "Chromium-optimized SVG compositor" (the production technique
 // for a global sticky nav over live scrolling DOM). This <filter> is applied
@@ -139,25 +139,25 @@ const NAV: NavEntry[] = [
 ];
 
 /* Auth in the header is a single "Sign in" control that fans out to the two
-   surfaces — the business app and the developer portal — so returning users
-   pick their destination one click in. Both are pre-launch, so every target
-   opens the waitlist for now; swap in the real hrefs here when they ship. */
+   surfaces (the business app and the developer portal), so returning users
+   pick their destination one click in. Addresses live in lib/appLinks.ts. */
 const AUTH_MENU = "__auth";
 
 const SIGN_IN_TARGETS = [
   {
     name: "Business app",
     description: "Campaigns, audiences and reporting",
+    href: APP_LINKS.signIn,
   },
   {
     name: "Developer portal",
     description: "API keys, docs and usage",
+    href: APP_LINKS.developerSignIn,
   },
 ];
 
 const Header = () => {
   const pathname = usePathname();
-  const { openWaitlist } = useWaitlist();
   const { scrollY } = useScroll();
   const [hasScrolled, setHasScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -270,6 +270,15 @@ const Header = () => {
       <div
         className="nav-progress"
         data-active={pendingPath !== null}
+        aria-hidden="true"
+      />
+
+      {/* Fades page content out behind the floating pills once the page has
+          scrolled. Invisible unless the page sets --header-scrim to its
+          background colour (see header.css). */}
+      <div
+        className="header__scrim"
+        data-scrolled={hasScrolled ? "true" : undefined}
         aria-hidden="true"
       />
 
@@ -442,18 +451,15 @@ const Header = () => {
                   onMouseLeave={scheduleClose}
                 >
                   {SIGN_IN_TARGETS.map((target) => (
-                    <button
+                    <a
                       key={target.name}
-                      type="button"
+                      href={target.href}
                       className="header__dropdown-link header__dropdown-link--stacked"
-                      onClick={() => {
-                        setOpenGroup(null);
-                        openWaitlist();
-                      }}
+                      onClick={() => setOpenGroup(null)}
                     >
                       <span className="header__dropdown-title">{target.name}</span>
                       <span className="header__dropdown-desc">{target.description}</span>
-                    </button>
+                    </a>
                   ))}
                 </motion.div>
               )}
@@ -539,14 +545,9 @@ const Header = () => {
             <div className="header__mobile-auth">
               <div className="header__mobile-signin-row">
                 {SIGN_IN_TARGETS.map((target) => (
-                  <button
-                    key={target.name}
-                    type="button"
-                    onClick={openWaitlist}
-                    className="header__mobile-signin"
-                  >
+                  <a key={target.name} href={target.href} className="header__mobile-signin">
                     Sign in · {target.name}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>

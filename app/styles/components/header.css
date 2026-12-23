@@ -59,6 +59,42 @@
   }
 }
 
+/* ===== Scrim behind the floating pills =====
+   The pills float with gaps around them, so scrolled content shows above and
+   between them. A page opts in by setting --header-scrim to its background
+   colour; the strip then fades content out under the header once scrolled. */
+.header__scrim {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 6.25rem;
+  z-index: 99;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--header-scrim, transparent) 0%,
+    var(--header-scrim, transparent) 68%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.header__scrim[data-scrolled="true"] {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .header__scrim {
+    height: 5.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__scrim {
+    transition: none;
+  }
+}
+
 /* ===== Glass bar: logo · nav · auth as separate pills ===== */
 .header__bar {
   /* Shared island height — see .header__pill. */
@@ -787,6 +823,9 @@
 
 .header__mobile-signin {
   flex: 1;
+  display: block;
+  text-align: center;
+  text-decoration: none;
   padding: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
