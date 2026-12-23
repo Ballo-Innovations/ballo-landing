@@ -16,6 +16,7 @@ import { BookDemoModal } from "./components/ui/BookDemoModal";
 import { SmoothScroll } from "./components/ui/SmoothScroll";
 import { PageBgFlag } from "./components/ui/PageBgFlag";
 import { ChristmasTheme } from "./components/seasonal/ChristmasTheme";
+import { ChristmasSplash } from "./components/seasonal/ChristmasSplash";
 import { resolveFlag } from "@/lib/featureFlags";
 import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import { BrutusChatWidget } from "./components/brutus/BrutusChatWidget";
@@ -85,6 +86,12 @@ export default async function RootLayout({
     defaultEnabled: process.env.NODE_ENV === "development",
   });
 
+  // Flag xmasSplash: hat-drop splash on first load, only with the CMS theme on.
+  const xmasSplashOn = resolveFlag({
+    env: process.env.NEXT_PUBLIC_FEATURE_XMAS_SPLASH,
+    defaultEnabled: process.env.NODE_ENV === "development",
+  });
+
   // Flag mobileHome: the stacked phone home page also compacts the footer on
   // phones (home-mobile.css keys off this attribute).
   const mobileHomeOn = resolveFlag({
@@ -106,6 +113,9 @@ export default async function RootLayout({
           {/* Seasonal decorations on the home route, switched on from the
               CMS (Site settings > Christmas theme). */}
           <ChristmasTheme cmsOn={isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY])} />
+          {xmasSplashOn ? (
+            <ChristmasSplash cmsOn={isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY])} />
+          ) : null}
           <Header />
           {children}
           <Footer

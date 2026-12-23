@@ -31,7 +31,8 @@ export type FeatureName =
   | "pricingCurrencies"
   | "brutusStage"
   | "mobileHome"
-  | "tabletHome";
+  | "tabletHome"
+  | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
 
@@ -150,6 +151,9 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   pricingRateTable: process.env.NEXT_PUBLIC_FEATURE_PRICING_RATE_TABLE,
   pricingCurrencies: process.env.NEXT_PUBLIC_FEATURE_PRICING_CURRENCIES,
   brutusStage: process.env.NEXT_PUBLIC_FEATURE_BRUTUS_STAGE,
+  // Christmas splash: the logo gets a Santa hat dropped on it before the page
+  // shows. Also needs the CMS christmas_theme switch. Read on the server.
+  xmasSplash: process.env.NEXT_PUBLIC_FEATURE_XMAS_SPLASH,
 };
 
 const ALL_FEATURES = Object.keys(FEATURE_ENV_VALUES) as FeatureName[];
