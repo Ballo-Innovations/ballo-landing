@@ -13,6 +13,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -136,6 +137,7 @@ export function CoverflowCarousel({
     card: number | null;
   } | null>(null);
 
+  const router = useRouter();
   const [selected, setSelected] = React.useState(0);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [held, setHeld] = React.useState(false);
@@ -302,6 +304,12 @@ export function CoverflowCarousel({
     // A press that never became a drag is a click: bring that card forward.
     if (!draggedRef.current && drag.card !== null && drag.card !== indexAt(posRef.current)) {
       goTo(drag.card);
+      return;
+    }
+    // A click on the front card opens it, the same as its button.
+    const frontHref = drag.card !== null ? slides[drag.card]?.href : undefined;
+    if (!draggedRef.current && frontHref) {
+      router.push(frontHref);
       return;
     }
     // A flick carries, but never more than two cards.
