@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * App Store / Google Play badges for the phone mockup.
  *
@@ -8,6 +10,9 @@
  *
  * Colours are sampled from that artwork — a #d8e6ed pill with black type.
  */
+
+import { useState } from "react";
+import ComingSoonDialog from "./ComingSoonDialog";
 
 function AppleIcon() {
   return (
@@ -45,9 +50,7 @@ export function StoreBadge({
    * For the copy on the hero's phone, which lives inside an `aria-hidden`,
    * `pointer-events: none` stage: a real button there is unclickable but still
    * a tab stop, so keyboard focus would land on a badge nobody can see moving
-   * past on a scroll track. Neither badge does anything on click anywhere yet,
-   * so the interactive one stays interactive only where it is the section's
-   * own content.
+   * past on a scroll track. The interactive one opens the coming-soon popup.
    */
   decorative = false,
 }: {
@@ -68,13 +71,36 @@ export function StoreBadge({
     );
   }
 
+  // The apps aren't in the stores yet: the badge opens a "coming soon" popup.
+  return <InteractiveBadge Icon={Icon} lead={lead} name={name} />;
+}
+
+function InteractiveBadge({
+  Icon,
+  lead,
+  name,
+}: {
+  Icon: () => React.JSX.Element;
+  lead: string;
+  name: string;
+}) {
+  const [open, setOpen] = useState(false);
   return (
-    <button type="button" className="store-btn">
-      <Icon />
-      <span className="store-btn__text">
-        <span className="s1">{lead}</span>
-        <span className="s2">{name}</span>
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        className="store-btn"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <Icon />
+        <span className="store-btn__text">
+          <span className="s1">{lead}</span>
+          <span className="s2">{name}</span>
+        </span>
+      </button>
+      <ComingSoonDialog store={name} open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
