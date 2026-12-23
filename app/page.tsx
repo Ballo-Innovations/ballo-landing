@@ -1,5 +1,7 @@
 import { getTestimonials } from "@/lib/testimonialsApi";
 import { getPartnerLogos } from "@/lib/partnerLogosApi";
+import { getSiteSettings } from "@/lib/siteSettingsApi";
+import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import HomeClient, { type HomeTestimonialItem, type HomeLogoItem } from "./HomeClient";
 
 import logoMakhulu from "@/public/Client Logos/Makhulu High Res Logo white.png";
@@ -140,9 +142,12 @@ const FALLBACK_BACKER_LOGOS: HomeLogoItem[] = [
 ];
 
 export default async function Home() {
-  const [cmsTestimonials, cmsPartnerLogos] = await Promise.all([
+  // Site settings are the same cached request the layout makes, so this adds
+  // no extra round-trip. They carry the CMS Christmas switch.
+  const [cmsTestimonials, cmsPartnerLogos, siteSettings] = await Promise.all([
     getTestimonials(),
     getPartnerLogos(),
+    getSiteSettings(),
   ]);
 
   const testimonials: HomeTestimonialItem[] =
@@ -179,6 +184,7 @@ export default async function Home() {
 
   return (
     <HomeClient
+      christmas={isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY])}
       testimonials={testimonials}
       partnerLogos={partnerLogos}
       backerLogos={backerLogos}
