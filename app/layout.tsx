@@ -85,11 +85,19 @@ export default async function RootLayout({
     defaultEnabled: process.env.NODE_ENV === "development",
   });
 
+  // Flag mobileHome: the stacked phone home page also compacts the footer on
+  // phones (home-mobile.css keys off this attribute).
+  const mobileHomeOn = resolveFlag({
+    env: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HOME,
+    defaultEnabled: process.env.NODE_ENV === "development",
+  });
+
   return (
     <html
       lang="en"
       className={`${ubuntu.variable} ${ubuntuMono.variable}`}
       data-page-bg={pageBgOn ? "hero" : undefined}
+      data-mobile-home={mobileHomeOn ? "" : undefined}
     >
       <body className="font-sans antialiased">
         <WaitlistProvider>

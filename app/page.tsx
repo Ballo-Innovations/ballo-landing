@@ -3,6 +3,10 @@ import { getPartnerLogos } from "@/lib/partnerLogosApi";
 import { getSiteSettings } from "@/lib/siteSettingsApi";
 import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import HomeClient, { type HomeTestimonialItem, type HomeLogoItem } from "./HomeClient";
+import HomeMobile from "./components/home-mobile/HomeMobile";
+import HomeResponsive from "./components/home-mobile/HomeResponsive";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import { headers } from "next/headers";
 
 import logoMakhulu from "@/public/Client Logos/Makhulu High Res Logo white.png";
 import logoParamount from "@/public/Client Logos/paramount-1 white.png";
@@ -182,12 +186,38 @@ export default async function Home() {
         }))
       : FALLBACK_BACKER_LOGOS;
 
-  return (
+  const christmas = isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY]);
+  const desktop = (
     <HomeClient
-      christmas={isChristmasSettingOn(siteSettings[CHRISTMAS_SETTING_KEY])}
+      christmas={christmas}
       testimonials={testimonials}
       partnerLogos={partnerLogos}
       backerLogos={backerLogos}
+    />
+  );
+
+  // Phones get the stacked page (option B, 2026-12-23) while `mobileHome` is
+  // on; with it off every width keeps the scroll story, as before.
+  if (!isFeatureEnabled("mobileHome")) return desktop;
+
+  // A first guess only (phones vs everything else); HomeResponsive corrects
+  // it from the real width after hydration. Tablets and unknown agents
+  // (crawlers included) start on the desktop page.
+  const ua = (await headers()).get("user-agent") ?? "";
+  const phone = /iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone|Opera Mini/i.test(ua);
+
+  return (
+    <HomeResponsive
+      initial={phone ? "mobile" : "desktop"}
+      desktop={desktop}
+      mobile={
+        <HomeMobile
+          christmas={christmas}
+          testimonials={testimonials}
+          partnerLogos={partnerLogos}
+          backerLogos={backerLogos}
+        />
+      }
     />
   );
 }

@@ -23,6 +23,7 @@
 @import "./components/text-reveal.css";
 /* Pages */
 @import "./pages/home.css";
+@import "./pages/home-mobile.css";
 @import "./pages/business.css";
 @import "./pages/features.css";
 @import "./pages/pricing.css";
