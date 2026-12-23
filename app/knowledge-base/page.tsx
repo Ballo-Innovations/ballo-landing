@@ -1,14 +1,14 @@
-export default function KnowledgeBasePage() {
-  return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
-      <div className="container mx-auto">
-        <h1 className="text-5xl font-bold mb-8">Knowledge Base</h1>
-        <p className="text-xl text-white/80">
-          Comprehensive guides and documentation to help you master BalloAds.
-        </p>
-      </div>
-    </main>
-  );
+import type { Metadata } from "next";
+import KnowledgeBaseHub from "@/app/components/sections/KnowledgeBaseHub";
+import { getKnowledgeBaseHub } from "@/lib/knowledgeBaseApi";
+
+export const metadata: Metadata = {
+  title: "Knowledge Base",
+  description:
+    "Short, practical guides to the BalloAds features that make your campaigns work harder: personalising every message with the @ function, growing your audience, scheduling, and reading your results.",
+};
+
+export default async function KnowledgeBasePage() {
+  const { groups } = await getKnowledgeBaseHub();
+  return <KnowledgeBaseHub groups={groups} />;
 }
-
-

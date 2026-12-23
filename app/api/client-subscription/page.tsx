@@ -2,17 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  LayoutDashboard, 
-  Rocket, 
-  FileCode, 
-  Building2, 
-  Users, 
-  ShoppingCart, 
-  Megaphone, 
-  Tags, 
+import {
+  LayoutDashboard,
+  Users,
+  Megaphone,
+  Tags,
   CreditCard,
-  ThumbsUp, 
+  ThumbsUp,
   ThumbsDown,
   Download
 } from "lucide-react";
@@ -23,11 +19,7 @@ import ringImage from "@/public/Assets/9.png";
 // --- 1. CONFIGURATION: Left Sidebar Data ---
 const LEFT_MENU_ITEMS = [
   { name: "Overview", href: "/api", icon: LayoutDashboard, active: false },
-  { name: "Getting Started", href: "/api/getting-started", icon: Rocket, active: false },
-  { name: "API Reference", href: "/api/api-reference", icon: FileCode, active: false },
-  { name: "Company Management", href: "/api/company-management", icon: Building2, active: false },
   { name: "Client Subscriptions", href: "#", icon: Users, active: true },
-  { name: "Purchase Orders", href: "/api/purchase-orders", icon: ShoppingCart, active: false },
   { name: "Campaign Management", href: "/api/campaign-management", icon: Megaphone, active: false },
   { name: "Pricing Models", href: "/api/pricing-models", icon: Tags, active: false },
   { name: "Payment Integration", href: "/api/payment-intergration", icon: CreditCard, active: false },
@@ -74,7 +66,7 @@ const Sidebar = () => {
       
       <div className="p-6 mt-auto">
         <a 
-          href="/public/Assets/BalloAPI.docx" // 1. Path to your file in the 'public' folder
+          href="/Assets/BalloAPI.docx" // served from /public at the site root
           download="BalloAPI.docx" // 2. The name the user sees when saving
           className="group flex items-center gap-3 bg-blue-900/20 hover:bg-blue-600/20 p-4 rounded-2xl border border-white/5 hover:border-blue-400/30 transition-all duration-300 w-full cursor-pointer"
         >

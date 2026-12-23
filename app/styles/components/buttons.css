@@ -13,15 +13,34 @@
 
 .btn-primary,
 .btn-secondary,
-.phone-next-btn,
-.store-btn {
+.phone-next-btn {
   height: 2.65rem;
   min-height: 2.65rem;
   padding: 0 1.15rem;
   border-radius: 999px;
+  font-family: inherit; /* keep <button> usages in Ubuntu, matching <a>/<Link> */
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1;
+}
+
+/* CTA pills always sit side by side, so both halves share one geometry — the
+   primary reads as primary through its fill and glow, not through being
+   taller. .phone-next-btn keeps the smaller size above (it lives inside the
+   phone mockup, not in a CTA row). */
+.btn-primary,
+.btn-secondary {
+  height: 3.15rem;
+  min-height: 3.15rem;
+  padding: 0 1.9rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+/* .store-btn is deliberately absent above: it is a rounded-rectangle badge with
+   its own height, padding and two-line type scale, not a pill CTA. */
+.store-btn {
+  font-family: inherit;
 }
 
 .btn-primary,
@@ -46,7 +65,9 @@
   background: var(--btn-cta-bg);
   border: 1px solid var(--btn-cta-border);
   color: var(--btn-cta-text);
-  box-shadow: var(--btn-cta-shadow);
+  box-shadow:
+    var(--btn-cta-shadow),
+    0 10px 30px -8px rgba(93, 215, 255, 0.55);
   transition:
     transform 0.22s ease,
     box-shadow 0.3s ease,
@@ -72,8 +93,10 @@
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--btn-cta-shadow-hover);
+  transform: translateY(-2px);
+  box-shadow:
+    var(--btn-cta-shadow-hover),
+    0 14px 38px -8px rgba(93, 215, 255, 0.7);
 }
 
 .btn-primary:active {
@@ -115,35 +138,59 @@
   outline-offset: 3px;
 }
 
+/* Store badges on the phone mockup — see components/ui/StoreBadge.tsx.
+   A pale pill with black type, matching the `elements small/18.png` and
+   `19.png` artwork (sampled: #d8e6ed pill, pure-black wordmark). It used to be
+   a dark translucent pill with white text and no store icon at all. */
 .store-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(100, 120, 255, 0.15);
-  color: #fff;
+  gap: 9px;
+  padding: 7px 16px 7px 13px;
+  border: none;
+  border-radius: 12px;
+  background: #d8e6ed;
+  color: #000;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     transform 0.22s ease,
-    background 0.25s ease,
-    border-color 0.25s ease;
+    background 0.25s ease;
 }
 
 .store-btn:hover {
   transform: translateY(-1px);
-  background: rgba(26, 58, 255, 0.15);
-  border-color: var(--blue);
+  background: #e6f0f5;
 }
 
 .store-btn:active {
   transform: translateY(0) scale(0.98);
 }
 
+.store-btn:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+/* ~63% of the pill's height, as in the source artwork. */
+.store-btn__icon {
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+}
+
+.store-btn__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .store-btn .s1 {
   display: block;
-  font-size: 9px;
-  line-height: 1.2;
-  color: #8892b0;
+  font-size: 9.5px;
+  line-height: 1.25;
+  font-weight: 400;
+  color: #000;
 }
 
 .store-btn .s2 {
@@ -151,7 +198,7 @@
   font-size: 13px;
   line-height: 1.2;
   font-weight: 700;
-  color: #fff;
+  color: #000;
 }
 
 .phone-next-btn {
@@ -193,11 +240,161 @@
 
   .btn-primary,
   .btn-secondary,
-  .phone-next-btn,
-  .store-btn {
+  .phone-next-btn {
     height: 2.35rem;
     min-height: 2.35rem;
     padding: 0 0.72rem;
     font-size: clamp(0.78rem, 3.3vw, 0.88rem);
+  }
+
+  /* Both CTA pills stay matched on mobile too */
+  .btn-primary,
+  .btn-secondary {
+    height: 2.8rem;
+    min-height: 2.8rem;
+    padding: 0 1.3rem;
+    font-size: 0.95rem;
+  }
+}
+
+
+/* =============================================================
+   Shiny button (components/ui/ShinyButton.tsx)
+   A conic highlight sweeping around the rim (rotating gradient on its own
+   layer, masked to a ring) and a diagonal sheen crossing the face. Both are
+   transform animations, parked with the section under [data-anim="paused"].
+   Same pill geometry as .btn-primary so it can sit beside .btn-secondary.
+   ============================================================= */
+@property --shiny-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes shiny-spin {
+  to {
+    --shiny-angle: 360deg;
+  }
+}
+
+@keyframes shiny-sweep {
+  0%,
+  55% {
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+  }
+}
+
+.shiny-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.15rem;
+  min-height: 3.15rem;
+  padding: 0 1.9rem;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 12px 30px -10px rgba(26, 58, 255, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.3s ease;
+}
+
+.shiny-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px -10px rgba(0, 212, 255, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.shiny-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.shiny-btn:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+/* The rim: a rotating conic gradient, clipped to a 1.5px ring. */
+.shiny-btn__ring {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--shiny-angle),
+    rgba(255, 255, 255, 0.05) 0deg,
+    rgba(255, 255, 255, 0.05) 250deg,
+    #fff 300deg,
+    var(--cyan-bright) 330deg,
+    rgba(255, 255, 255, 0.05) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: shiny-spin 3.2s linear infinite;
+}
+
+.shiny-btn__face {
+  position: absolute;
+  inset: 1.5px;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(135deg, var(--blue), var(--cyan-bright));
+}
+
+.shiny-btn__sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 38%;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: shiny-sweep 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.shiny-btn__label {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .shiny-btn {
+    height: 2.8rem;
+    min-height: 2.8rem;
+    padding: 0 1.3rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-btn__ring,
+  .shiny-btn__sheen {
+    animation: none;
+  }
+
+  .shiny-btn__sheen {
+    display: none;
+  }
+
+  .shiny-btn:hover {
+    transform: none;
   }
 }

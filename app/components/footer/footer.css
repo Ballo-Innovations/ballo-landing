@@ -5,21 +5,57 @@
   font-family: var(--font-ubuntu), sans-serif;
 }
 
+/* Same box as .page-inner (app/styles/pages/home.css), so the footer columns
+   line up with the content above them. The old 84rem/40px combination gave a
+   1264px content width against the page's 1216px, which read as the footer
+   being ~24px wider on each side. */
 .footer__container {
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding-inline: clamp(1rem, 5vw, 2rem);
 }
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.2fr;
-  gap: 40px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
 }
 
-/* Logo Section */
+/* The text columns: one grid row, so every heading sits on the same line
+   regardless of how many links sit under it. */
+.footer__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Logo Section — an oversized brand mark on the left (~2× the text-column
+   height); the text columns centre vertically against it. */
 .footer__logo-section {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
+  align-self: center;
+}
+
+.footer__logo-link {
+  display: inline-flex;
+}
+
+.footer__logo-img {
+  width: auto;
+  height: clamp(360px, 44vw, 612px);
+  object-fit: contain;
+  object-position: left center;
+  /* No drop-shadow. The asset carries its own neon glow, and drop-shadow
+     traces the image's ALPHA SILHOUETTE, which for this mark is the soft glow
+     rather than the crisp stroke: each shadow painted another blurred ring
+     whose bright edge landed outside the real one, so the ring read as
+     doubled and off-centre. Measured in the asset, the stroke itself is round
+     and concentric (white core r258-269, glow band r218-304 about 698,890),
+     so nothing needed compensating, only removing. */
 }
 
 .footer__stylized-logo {
@@ -61,6 +97,7 @@
   font-weight: 700;
   margin-bottom: 24px;
   color: white;
+  white-space: nowrap;
 }
 
 .footer__link-list {
@@ -87,17 +124,24 @@
 /* Socials */
 .footer__socials-grid {
   display: flex;
-  gap: 16px;
   align-items: center;
+  gap: 16px;
 }
 
 .footer__social-icon {
-  color: white;
-  transition: transform 0.2s;
+  display: inline-flex;
+  color: #ffffff;
+  transition: transform 0.2s, color 0.2s;
 }
 
 .footer__social-icon:hover {
-  transform: scale(1.1);
+  transform: scale(1.12);
+  color: var(--cyan, #3fdbff);
+}
+
+.footer__social-svg {
+  width: 22px;
+  height: 22px;
 }
 
 /* Contact Info */
@@ -131,20 +175,71 @@
   color: black;
 }
 
+/* Tablet: keep the desktop 5-column layout, just tighten spacing. */
 @media (max-width: 1024px) {
-  .footer__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 60px 40px;
+  .footer__grid,
+  .footer__columns {
+    gap: 16px;
+  }
+
+  .footer__logo-img {
+    height: clamp(140px, 22vw, 240px);
+  }
+
+  .footer__column-title {
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+
+  .footer__link-list a {
+    font-size: 14px;
+  }
+
+  .footer__contact-item {
+    font-size: 14px;
   }
 }
 
 @media (max-width: 640px) {
-  .footer__grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .footer {
+    padding: 56px 0;
   }
 
-  .footer {
-    padding: 60px 0;
+  .footer__grid {
+    grid-template-columns: 1fr;
+    gap: 32px 20px;
+  }
+
+  .footer__columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
+  }
+
+  .footer__logo-section {
+    position: static;
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .footer__logo-link {
+    position: static;
+    inset: auto;
+  }
+
+  .footer__logo-img {
+    height: 128px;
+  }
+
+  .footer__column {
+    text-align: left;
+  }
+
+  .footer__contact-info {
+    align-items: flex-start;
+  }
+
+  .footer__contact-item {
+    justify-content: flex-start;
   }
 }

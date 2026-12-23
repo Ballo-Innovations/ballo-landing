@@ -11,86 +11,354 @@
   position: sticky;
 }
 
-/* Glass Surface Navigation */
-.header__nav {
+/* ===== Predictive navigation loading bar ===== */
+.nav-progress {
   position: fixed;
-  top: 1rem;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 200;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.nav-progress[data-active="true"] {
+  opacity: 1;
+}
+
+.nav-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--cyan-bright, #00d4ff),
+    var(--cyan, #3fdbff),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: nav-progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes nav-progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress::before {
+    animation-duration: 2.2s;
+  }
+}
+
+/* ===== Scrim behind the floating pills =====
+   The pills float with gaps around them, so scrolled content shows above and
+   between them. A page opts in by setting --header-scrim to its background
+   colour; the strip then fades content out under the header once scrolled. */
+.header__scrim {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 6.25rem;
+  z-index: 99;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--header-scrim, transparent) 0%,
+    var(--header-scrim, transparent) 68%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.header__scrim[data-scrolled="true"] {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .header__scrim {
+    height: 5.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__scrim {
+    transition: none;
+  }
+}
+
+/* ===== Glass bar: logo · nav · auth as separate pills ===== */
+.header__bar {
+  /* Shared island height — see .header__pill. */
+  --header-pill-h: 3.4rem;
+  position: fixed;
+  top: 1.35rem;
   left: 50%;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(calc(100vw - 1.5rem), 84rem);
+  /* The empty 1fr gutters must not eat clicks meant for the page behind. */
+  pointer-events: none;
+}
+
+.header__bar--scrolled {
+  top: 1rem;
+}
+
+.header__pill,
+.header__auth {
+  pointer-events: auto;
+}
+
+/* One height for all three islands. The logo pill has no vertical padding, so
+   its height is whatever .header__logo-image/-mark is (3.4rem); the nav and
+   sign-in pills are shorter than that on their own padding alone, which left
+   them visibly undersized next to it. Driving all three off this token keeps
+   them level — change the logo height and this with it. */
+.header__pill {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: min(calc(100vw - 1.5rem), 72rem);
-  min-height: 4.25rem;
-  padding: 0.7rem 0.85rem 0.7rem 1.15rem;
-  overflow: hidden;
+  min-height: var(--header-pill-h);
   border-radius: 999px;
 }
 
-.glass-surface-nav {
-  color: #fff;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06)),
-    linear-gradient(180deg, rgba(7, 12, 52, 0.88), rgba(1, 1, 40, 0.78));
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 22px rgba(255, 255, 255, 0.07),
-    0 22px 70px rgba(1, 1, 40, 0.34);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.header__pill--logo {
+  justify-self: start;
+  padding: 0 0.85rem 0 0.75rem;
 }
 
-.glass-surface-nav::before {
+.header__pill--nav {
+  justify-self: center;
+  padding: 0.35rem 0.45rem;
+}
+
+/* The dropdowns are children of the nav pill, so they composite their own tint
+   on top of the pill's and land visibly darker. Doubling the tint here matches
+   the bar to the panels that hang off it — and the logo and sign-in pills take
+   the same doubling so the whole bar is one depth. */
+.header__pill--nav.glass-surface-nav,
+.header-glass-pill,
+.header__auth-signin {
+  background: var(--glass-nav-sheen), var(--glass-nav-tint), var(--glass-nav-tint);
+}
+
+/* Nav island only: a cooler, dimmer slate than the logo/sign-in pills. The
+   lighter periwinkle read too bright against the hero and hid the ring art —
+   a single, desaturated tint with a restrained sheen lets the backdrop through
+   and keeps the bar sitting just above the page colour. */
+.header__pill--nav.glass-surface-nav {
+  background: var(--glass-nav-sheen), var(--glass-nav-tint);
+}
+
+.header__auth {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.header-glass-pill {
+  overflow: hidden;
+  color: rgba(255,255,255,0.84);
+  border-radius: 999px;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.header-glass-pill:hover {
+  transform: translateY(-1px);
+  color: #fff;
+}
+
+.header-glass-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.header-glass-pill__refract {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: url(#header-pill-glass-filter);
+  -webkit-filter: url(#header-pill-glass-filter);
+  /* Distortion only: the tint and sheen now come from the shared glass recipe,
+     so painting another white gradient here would out-brighten the island. */
+  background: none;
+  transform: translateZ(0);
+}
+
+.header-glass-pill__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Matches .glass-surface-nav::after's edge treatment. */
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.3),
+    inset -1px -1px 1px rgba(5, 14, 63, 0.32);
+}
+
+.header-glass-pill__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Liquid-glass surface, shared by every pill and the dropdown panels — the
+   centre nav island is the reference, and the logo pill and the sign-in pill
+   opt in through the same selector list so all three read as one material. */
+.glass-surface-nav,
+.header-glass-pill,
+.header__auth-signin {
+  color: #fff;
+  /* The tint stays genuinely translucent or the backdrop-filter below has
+     nothing visible to blur — what is behind the panel (rings, hero art) has to
+     read through it, which is what makes it look like glass rather than a
+     painted slab. */
+  --glass-nav-sheen:  linear-gradient(160deg, rgb(42 62 119 / 71%), rgba(45, 45, 54, 0.3) 55%, rgba(17, 18, 20, 0.19));
+  /* Desaturated slate over the dark sheen: the island reads as smoked glass
+     sitting just above the page colour rather than a lighter painted slab. */
+  --glass-nav-tint: linear-gradient(180deg, rgba(124, 139, 174, 0.2), rgba(94, 109, 146, 0.16));
+  background: var(--glass-nav-sheen), var(--glass-nav-tint);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    /* a single soft specular top edge — the pane is neutral white frost, so no
+       coloured rim and no bloom competing with the content behind it */
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 40px rgba(255, 255, 255, 0.06),
+    0 2px 8px rgba(1, 1, 40, 0.22),
+    0 24px 70px rgba(1, 1, 40, 0.34);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+/* Island-only glass: the three pills in the bar (logo, centre nav, sign-in)
+   carry a bluer, more saturated sheen than the shared recipe above. Pinned here
+   rather than edited into that recipe because .glass-surface-nav is also worn by
+   the dropdown panels and the mobile sheet, which keep the slate sheen — the
+   panels overlay page content, where this much blue would swamp it.
+   Must stay after the shared block: .header-glass-pill and .header__auth-signin
+   match its specificity, so order is what makes these win. */
+.header__pill--nav.glass-surface-nav,
+.header-glass-pill,
+.header__auth-signin {
+  color: #fff;
+  --glass-nav-sheen: linear-gradient(160deg, #2765c0a6, #0f2873eb 55%, #628ce1a3);
+  /* Same values as the shared tint today, restated so the islands hold this
+     look if the panels' tint is ever retuned. */
+  --glass-nav-tint: linear-gradient(180deg, #7c8bae33, #5e6d9229);
+}
+
+/* Sheen layer: one soft highlight pooling in the top-left corner and nothing
+   else. Anything stronger (or tinted) starts reading as a painted-on gradient
+   instead of light falling across frosted glass. */
+.glass-surface-nav::before,
+.header__auth-signin::before {
   content: "";
   position: absolute;
   inset: 1px;
   border-radius: inherit;
   pointer-events: none;
   background:
-    linear-gradient(105deg, rgba(255, 255, 255, 0.34), transparent 23%, transparent 72%, rgba(113, 206, 255, 0.2)),
-    radial-gradient(circle at 28% 0%, rgba(255, 255, 255, 0.2), transparent 32%);
-  opacity: 0.8;
+    linear-gradient(112deg, rgba(255, 255, 255, 0.22), transparent 34%),
+    radial-gradient(130% 90% at 18% -14%, rgba(255, 255, 255, 0.2), transparent 52%);
+  opacity: 0.85;
   mix-blend-mode: screen;
 }
 
-.glass-surface-nav::after {
+.glass-surface-nav::after,
+.header__auth-signin::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 1px 1px 1px rgba(255, 255, 255, 0.32),
-    inset -1px -1px 1px rgba(5, 14, 63, 0.55);
+    inset 1px 1px 1px rgba(255, 255, 255, 0.3),
+    inset -1px -1px 1px rgba(5, 14, 63, 0.32);
 }
 
-.glass-surface-nav__glow {
+/* ===== Liquid glass (logo pill, sign-in/up, nav highlight) =====
+   Ported from the reference liquid-glass component's own layer recipe:
+   (1) a backdrop-filter + SVG-turbulence distortion layer — this alone is
+   what bends whatever is actually behind the pill, no painted-on gradient
+   pretending to be a highlight; (2) a flat translucent tint; (3) a simple
+   two-directional inset highlight. Deliberately simpler than the opaque,
+   heavily-tinted .glass-surface-nav used by the nav pill/dropdowns. */
+.liquid-glass.glass-surface-nav {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 6px 6px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(0, 0, 0, 0.1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+
+.liquid-glass.glass-surface-nav:hover {
+  transform: translateY(-1px) scale(1.015);
+}
+
+/* Layer 2 — flat translucent tint (reference: rgba(255,255,255,0.25)). */
+.liquid-glass.glass-surface-nav::before {
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.25);
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+/* Layer 3 — simple two-directional inset highlight, straight from the
+   reference component's glassStyle. */
+.liquid-glass.glass-surface-nav::after {
+  z-index: 2;
+  box-shadow:
+    inset 2px 2px 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px -1px 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+/* Layer 1 — the actual glass: backdrop blur + SVG turbulence displacement.
+   This is a real layered child (not a 3rd pseudo-element, since ::before/
+   ::after above are already spoken for) sitting under the tint/highlight,
+   with real content bumped above both via z-index. */
+.liquid-glass-distort {
   position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
-  width: 12rem;
-  height: 7rem;
-  border-radius: 999px;
-  filter: blur(18px);
-  opacity: 0.55;
-}
-
-.glass-surface-nav__glow--left {
-  left: -3rem;
-  top: -3.5rem;
-  background: rgba(70, 184, 255, 0.38);
-}
-
-.glass-surface-nav__glow--right {
-  right: -3rem;
-  bottom: -3.5rem;
-  background: rgba(42, 92, 214, 0.48);
+  isolation: isolate;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  filter: url(#glass-distortion);
 }
 
 /* Header Logo */
 .header__logo {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -104,118 +372,680 @@
 .header__logo-icon {
   display: flex;
   align-items: center;
-  width: clamp(9.75rem, 20vw, 12rem);
+  width: auto;
   min-width: 0;
 }
 
 .header__logo-image {
   display: block;
-  height: auto;
+  /* Height caps the logo so it — not padding — drives the pill height. Scaled
+     with the enlarged nav type so the two pills read at the same weight. */
+  height: 3.4rem;
+  width: auto;
+  object-fit: contain;
   filter: brightness(0) invert(1);
 }
 
 .header__logo-mark {
+  height: 3.4rem;
   width: auto;
-  height: 3rem;
   flex: 0 0 auto;
 }
 
 .header__logo-wordmark {
-  width: 100%;
-  margin-left: -1.5rem;
+  /* width:auto preserves the wordmark's natural ratio (no stretch); the
+     negative margin tucks it against the icon, closing the inner whitespace
+     baked into both PNGs. */
+  height: 3.4rem;
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: -1rem;
 }
 
-/* Header Actions */
-.header__actions {
+/* ===== Nav items ===== */
+.header__nav-items {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  flex: 0 0 auto;
+  gap: 0.12rem;
 }
 
-.header__action-link {
+.header__nav-group {
+  position: relative;
+  display: flex;
+}
+
+.header__nav-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 2.65rem;
-  padding: 0.68rem 1.15rem;
+  gap: 0.28rem;
+  padding: 0.55rem 0.95rem;
+  border: 0;
   border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: 1.175rem;
+  font-weight: 600;
   line-height: 1;
-  transition:
-    transform 0.22s ease,
-    border-color 0.22s ease,
-    background 0.22s ease,
-    color 0.22s ease,
-    box-shadow 0.22s ease;
+  color: rgba(255,255,255,0.84);
+  /* color: #fff; */
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-.header__action-link:hover {
+.header__nav-item:hover {
+  color: #fff;
+}
+
+.header__nav-item--active {
+  color: #fff;
+}
+
+.header__nav-item:focus-visible {
+  outline: 2px solid rgba(93, 215, 255, 0.95);
+  outline-offset: 2px;
+}
+
+.header__nav-label {
+  position: relative;
+  z-index: 1;
+}
+
+.header__nav-chevron {
+  position: relative;
+  z-index: 1;
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 0.22s ease;
+}
+
+.header__nav-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* The morphing active indicator is one persistent Framer element measured
+   against the clicked/active nav item. Keeping it outside the items avoids
+   shared-layout reparenting jumps when dropdown groups open or routes change.
+
+   IMPORTANT: this element is transform-animated by framer-motion as it moves
+   between items, so it deliberately does NOT carry the SVG url(#glass-
+   distortion) filter or a backdrop-filter. Both misbehave on a transform-
+   animated element in Chromium — the SVG filter re-tiles its turbulence every
+   frame (shimmer) and backdrop-filter smears/ghosts during the slide. The
+   displacement would be imperceptible on a pill this small and fast anyway.
+   It keeps the same reference glass LOOK (translucent tint + two-directional
+   inset highlight), just without the two properties that glitch in motion. */
+.header__nav-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 2px 2px 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px -1px 1px 1px rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+  will-change: transform, width, opacity;
+}
+
+/* ===== Dropdown ===== */
+.header__dropdown {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 50%;
+  /* Horizontal centering (translateX -50%) is applied by framer-motion, which
+     owns the inline transform; setting it here too would be overridden. */
+  z-index: 20;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.5rem;
+  border-radius: 1.15rem;
+}
+
+/* Painted by a glass bitmap (`dropdown-glass.png`, cut and toned by
+   scripts/build-dropdown-glass.py onto the nav pills' palette), so the panels
+   are the same material as the islands they hang off rather than a CSS
+   imitation of it.
+
+   A 9-slice border-image for the same reason the islands use one: the corners
+   keep their real curvature and rim while the middle stretches to each
+   panel's size, which varies with its links. The source is 531x530 with its
+   corners curving over ~110px; slicing at 120 keeps the whole curve and rim in
+   the corner cells, and 1.75rem draws that as a ~1.6rem radius, which the
+   border-radius matches so the cast shadow follows the glass. The bitmap is
+   near-opaque, so there is nothing for a backdrop blur to show through. */
+.header__dropdown.glass-surface-nav {
+  background: none;
+  border: 0 solid transparent;
+  border-radius: 1.6rem;
+  border-image-source: url("/Assets/dropdown-glass.png");
+  border-image-slice: 120 fill;
+  border-image-width: 1.75rem;
+  border-image-repeat: stretch;
+  /* The bitmap carries its own rim and speculars; the CSS inset rims would
+     double-light the edge. Only the cast shadow stays. */
+  box-shadow:
+    0 2px 8px rgba(1, 1, 40, 0.22),
+    0 24px 70px rgba(1, 1, 40, 0.34);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* For the veil below: above the bitmap, below the links. */
+  isolation: isolate;
+}
+
+/* The bitmap already has the sheen pooling in its top-left. */
+.header__dropdown.glass-surface-nav::before {
+  display: none;
+}
+
+/* The same scroll-darkening veil as the islands (see the note on it in the
+   desktop block below), so a panel stays the same depth as the bar it hangs
+   from instead of glowing bright blue off a bar that has darkened to the page. */
+.header__dropdown.glass-surface-nav::after {
+  z-index: -1;
+  background: var(--page-scroll-color, #000);
+  box-shadow: none;
+  opacity: calc(var(--page-scroll-depth, 0) * 0.88);
+}
+
+.header__dropdown-link {
+  display: block;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.75rem;
+  /* Matches .header__nav-item so the panel reads as the bar continued. */
+  font-size: 1.175rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  background: transparent;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.header__dropdown-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.header__dropdown-link--active {
+  color: #fff;
+  background: rgba(113, 206, 255, 0.16);
+}
+
+/* The lone auth control in the bar, so it carries the same glass-pill
+   affordance as the logo and nav pills. */
+.header__auth-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.header__auth-signin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--header-pill-h);
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-family: inherit;
+  /* Matches .header__nav-item. */
+  font-size: 1.175rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.header__auth-signin > * {
+  position: relative;
+  z-index: 2;
+}
+
+.header__auth-signin:hover {
+  color: #fff;
   transform: translateY(-1px);
 }
 
-.header__action-link:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.header__action-link:focus-visible {
+.header__auth-signin:focus-visible {
   outline: 2px solid rgba(93, 215, 255, 0.95);
   outline-offset: 3px;
 }
 
-.header__action-link--signin {
-  color: rgba(255, 255, 255, 0.86);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+/* Right-aligned (the nav dropdowns are centre-aligned via framer's translateX;
+   this one anchors to the trigger's right edge so it can't overflow the bar). */
+.header__dropdown--auth {
+  left: auto;
+  right: 0;
+  min-width: 17.5rem;
 }
 
-.header__action-link--signin:hover {
+/* These are <button>s, so they need the element resets the <a> links don't.
+   `background` is deliberately left to .header__dropdown-link's own rules —
+   setting it here would tie on specificity and, coming later in the file,
+   silently cancel the shared :hover state. */
+.header__dropdown--auth .header__dropdown-link {
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.header__dropdown-link--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.header__dropdown-title {
+  font-size: 1.175rem;
+  font-weight: 700;
   color: #fff;
-  border-color: rgba(139, 225, 255, 0.52);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(98, 197, 255, 0.1));
 }
 
-.header__action-link--signup {
-  position: relative;
+.header__dropdown-desc {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ===== Mobile toggle + sheet ===== */
+.header__nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.header__nav-toggle svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.header__mobile-sheet {
+  position: fixed;
+  top: 6.1rem;
+  left: 50%;
+  /* Centred with `translate`, which composes with the y slide framer-motion
+     puts on `transform`. From 641px it hangs under the menu button instead. */
+  translate: -50% 0;
+  z-index: 99;
   isolation: isolate;
-  overflow: hidden;
-  color: var(--btn-cta-text);
-  border: 1px solid var(--btn-cta-border);
-  background: var(--btn-cta-bg);
-  box-shadow: var(--btn-cta-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: min(calc(100vw - 2rem), 23.5rem);
+  /* Grows with an opened group so its links are not left under the sticky
+     sign-in bar; scrolls only once it reaches the bottom of the screen. */
+  height: auto;
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 217, 255, 0.55) rgba(255, 255, 255, 0.08);
 }
 
-.header__action-link--signup::before {
-  content: "";
-  position: absolute;
-  inset: 0;
+.header__mobile-sheet::-webkit-scrollbar {
+  width: 0.45rem;
+}
+
+.header__mobile-sheet::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.header__mobile-sheet::-webkit-scrollbar-thumb {
+  background: rgba(190, 217, 255, 0.55);
+  border-radius: 999px;
+}
+
+.header__mobile-sheet.glass-surface-nav {
+  background:
+    linear-gradient(145deg, rgba(46, 72, 136, 0.94), rgba(13, 20, 72, 0.96) 42%, rgba(3, 4, 45, 0.98)),
+    rgba(4, 6, 42, 0.96);
+  border-color: rgba(190, 217, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(2, 8, 48, 0.62),
+    0 22px 70px rgba(0, 0, 25, 0.58);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+.header__mobile-sheet.glass-surface-nav::before {
   z-index: -1;
-  border-radius: inherit;
-  background: var(--btn-cta-bg-hover);
-  opacity: 0;
-  transition: opacity 0.24s ease;
+  background:
+    linear-gradient(110deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 78%, rgba(113, 206, 255, 0.12)),
+    radial-gradient(circle at 18% 0%, rgba(112, 183, 255, 0.2), transparent 36%);
+  opacity: 1;
+  mix-blend-mode: normal;
 }
 
-.header__action-link--signup:hover::before {
-  opacity: 1;
+.header__mobile-sheet.glass-surface-nav::after {
+  z-index: -1;
+}
+
+.header__mobile-sheet--scrolled {
+  top: 4.6rem;
+}
+
+.header__mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: 0.9rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.035);
+  text-align: left;
+  cursor: pointer;
+}
+
+.header__mobile-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.header__mobile-link.is-active {
+  color: #fff;
+  background: rgba(132, 187, 255, 0.2);
+}
+
+.header__mobile-sub {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header__mobile-sublink {
+  display: block;
+  padding: 0.6rem 0.9rem 0.6rem 1.7rem;
+  border-radius: 0.8rem;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.header__mobile-sublink:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.header__mobile-sublink.is-active {
+  color: #fff;
+  background: rgba(113, 206, 255, 0.14);
+}
+
+.header__mobile-auth {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(13, 20, 72, 0), rgba(7, 12, 56, 0.96) 28%, rgba(3, 4, 45, 0.98));
+}
+
+.header__mobile-signin-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.header__mobile-signin {
+  flex: 1;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  cursor: pointer;
+}
+
+/* Two entries share the row, so the labels run a touch smaller than a single
+   full-width button would. */
+.header__mobile-signin {
+  padding: 0.7rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+  .header__nav-items {
+    display: none;
+  }
+
+  .header__nav-toggle {
+    display: inline-flex;
+  }
+
+  /* With the links folded away the nav pill is just the menu button, and the
+     auth column is empty, so the button would sit alone in the middle of the
+     bar. Two columns instead: logo left, menu button at the right edge. */
+  .header__bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .header__pill--nav {
+    justify-self: end;
+    padding: 0.35rem;
+  }
+
+  /* Auth lives in the hamburger sheet on mobile, so hide it in the bar. */
+  .header__auth-menu {
+    display: none;
+  }
+
+  .header__auth {
+    display: none;
+  }
+}
+
+/* Tablets: the menu button sits at the bar's right edge (0.75rem in), so the
+   sheet drops from there rather than from the middle of the screen. */
+@media (min-width: 641px) and (max-width: 1200px) {
+  .header__mobile-sheet {
+    left: auto;
+    right: 0.75rem;
+    translate: none;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header__mobile-sheet {
+    display: none;
+  }
+
+  /* Desktop bar: all three islands (logo, centre nav, sign-in) are painted by
+     the same glass bitmap (nav-glass-pill.png) instead of the CSS glass recipe,
+     so they read as one cut of material rather than three similar gradients.
+
+     It is drawn as a 9-slice border-image so the two end caps keep their real
+     curvature and only the middle band stretches with each island's width —
+     scaling the whole bitmap would squash the caps into ellipses, and the three
+     islands are very different widths (the sign-in pill is barely wider than
+     its own two caps). Source is 2077x222 with a 111px cap radius, and all three
+     islands share --header-pill-h, so the slice and the border-image-width are
+     the same fraction of each (see the note on the slice below).
+     border-image-width paints inward without adding to layout, so the boxes
+     stay the size the grid expects and border-width stays 0. */
+  .header__pill--nav.glass-surface-nav,
+  .header__pill--logo.header-glass-pill,
+  .header__auth-signin {
+    background: none;
+    border: 0 solid transparent;
+    border-image-source: url("/Assets/nav-glass-pill.png");
+    /* 104, not 111 (= half of the source's 222px height). Slicing at exactly
+       half leaves the 9-slice's middle row zero pixels tall in the SOURCE, so
+       whenever the rendered middle row came out a fraction of a pixel high --
+       which it does, because 3.4rem and its two 1.7rem halves do not round to
+       the same number of device pixels -- there was nothing to stretch into it
+       and a hairline transparent seam ran along the pill. Slicing above the
+       midline leaves a real 14px band to stretch, so the seam cannot open.
+       The width is that same fraction of the island height, keeping the caps
+       in proportion. The sign-in button below follows the same rule against
+       its own source's dimensions. */
+    border-image-slice: 104 fill;
+    border-image-width: calc(var(--header-pill-h) * 104 / 222);
+    border-image-repeat: stretch;
+    /* The bitmap carries its own rim and specular highlight; keeping the CSS
+       inset rims on top double-lights the edge. Only the cast shadow stays. */
+    box-shadow:
+      0 2px 8px rgba(1, 1, 40, 0.22),
+      0 24px 70px rgba(1, 1, 40, 0.34);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* The sign-in button has its own render: a stubbier pill whose caps are much
+     rounder relative to its height (1047x265, so a 132.5px cap radius against
+     the bar's 111px). Stretching the bar's long pill down to this button's
+     width would have worked, but the two shapes are deliberately different.
+     Same treatment, same palette, same above-the-midline slice rule -- just
+     measured against 265 instead of 222. */
+  .header__auth-signin {
+    border-image-source: url("/Assets/nav-glass-pill-signin.png");
+    border-image-slice: 124 fill;
+    border-image-width: calc(var(--header-pill-h) * 124 / 265);
+  }
+
+  /* Clear the island content of the cap curvature. */
+  .header__pill--nav.glass-surface-nav {
+    padding: 0.35rem 1.15rem;
+  }
+
+  .header__pill--logo.header-glass-pill {
+    padding: 0 1.15rem;
+  }
+
+  /* Same reason as the box-shadow above: the PNG already carries the sheen
+     pooling in its top-left and its own rim, so the CSS sheen pseudos and the
+     logo pill's distortion layer would all paint a second time. */
+  .header__pill--nav.glass-surface-nav::before,
+  .header__auth-signin::before,
+  .header__pill--logo .header-glass-pill__refract {
+    display: none;
+  }
+
+  /* Scroll-darkening veil.
+
+     The page gradient runs #153D87 -> #000000 down the document, so a pill that
+     kept the bitmap's own brightness would drift from a tint of the background
+     near the top to a lit slab against black further down. This lays a veil
+     over the bitmap, driven by two values PageGradient publishes each frame for
+     the ramp position at the top of the viewport, which is where this fixed bar
+     sits.
+
+     The veil is tinted --page-scroll-color, the gradient's actual colour behind
+     the bar, NOT black. Veiling with black was the mistake in the first cut: it
+     drove the pills past the background into near-black while the page itself
+     was still navy, so the bar read as a dark hole punched in a blue page.
+     Tinting with the background colour means the pill converges ON the page
+     rather than overshooting it, and it cannot be darker than its own backdrop
+     at any scroll position.
+
+     0.88 rather than 1 leaves the rim and speculars reading at the bottom of
+     the page, so it still looks like glass once everything is black.
+
+     It has to be a veil over the bitmap, not a filter on the pill: the image is
+     painted as a border-image, so filtering the element would darken the nav
+     text and the logo with it.
+
+     Stacking: `isolation` makes each pill a stacking context, so the veil's
+     negative z-index puts it above the pill's own border-image but below the
+     in-flow content. Without that it would either sit behind the bitmap or
+     paint over the labels. The logo pill instead reuses its existing rim span,
+     which already sits on the right layer (rim 1, content 2). */
+  .header__pill--nav.glass-surface-nav,
+  .header__auth-signin {
+    isolation: isolate;
+  }
+
+  .header__pill--nav.glass-surface-nav::after,
+  .header__auth-signin::after,
+  .header__pill--logo .header-glass-pill__rim {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--page-scroll-color, #000);
+    box-shadow: none;
+    opacity: calc(var(--page-scroll-depth, 0) * 0.88);
+  }
+
+  /* The rim span is a real element inside a context the pill already
+     establishes, so it takes the positive layer rather than -1. */
+  .header__pill--logo .header-glass-pill__rim {
+    z-index: 1;
+  }
 }
 
 @media (max-width: 640px) {
-  .header__nav {
-    top: 0.75rem;
+  .header__bar {
+    /* Logo drops to 2.35rem at this width; 3.2rem is the floor the pills read
+       well at, and all three still share it. */
+    --header-pill-h: 3.2rem;
+    top: 1rem;
     width: calc(100vw - 1rem);
-    min-height: 3.85rem;
-    padding: 0.55rem 0.55rem 0.55rem 0.75rem;
+    gap: 0.4rem;
   }
 
-  .header__logo-icon {
-    width: clamp(7.25rem, 36vw, 9rem);
+  .header__bar--scrolled {
+    top: 0.75rem;
+  }
+
+  .header__pill--logo {
+    padding: 0 1rem;
+  }
+
+  .header__mobile-sheet {
+    top: 5.95rem;
+    width: min(calc(100vw - 2rem), 23rem);
+    max-height: calc(100dvh - 6.75rem);
+  }
+
+  .header__mobile-sheet--scrolled {
+    top: 4.5rem;
+    max-height: calc(100dvh - 5.25rem);
   }
 
   .header__logo-mark {
@@ -223,17 +1053,8 @@
   }
 
   .header__logo-wordmark {
-    margin-left: -1.1rem;
-  }
-
-  .header__actions {
-    gap: 0.4rem;
-  }
-
-  .header__action-link {
-    min-height: 2.35rem;
-    padding: 0.58rem 0.72rem;
-    font-size: clamp(0.78rem, 3.3vw, 0.88rem);
+    height: 2.35rem;
+    margin-left: -0.65rem;
   }
 }
 
@@ -245,4 +1066,60 @@
   .header__logo-icon {
     width: 3rem;
   }
+}
+
+
+/* ===== Book a demo (from balloads-classic, flag bookDemo) =====
+   A pill beside Sign in only once both fit beside the centred links (from
+   1440px, with a wider bar); narrower desktops get it as the first entry of the Sign in menu,
+   phones and tablets as a full-width button in the sheet. */
+.header__auth-demo {
+  display: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 1440px) {
+  /* The bar's 84rem cap leaves each side gutter about 253px, and the two
+     pills need about 265px: widen the bar while the demo pill is shown so the
+     links stay centred and clear of it. */
+  .header__bar--demo {
+    width: min(calc(100vw - 1.5rem), 90rem);
+  }
+
+  .header__auth-demo {
+    display: inline-flex;
+  }
+
+  .header__dropdown-link--demo {
+    display: none;
+  }
+}
+
+.header__dropdown-link--demo {
+  text-decoration: none;
+}
+
+.header__mobile-demo {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-decoration: none;
+  color: #020055;
+  background: #fff;
+}
+
+.header__mobile-demo:focus-visible {
+  outline: 2px solid #3fdbff;
+  outline-offset: 2px;
+}
+
+/* Two auth pills share the right gutter at wide widths: never let "Sign in"
+   wrap to two lines when it gets tight. */
+.header__auth-signin {
+  white-space: nowrap;
 }

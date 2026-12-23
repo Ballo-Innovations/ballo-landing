@@ -1,15 +1,21 @@
+import type { Metadata } from "next";
+
+import InfoPage from "@/app/components/info/InfoPage";
+import ContactOptions from "./ContactOptions";
+
+export const metadata: Metadata = {
+  title: "Contact and live chat",
+  description: "Talk to BalloAds: chat with Brutus, email hello@balloads.com or call the team.",
+};
+
 export default function LiveChatPage() {
   return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
-      <div className="container mx-auto">
-        <h1 className="text-5xl font-bold mb-8">Live Chat</h1>
-        <p className="text-xl text-white/80">
-          Get instant support from our team. We&apos;re here to help you with
-          any questions.
-        </p>
-      </div>
-    </main>
+    <InfoPage
+      eyebrow="Support"
+      title="Talk to us"
+      intro={<p>Questions about BalloAds, your account or a campaign? Pick whichever suits you.</p>}
+    >
+      <ContactOptions />
+    </InfoPage>
   );
 }
-
-

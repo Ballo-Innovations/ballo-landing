@@ -149,7 +149,7 @@ function SubscriptionFormContent() {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
+    <main className="min-h-screen bg-[var(--dark-blue)] text-white pt-32 pb-20 px-4">
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
         <div className="text-center mb-12">
@@ -467,7 +467,7 @@ function SubscriptionFormContent() {
 export default function SubscriptionFormPage() {
   return (
     <Suspense fallback={
-      <main className="min-h-screen bg-[var(--dark-blue)] text-white py-20 px-4">
+      <main className="min-h-screen bg-[var(--dark-blue)] text-white pt-32 pb-20 px-4">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>

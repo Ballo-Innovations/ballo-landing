@@ -43,3 +43,12 @@ next-env.d.ts
 public/BalloAds Assets 2.zip
 public/*.zip
 .env*.local
+
+# internal reference assets (brief, Canva exports, brand board) — not for the repo
+Reference folder/
+
+# agent handover notes — local only, not for the repo
+HANDOVER.md
+.next-prod
+.next-verify
+.next-check

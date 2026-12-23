@@ -1,0 +1,119 @@
+/* ============================================
+   Tubes cursor — the WebGL layer behind the closing "Try it now" CTA.
+   Paired with app/components/ui/TubesCursor.tsx.
+
+   The canvas is transparent (the library asks for `alpha: true`), so this is a
+   glow over the page base rather than a black box. It sizes itself from
+   `.tubes-cursor`, which the library measures with a ResizeObserver — here
+   that is the CTA section.
+   ============================================ */
+
+.tubes-cursor {
+  /* Simply the section, which is about a screen tall. The layer belongs to the
+     closing CTA: it is laid out with it, scrolls with it, and cannot reach the
+     sections either side of it.
+
+     Nothing sticky or oversized here. Those were tried to carry the glow
+     across a run of sections, and the size that came with it was the problem —
+     the library's bloom pass wants several render targets the size of the
+     canvas, and over a multi-section zone (~1440x4800) it could not render
+     above devicePixelRatio 1, which is half native on a retina screen and is
+     what made the tubes look soft. One section fits the display's full ratio
+     with room to spare. */
+  position: absolute;
+  inset: 0;
+  /* Above the section, not below it: the channel marks live inside the section
+     and have to be lit THROUGH the strands, so the strands paint over them.
+     The canvas takes no pointer events, and the mask keeps the glow off the
+     copy, so nothing else in the section is affected. */
+  z-index: 2;
+  /* Blend as light, not as a pane. The canvas is NOT the transparent sheet it
+     appears to be: the bloom leaves a faint wash across the whole frame, and
+     composited normally that wash sits over everything beneath — which made
+     the marks behind it invisible even at full brightness. `screen` maps black
+     to no-op, so the dark of the canvas disappears and only the glow is added,
+     which is also what light actually does. */
+  mix-blend-mode: screen;
+  /* Nothing here is interactive and the library listens on document.body, so
+     the layer never eats a click meant for the content above it. */
+  pointer-events: none;
+  /* Fades the canvas out BEFORE its own edges, which it has to do rather than
+     merely soften them: the bloom pass leaves the backdrop a shade off black,
+     so any part of the canvas the mask still shows reads as a faint rectangle
+     with a hard edge down the page. The radii are half the box, so the fade
+     reaches full transparency exactly at the edge on every side.
+
+     The opaque core runs most of the way out, and the falloff is squeezed into
+     the last third. An earlier version started fading at 20% — which hid the
+     rectangle just as well but dimmed the strands by a measured 60%, because
+     everything but the dead centre sat somewhere on the ramp. */
+  -webkit-mask-image: radial-gradient(
+    ellipse 50% 55% at 50% 50%,
+    #000 62%,
+    rgba(0, 0, 0, 0.72) 82%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 50% 55% at 50% 50%,
+    #000 62%,
+    rgba(0, 0, 0, 0.72) 82%,
+    transparent 100%
+  );
+  opacity: 0;
+  /* Long enough not to snap on, short enough not to read as the strands
+     arriving late. 900ms was the single largest contributor to that. */
+  transition: opacity 380ms ease-out;
+}
+
+/* Set by the component once the scene is built and the first frame is up. */
+.tubes-cursor[data-ready="true"] {
+  opacity: 1;
+}
+
+/* The strands keep to the right of the CTA — the side the "Want a feel of
+   BalloAds?" phone used to fill. Wider than that column actually is: the glow
+   is soft-edged and reads as a field rather than a panel, so giving it room to
+   spread left of the icons makes the scene, while the mask keeps it from ever
+   reaching the copy. Only where the two-column layout exists — below this
+   width the section is a single centred column, and a part-width canvas there
+   would just be a glow pinned to one edge of the copy. */
+@media (min-width: 901px) {
+  .tubes-cursor {
+    left: 38%;
+  }
+}
+
+.tubes-cursor__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The component already declines to load anything under reduced motion; this
+   keeps the layer invisible if that check is ever relaxed. */
+@media (prefers-reduced-motion: reduce) {
+  .tubes-cursor {
+    display: none;
+  }
+}
+
+/* ---- The zone the layer covers ------------------------------------------- */
+
+.tubes-zone {
+  /* The layer's containing block: the canvas is `inset: 0` against this, so
+     this box is exactly where the glow starts and stops. */
+  position: relative;
+  /* A new stacking context, so the canvas is trapped between this zone's own
+     content and cannot slide under or over a neighbouring section. */
+  isolation: isolate;
+}
+
+/* The section is positioned but deliberately has NO z-index, so it does not
+   become a stacking context. That is what lets the channel marks inside it
+   take their own place in THIS box's order — some below the canvas and some
+   above it — instead of being trapped together beneath whatever z-index the
+   section itself carried. The copy sits below the canvas, which costs nothing:
+   the layer blends as light and the mask keeps the glow off it. */
+.tubes-zone > *:not(.tubes-cursor) {
+  position: relative;
+}

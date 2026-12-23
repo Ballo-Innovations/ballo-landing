@@ -1,0 +1,861 @@
+/* =============================================================
+   The cinematic panel, and the hero's exit
+   Files: app/components/sections/WhoCinematicSection.tsx
+          app/components/ui/HeroExit.tsx
+
+   The materials from the 21st.dev "cinematic landing hero", recoloured for
+   BalloAds and moved out of the component's injected <style> block into a
+   real stylesheet: injected styles are re-parsed on every mount, cannot be
+   deduped, and sit outside the pipeline the rest of this project's CSS goes
+   through.
+
+   The panel began life as this page's hero and now carries "Who can use
+   BalloAds?"; the hero kept only the marquee band and its item exits, which is
+   why both components share this file.
+
+   Layout and animation live in the components. Everything here is surface:
+   the depth, the light and the glass.
+   ============================================================= */
+
+.cinematic-hero {
+  position: relative;
+  width: 100%;
+  perspective: 1500px;
+}
+
+/* `position: sticky` is declared here, not left to the `sticky` utility that
+   ContainerSticky adds. This file loads after Tailwind's utilities, so any
+   `position` declared on this class beats it — a plain `relative` here silently
+   unpinned the whole sequence and left the card positioned against the 700vh
+   track instead of the viewport. Stated explicitly so it cannot drift again. */
+.ch-stage {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* No grid, no film grain, no texture of any kind on the stage. The pasted
+   component layered both over its background; this page already has its own
+   darkening on scroll (PageGradient plus the hero's own .prlx-* washes), and a
+   second pattern on top of it read as noise rather than as atmosphere. The
+   stage stays plain so that existing effect is the only thing happening back
+   there. */
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+
+/* Deep physical panel, built from the project's own tokens rather than the
+   original's #162C6D / #0A101D. Three layers, back to front: a radial brand
+   glow sitting behind the phone so the eye lands there first, a vignette that
+   keeps the corners from competing, and the base gradient. --page-base is the
+   darkest stop on purpose, so the card reads as the same material as the page
+   it rises out of instead of as a colder rectangle laid on top. */
+.ch-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+  background:
+    radial-gradient(
+      62% 78% at 50% 46%,
+      color-mix(in srgb, var(--brand-color-2) 46%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(120% 100% at 50% 120%, rgba(0, 0, 0, 0.42) 0%, transparent 62%),
+    linear-gradient(
+      158deg,
+      var(--dark-blue-2) 0%,
+      var(--brand-color-1) 44%,
+      var(--page-base) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--brand-color-4) 12%, transparent);
+  box-shadow:
+    0 40px 100px -20px rgba(2, 0, 40, 0.9),
+    0 20px 40px -20px rgba(2, 0, 40, 0.8),
+    inset 0 1px 2px color-mix(in srgb, var(--brand-color-4) 18%, transparent),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+  will-change: transform, width, height;
+}
+
+/* A pool of light that follows the pointer. `screen` rather than an opacity
+   bump so it lifts the gradient without washing the card's edges out. */
+.ch-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    800px circle at var(--ch-mx, 50%) var(--ch-my, 50%),
+    color-mix(in srgb, var(--brand-color-4) 9%, transparent) 0%,
+    transparent 40%
+  );
+}
+
+/* ── The hero's handover ─────────────────────────────────────────────────
+   Three layers on the pin, back to front: the marquee band, the phone that
+   rises into the space, and the hero itself. All siblings, none of them
+   clipped and none of them opaque, which is why the band is simply visible
+   throughout. */
+
+/* The hero's background washes (the `glow` slot on `HeroSideExit`), between
+   the band and the phone. A full-stage box clipped the way the hero section
+   is, so `.prlx-hero-1`'s oversized, masked gradient lands exactly where it
+   did when it lived inside that section. Same z-index as the band and later
+   in the DOM, so it paints over the band, as it did before. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The silk behind the phone during "Why Choose" (ADR 0019, flag `whySilk`).
+   Opacity and visibility are written by `WhySilk` from the pin's progress.
+   The mask keeps it on the phone's side and lets it dissolve before the
+   heading, so the copy always sits on the plain page navy. */
+.why-silk {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
+}
+.why-silk__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Below 900px the copy stacks under the centred phone (see `.hero-aside`),
+   so the silk becomes a pool around the phone instead of a left-hand band. */
+@media (max-width: 900px) {
+  .why-silk {
+    -webkit-mask-image: radial-gradient(ellipse 90% 30% at 50% 28%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 30% at 50% 28%, #000 30%, transparent 100%);
+  }
+}
+
+/* The halo behind the phone once it has stepped aside: three soft rings and a
+   cyan bloom (cf. the "What We're About" artwork). Painted first inside the
+   phone's layer, which is its own stacking context, so it can never cover the
+   device; opacity is driven by `HeroPhone`. */
+.hero-phone-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(540px, 94vh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle, rgba(120, 190, 220, 0.85) 0%, rgba(110, 160, 200, 0.55) 30%, rgba(70, 90, 150, 0) 58%),
+    radial-gradient(circle, rgba(140, 150, 200, 0.22) 0 50%, transparent 50.3%),
+    radial-gradient(circle, rgba(140, 150, 200, 0.16) 0 59%, transparent 59.3%),
+    radial-gradient(circle, rgba(140, 150, 200, 0.12) 0 70%, transparent 70.3%);
+  will-change: opacity;
+}
+
+.hero-zoom-phone {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* The store badges on the device, brought in once it has stepped aside (see
+   `HeroStoreBadges`). Positioned against the tilt rig inside Phone3D, which is
+   the 256x516 frame's own box, and placed in the rig's 3D space so they lean
+   with the phone instead of sliding over it. */
+.hero-store-badges {
+  position: absolute;
+  /* Anchored by the right edge so the stack hangs off the phone's left side
+     and overlaps it by the last 60px, as in the reference. Anchoring by `left`
+     instead would have the two different-width badges fan out from a shared
+     left edge, and the pair reads as a stack only when they line up under
+     each other on the side they overlap. */
+  /* Low on the device, just above the onboarding mock's Next button, rather
+     than up by the logo. Measured from the bottom so the stack ends there
+     whatever the badges' own height. It used to sit at top: 62%, which put it
+     across the middle of the feature cards' copy; the cards are top-aligned
+     on this phone now (see `.why-scroll-items--flush` in home.css) and end
+     above this. */
+  bottom: 12%;
+  right: 196px;
+  display: flex;
+  flex-direction: column;
+  /* One width for both, set here rather than left to each badge's own words:
+     two pills of different lengths stacked on a shared right edge read as
+     ragged rather than as a pair. Between the two widths tried — 176px left
+     ~35px of empty fill past the text, and the wider badge's own width
+     (125px) left none and read as cramped. */
+  width: 150px;
+  gap: 14px;
+  /* The stage above is already `pointer-events: none`; this is here so the
+     rule survives the badges being moved somewhere that isn't. */
+  pointer-events: none;
+  /* Lifted in front of the device. The frame's front face (`.phone3d-bezel`)
+     sits at translateZ(1px) in the same 3D space, so at z=0 the badges sorted
+     BEHIND it and the phone covered the 60px they overlap it by. Both share the
+     tilt rig, so the gap holds at any lean: 16px is clear of the 1px face with
+     room to spare, and small enough that perspective enlarges them by only ~2%. */
+  transform: translateZ(16px);
+  transform-style: preserve-3d;
+}
+
+.hero-store-badges__item {
+  display: block;
+  /* Hidden until `HeroStoreBadges` sets `data-shown` on the group, then taken
+     in and out by these transitions rather than by scroll. Hidden in CSS, not
+     only by the script, so the server-rendered first paint has them hidden
+     too. */
+  opacity: 0;
+  transform: translate3d(-40px, 0, 0);
+  transition:
+    opacity 320ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* The pills have their own shadow-less flat fill; on the dark stage they
+     need seating, and it also separates them from the phone's own frame where
+     they cross it. */
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+}
+
+.hero-store-badges[data-shown] .hero-store-badges__item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered both ways: the second follows the first in, and leaves first. */
+.hero-store-badges[data-shown] .hero-store-badges__item:nth-child(2),
+.hero-store-badges:not([data-shown]) .hero-store-badges__item:first-child {
+  transition-delay: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-store-badges__item {
+    transform: none;
+    transition: opacity 200ms ease;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Never a hover target here — they are scenery on a pinned stage, and the
+   lift the real badges do on hover would fight the stagger they arrive on. */
+.hero-store-badges .store-btn--static {
+  cursor: default;
+  /* Fills the column's fixed width; the text stays left-aligned against the
+     icon rather than centring in whatever room is left over. */
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.hero-parts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+/* Act two: the copy, in the half of the stage the phone vacates. Sits above
+   the device in the stack but never overlaps it, because the phone has moved
+   left by then. */
+.hero-aside {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(46%, 34rem);
+  margin-right: clamp(1.5rem, 6vw, 6rem);
+  will-change: transform, opacity;
+}
+
+/* The two copy layers, stacked in one cell so the crossfade never reflows the
+   column and the column still has a height of its own (see `HeroAside`). */
+.hero-aside--stack {
+  display: grid;
+  align-content: center;
+}
+
+.hero-aside--stack > .hero-aside-layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Same reason as `.aside-copy` below: a grid item will not shrink under its
+     widest inflexible descendant unless told it may, and the copy in here
+     contains a marquee of `nowrap` pills. */
+  min-width: 0;
+}
+
+/* Below the phone on narrow screens, where there is no right-hand half to
+   move into: the device rises, then the copy comes in underneath it. */
+@media (max-width: 900px) {
+  /* The phone moves to the top of the stage rather than its middle, so the
+     copy below it has a band of its own. Flex alignment, not a transform:
+     the scroll sequence owns this element's `transform` outright. */
+  .hero-zoom-phone {
+    align-items: flex-start;
+    padding-top: clamp(3.5rem, 10vh, 6rem);
+  }
+
+  /* The device is a fixed 256x516; shrinking it here is what buys the copy
+     below it enough room. On the scene, not on `.hero-zoom-phone` — the
+     scroll sequence writes that element's transform every frame. */
+  .hero-zoom-phone .phone3d-scene {
+    transform: scale(0.76);
+    transform-origin: top center;
+  }
+
+  /* The badges hang a further ~150px off the left of a device that is already
+     centred here, which at this width puts them under the page gutter or off
+     it. The copy arrives below the phone rather than beside it, so there is no
+     "as it steps aside" for them to arrive on either. */
+  .hero-store-badges {
+    display: none;
+  }
+
+  .hero-aside {
+    top: auto;
+    bottom: clamp(1rem, 5vh, 3rem);
+    right: 0;
+    left: 0;
+    width: auto;
+    margin-inline: clamp(1rem, 5vw, 2rem);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aside--static {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: 60rem;
+    margin: 3rem auto;
+    transform: none;
+  }
+}
+
+/* ── Act three: the handoff to "Why Choose" ──────────────────────────────
+   No separate boxes here any more — the phone stays put and its screen
+   crossfades, and the copy crossfades in place inside `.hero-aside` itself. */
+
+/* The feature-card preview, filling the phone's own screen in place of the
+   onboarding mock (see `WhyPreviewCards`). `.phone3d-screen` already masks to
+   the device's rounded corners, so this only needs to fill it flush — the
+   22px radius here is redundant against that mask but kept so the card's own
+   edge doesn't show a hard corner during the crossfade before the mask has
+   fully settled. */
+.hero-phone-why-screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  /* The screen surface. It used to be each card's own background; the cards
+     are transparent in this variant so the mirrored dust can show through
+     them (see `.why-screen-dust` in home.css), and the surface has to live
+     under the dust rather than over it. */
+  background: oklch(11% 0.18 var(--bg-hue));
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────── */
+
+/* Brushed-silver fill. `translateZ(0)` is load-bearing, not a habit: without
+   it WebKit clips the background-clipped text against its own filter. */
+.ch-silver {
+  background: linear-gradient(
+    180deg,
+    #fff 0%,
+    color-mix(in srgb, var(--brand-color-5) 88%, transparent) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transform: translateZ(0);
+  filter:
+    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* ── "Why Choose" copy block ──────────────────────────────────────────────
+   The heading used to be Tailwind's `text-4xl md:text-8xl`, which is a step
+   function: 36px up to 767px, then 96px from 768px on. The column it lives in
+   is `min(46%, 34rem)`, so at the widths just past that breakpoint 96px type
+   nearly filled the measure — three hard-broken lines of it, sitting 12px off
+   a paragraph set at 18px. The jump was the layout problem, not the words.
+
+   Fluid type against the same viewport the column is sized from keeps the
+   heading proportional at every width, and the spacing below is stated as one
+   rhythm (rule, then body, then CTA) rather than three unrelated margins. */
+/* The copy column in `.hero-aside`, worn by BOTH halves of the crossfade —
+   "What We're About" and "Why Choose BalloAds?" — so the two read as one
+   composition that changes its words rather than two differently-styled
+   blocks. Named for where it sits, not for either one of them: it was
+   `.why-copy` when only the second half used it. Renamed everywhere it was
+   worn: the chip rows in FeatureChips.tsx and the standalone
+   `WhyScrollSection` use the same classes. */
+.aside-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* A column, not the whole box. Below 901px `.hero-aside` spans the stage
+     edge to edge, and without a measure here the heading and body sat in a
+     narrow strip on the left of a very wide container with nothing beside
+     them. */
+  max-width: 40rem;
+  /* Load-bearing. A grid or flex item defaults to `min-width: auto`, so it
+     cannot shrink below its widest inflexible child — and the feature-chip
+     marquee in here is a row of `nowrap` pills whose min-content is far wider
+     than the aside. That pushed this column to 608px inside a 471px aside,
+     and the heading then wrapped against 608 and overflowed. The marquee
+     clips its own overflow, which is its job; this lets it. */
+  min-width: 0;
+}
+
+.aside-copy-title {
+  margin: 0;
+  /* Never wider than the column, whatever the ch measure below works out to
+     at the current fluid size. */
+  max-width: 100%;
+  /* Tracks the column, which is itself a percentage of the viewport. Topping
+     out lower than it did: at 5.5rem in a 544px column the heading was three
+     lines of near-column-width type and read as a wall rather than a title. */
+  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  /* Wraps to two even lines instead of one long and one short. */
+  text-wrap: balance;
+  max-width: 18ch;
+}
+
+.aside-copy-body {
+  /* The gap to the heading, which used to be carried by a rule between the
+     two (its own margin-block, top and bottom). The rule is gone; the rhythm
+     it set is not. */
+  margin: clamp(2rem, 4vh, 3rem) 0 0;
+  /* A measure in characters, not rems: it stays readable as the fluid type
+     around it changes size. 34ch put roughly 30 characters on a line, well
+     under the comfortable range, and ran this paragraph to six ragged lines
+     at every breakpoint. */
+  max-width: 46ch;
+  /* A step up from `.landing-body`, which is tuned for copy that stands on its
+     own. Under a heading this size it needs the extra weight or it reads as a
+     caption. */
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.55;
+  color: rgba(226, 236, 255, 0.92);
+}
+
+/* ── The per-step paragraph ───────────────────────────────────────────────
+   Five paragraphs in one grid cell, one visible at a time (see WhyStepBlurb).
+   Stacking them rather than swapping one node's text is what keeps the chips
+   and the CTA underneath still: the block is always as tall as the longest of
+   the five, so a shorter step cannot pull the column up. */
+
+.why-step-blurb {
+  display: grid;
+  /* One cell. Every child is placed in it explicitly below. */
+  grid-template-columns: 1fr;
+  /* The gap to the heading that `.aside-copy-body` used to carry on its own
+     margin — the paragraphs inside give theirs up so the stack aligns. */
+  margin: clamp(2rem, 4vh, 3rem) 0 0;
+  width: 100%;
+}
+
+.why-step-blurb__line {
+  grid-area: 1 / 1;
+  margin: 0;
+  transition: opacity 420ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-step-blurb__line {
+    transition: none;
+  }
+}
+
+.aside-copy-cta {
+  margin-top: clamp(1.5rem, 3.2vh, 2.25rem);
+}
+
+/* ── The feature chip rows ────────────────────────────────────────────────
+   The same chips as the closing CTA (see FeatureChips.tsx), sat between the
+   body copy and the CTA so "one place for every channel" is shown as well as
+   claimed.
+
+   This block is spending height inside a pin: heading, body, rows and CTA all
+   have to fit one viewport next to the phone. So it is the part that gives —
+   one row instead of two below the desktop breakpoint, and nothing at all on
+   a short viewport, where the CTA losing its place on screen would cost more
+   than the chips are worth.
+
+   The width is stated, not inherited. `.hero-aside` is far wider than the copy
+   that sits in it — 1600px at a 1440px viewport — so `width: 100%` would run
+   the rows off the right of the screen, and with them the mask's fade: the
+   chips would be cut off mid-word at the viewport edge instead of dissolving.
+   Sized against the viewport, both fades land on screen at every width, and
+   the rail still reads wider than the copy's own 34ch measure. */
+.aside-copy-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(38rem, calc(100vw - 2.5rem));
+  margin-block: clamp(1.25rem, 2.6vh, 1.75rem) 0;
+}
+
+/* Solid, built the way `.shiny-btn`'s face is: a white top-of-the-box
+   highlight over a blue gradient, with the same inset top edge picking out the
+   rim. The shared `.cta-chip` is a 6%-white wash on glass, which reads as a
+   label printed on the page; against the hero's own blue these needed to read
+   as objects sitting on it.
+
+   Two deliberate departures from the button they are modelled on. The gradient
+   runs between the mid-blues rather than the button's `--blue` → `--cyan-bright`:
+   twelve pills at full CTA brightness pull the eye straight past the Get Started
+   button underneath them, which is the thing here to press. And there is no
+   rotating rim or sheen — those are two infinite animations apiece, and these
+   chips already ride a marquee. */
+.aside-copy-rows .cta-chip {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 60%),
+    linear-gradient(135deg, var(--brand-color-2), var(--brand-color-3));
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 16px -10px rgba(2, 0, 85, 0.9);
+}
+
+/* The icons were `--cyan-bright` against near-black; on the blue face that is
+   the one colour in the chip fighting the label for attention. */
+.aside-copy-rows .cta-chip svg {
+  color: rgba(214, 240, 255, 0.95);
+}
+
+.aside-copy-rows .mq__group {
+  gap: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* One row under the phone, where the copy is bottom-anchored and the measure
+   is the full column. */
+@media (max-width: 900px) {
+  .aside-copy-rows {
+    margin-block: 1rem 0;
+  }
+
+  .aside-copy-rows .mq--row-b {
+    display: none;
+  }
+}
+
+/* Landscape phones and short laptops: the pin has no height to spare. */
+@media (max-height: 700px) {
+  .aside-copy-rows {
+    display: none;
+  }
+}
+
+
+/* Bottom-anchored under the phone rather than beside it — tighten the rhythm
+   so the whole block still clears the viewport edge. */
+@media (max-width: 900px) {
+  .aside-copy-title {
+    font-size: clamp(2.5rem, 11vw, 4rem);
+  }
+
+  .aside-copy-body {
+    margin-top: 2rem;
+  }
+
+  .aside-copy-cta {
+    margin-top: 1.25rem;
+  }
+}
+
+/* Phone plus three lines of display type plus body plus a button, in one
+   viewport: at phone widths the stack only fits if both ends give a little. */
+@media (max-width: 640px) {
+  .hero-zoom-phone {
+    padding-top: clamp(2rem, 6vh, 3.5rem);
+  }
+
+  .hero-zoom-phone .phone3d-scene {
+    transform: scale(0.62);
+  }
+
+  .aside-copy-title {
+    font-size: clamp(2.25rem, 10.5vw, 3.25rem);
+  }
+
+  .aside-copy-body {
+    margin-top: 1.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .aside-copy-cta {
+    margin-top: 1rem;
+  }
+}
+
+/* ── Left-aligned at every width ─────────────────────────────────────────
+   Both halves of the crossfade — "What We're About" and "Why Choose
+   BalloAds?", which share `.aside-copy` — used to range right above 901px,
+   set against the right edge of the stage. They read left-ragged now at every
+   width, matching the rest of the page's copy. The column itself still sits
+   in the right half of the stage (see `.hero-aside`); only the text inside it
+   changed direction. The base `.aside-copy { align-items: flex-start }` rule
+   above does the work, so nothing here overrides it. */
+@media (min-width: 901px) {
+  /* No measure in this column: it is itself `min(46%, 34rem)`, which is the
+     measure. Below 901px the cap stays — the aside is the full width of the
+     stage there and the lines would run long without it. */
+  .aside-copy-body {
+    max-width: none;
+  }
+}
+
+/* ── CTA ────────────────────────────────────────────────────────────────
+   The "Start your first campaign." block that used to close this section is
+   gone, and `.ch-cta`, `.ch-cta-static`, `.ch-cta-heading`, `.ch-cta-body`
+   and `.ch-cta-actions` went with it — nothing else wore them.
+
+   `.ch-silver` below stays. It is a reusable brushed-silver text fill rather
+   than layout for that one block, and the portrait wall's stylesheet points
+   at it as the example of how this page floats a headline over artwork. */
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+
+/* No pin and no sequence: the hero is the hero, and the card follows it in
+   normal flow at its resting size. */
+/* Reduced motion: no pin, no sequence. HeroExit and the Who section each fall
+   back to plain flow, so the stage just needs to stop being a viewport-high
+   box that positions things against itself. */
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-hero {
+    perspective: none;
+  }
+
+  .ch-stage--static {
+    position: relative;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* ── The particle marquee band ────────────────────────────────────────────
+   Carried over from the zoom-out hero, which owned this placement before it
+   was removed. The band is a sibling of the card, never a child: it keeps its
+   own size and keeps its canvas running while the sequence plays out over it.
+   `top`, `scale` and `opacity` are written by the component each frame. */
+.ch-marquee {
+  position: absolute;
+  left: 50%;
+  /* Pinned at 0 and moved by transform alone. `top` was animated here, and it
+     is a LAYOUT property: writing it every scroll frame relaid out and
+     repainted a canvas as wide as the viewport on each one — 2880px of it on a
+     2× display — which shows up as tearing and banding across the band while
+     the page is moving. The vertical position is folded into the transform
+     below, on the compositor, where it costs nothing. */
+  top: 0;
+  z-index: 1;
+  width: 100vw;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+/* A canvas needs a real height — it cannot take one from its content the way
+   the DOM text did. One viewport of width is enough: the particles tile and
+   recycle themselves, so the 200vw the old CSS marquee needed in order to have
+   somewhere to translate to would just be wasted canvas. */
+.hero-marquee-canvas {
+  width: 100vw;
+  /* A band as tall as the type in it, which is all the travelling line and the
+     held words ever need. It was `100svh` for a while: the dust used to become
+     a lattice of boxes after the last feature card, and a background has to be
+     drawn on a canvas that covers the stage. That lattice is gone, and a
+     full-height canvas is a lot of pixels to clear and repaint every frame for
+     a strip of type. */
+  height: clamp(9rem, 26vh, 16rem);
+  margin-inline: auto;
+}
+
+
+/* The band's presence on the stage.
+
+   `--band-fade` is written per scroll frame by `HeroMarquee` and runs 1 to 0
+   across `BAND_EXIT`, which takes the band off before "What We're About"
+   arrives. Scroll-linked rather than a transition, so however fast the page is
+   scrolled the band is gone before the copy lands — see `bandFade`. */
+.hero-marquee-canvas {
+  opacity: var(--band-fade, 1);
+}
+
+
+/* The feature pills behind the phone (ADR 0008): both counter-scrolling rows,
+   centred on the phone and wider than it, under the device. Opacity is
+   written by HeroSideExit on the halo's timing. */
+.aside-copy-rows.hero-phone-chips {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(60rem, 120vw);
+  gap: 0.9rem;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The phone layer is scaled down, so the pills are set larger here to read
+   at the size of the ones in the closing CTA. */
+.hero-phone-chips .cta-chip {
+  --chip-h: 3.1rem;
+  padding: 0 1.4rem;
+  font-size: 1.15rem;
+}
+
+.hero-phone-chips .cta-chip svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.hero-phone-chips .mq__group {
+  gap: 0.9rem;
+  padding-right: 0.9rem;
+}
+
+.hero-zoom-phone > :not(.hero-phone-chips) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .aside-copy-rows.hero-phone-chips .mq--row-b {
+    display: block;
+  }
+}
+
+@media (max-height: 700px) {
+  .aside-copy-rows.hero-phone-chips {
+    display: flex;
+  }
+}
+
+/* The outro wrappers (ADR 0009): full-stage layers that carry the phone and
+   the copy off sideways at the end of the pin. Transparent to the pointer;
+   their children set their own pointer-events. */
+.hero-outro {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The copy beside the phone slides in whole (ADR 0010): no per-letter
+   reveal or flip on its headings. */
+.hero-aside .aside-copy-title .reveal-char {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ── Act four: Brutus (ADR 0016) ─────────────────────────────────────────
+   The phone returns to the middle, turns to landscape and plays the Brutus
+   film; the copy rises in underneath it. `HeroPhone` writes the wrapper's
+   transform and origin; `BrutusAct` writes each copy piece's `translate`. */
+.hero-phone-turn {
+  will-change: transform;
+}
+
+/* Fills the portrait screen. A size container, so the video inside can be
+   sized to the screen's swapped dimensions and turned upright. */
+.hero-phone-film {
+  position: absolute;
+  inset: 0;
+  /* Over the card sequence, whose list sets z-index 5 (`.why-scroll-items`);
+     the camera island stays on top, as on a real phone playing video. The
+     home bar does not. */
+  z-index: 6;
+  container-type: size;
+  background: #000;
+}
+
+.hero-phone-film ~ .phone3d-island {
+  z-index: 7;
+}
+
+.hero-phone-film__video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  max-width: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.hero-brutus {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(1.5rem, 6vh, 3.5rem);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.4vh, 1.5rem);
+  padding-inline: clamp(1rem, 5vw, 2rem);
+  pointer-events: none;
+}
+
+/* One line where there is room: the phone above takes whatever height the
+   copy leaves it. */
+.hero-brutus .brutus-stage__h2 {
+  max-width: 30ch;
+}
+
+@media (max-width: 640px) {
+  .hero-brutus .brutus-stage__lede {
+    font-size: 0.95rem;
+  }
+}
+
+/* Reduced motion: no pin and no turn — the film's poster and the copy, in
+   flow after the hero. */
+.hero-brutus--static {
+  position: relative;
+  bottom: auto;
+  margin: 3rem auto;
+  max-width: 68rem;
+  pointer-events: auto;
+}
+
+.hero-brutus__poster {
+  width: 100%;
+  border-radius: 1rem;
+}

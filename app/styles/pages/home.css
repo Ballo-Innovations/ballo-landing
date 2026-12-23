@@ -3,6 +3,29 @@
    File: app/page.tsx
    ============================================ */
 
+/* =============================================
+   Home page background gradient
+   File: app/components/ui/PageGradient.tsx
+
+   A fixed, viewport-sized layer — NOT a background on the scrolling <main>,
+   which is what it replaces. There it was a ~1440x7450px image that Chrome had
+   to rasterize in tiles while you scrolled, and a fast fling outran the tiler,
+   exposing the flat base colour. Fixed means always rastered, so there is
+   nothing to miss. The component paints only the slice currently on screen, so
+   the ramp still travels down the page at the same rate.
+
+   Sits at z-index -2, behind the page content, so <main> itself must stay
+   transparent for it to show through.
+   ============================================= */
+.page-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  /* Until the first paint runs, and as the floor if JS never arrives. */
+  background-color: var(--page-base);
+}
+
 /*
    Shared layout container — apply .page-inner to every section's inner wrapper.
    Provides consistent max-width, horizontal gutter, and vertical rhythm.
@@ -39,89 +62,18 @@
   }
 }
 
-/* Hero Section */
-.home-hero {
-  /* Add hero section styles here */
-}
+/* Below the pin's breakpoint, and for anyone who asked for less motion, the
+   section is plain flow: no track, no sticky, first card only. Mirrors the
+   `(max-width: 900px), (prefers-reduced-motion: reduce)` arm of the old
+   gsap.matchMedia. */
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .why-scroll-outer {
+    height: auto;
+  }
 
-/* Background Pattern */
-.home-hero__pattern {
-  /* Add pattern overlay styles here */
-}
-
-/* Large Faded Text */
-.home-hero__faded-text {
-  text-size-adjust: 24px;
-  /* Add faded text styles here */
-}
-
-/* Hero Content */
-.home-hero__content {
-  /* Add hero content container styles here */
-}
-
-/* Hero Title */
-.home-hero__title {
-  /* Add hero title styles here */
-}
-
-/* Hero CTA Button */
-.home-hero__cta {
-  /* Add CTA button styles here */
-}
-
-/* Carousel Dots */
-.home-hero__dots {
-  /* Add carousel dots styles here */
-}
-
-/* Phone Image Container */
-.home-hero__phone-container {
-  /* Add phone image container styles here */
-}
-
-.home-hero_ring-container {
-  height: 200%;
-  width: 100%;
-}
-
-/* Powerful and Versatile Banner */
-.home-banner {
-  /* Add banner section styles here */
-}
-
-.home-banner__content {
-  /* Add banner content styles here */
-}
-
-.home-banner__title {
-  padding-left: 50%;
-  /* Add banner title styles here */
-}
-
-/* What We're About Section */
-.home-about {
-  /* Add about section styles here */
-}
-
-.home-about__container {
-  /* Add about container styles here */
-}
-
-.home-about__phone-mockup {
-  /* Add phone mockup styles here */
-}
-
-.home-about__content-card {
-  /* Add content card styles here */
-}
-
-.home-about__title {
-  /* Add about title styles here */
-}
-
-.home-about__description {
-  /* Add about description styles here */
+  .why-scroll-sticky {
+    position: static;
+  }
 }
 
 /* Why Choose — color system (mirrors CodePen approach) */
@@ -144,9 +96,22 @@
   --why-chroma: 0.24;
 }
 
+/* The pinned track. GSAP's `pinSpacing` used to create this scroll length at
+   runtime by injecting a spacer around the pinned element; it is real layout
+   now. One viewport for the sticky stage itself, plus HOLD_VH_PER_CARD (0.55)
+   of held scroll per card — the same `numItems * innerHeight * 0.55` the old
+   ScrollTrigger `end` computed. Deliberately not a full viewport per card:
+   that would be five viewports of held scroll, more scroll-jacking than this
+   page should do. */
+.why-scroll-outer {
+  height: calc(100vh + (var(--why-count, 5) * 55vh));
+}
+
 .why-scroll-sticky {
   --bg-hue: 190;
   --bg-alpha: 0;
+  position: sticky;
+  top: 0;
   height: 100vh;
   display: flex;
   align-items: center;
@@ -167,10 +132,13 @@
 .why-scroll-heading {
   width: fit-content;
   flex-shrink: 0;
-}
-
-.why-scroll-heading h2 {
-  line-height: 1.1;
+  /* Column flex, not a plain block: the CTA is inline-flex, so in block flow it
+     baseline-aligns on a line box and inherits the strut's leading as dead
+     space above it — which read as a large unexplained gap under the copy.
+     Flex children generate no line boxes, so its mt-* is the whole gap. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* Right column — fills remaining space, contains bg images + phone */
@@ -182,6 +150,16 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+/* Fills the column so the slide-in is clipped to it, not measured from it. */
+.why-right-enter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 
 /* Dashboard screenshot crossfade layer */
@@ -243,6 +221,58 @@
   height: 96%;
 }
 
+/* Used when the cards are previewed inside the hero's own phone (see
+   `WhyPreviewCards`) rather than the separate phone-frame mockup below: that
+   screen has no bezel of its own to inset from, so the cards fill it flush
+   instead of floating inside a 5-8% margin sized for the other mockup. */
+.why-scroll-items--flush {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-top: 0;
+  height: 100%;
+  border-radius: 22px;
+}
+
+/* On the hero's phone the cards are top-aligned under the camera cutout rather
+   than centred. The store badges hang across the lower part of that screen
+   (see `.hero-store-badges` in cinematic-hero.css), and centred copy ran down
+   behind them. 4.25rem clears the dynamic island. */
+.why-scroll-items--flush .why-scroll-item {
+  justify-content: flex-start;
+  padding-top: 4.25rem;
+}
+
+/* The band's own particles, drawn a second time onto the phone's screen (see
+   `DustMirror` and `drawMirror` in cursor-driven-particles-typography.tsx).
+   Above the screen surface, below the cards. */
+.why-screen-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* With the dust underneath them, the cards cannot go on carrying the screen's
+   background — it is what was hiding it. `.hero-phone-why-screen` carries it
+   instead (see cinematic-hero.css).
+   
+   The reason they could not simply be transparent before is stated on
+   `.why-scroll-item` below, and it is out of date: it describes cards sliding
+   HORIZONTALLY past one another. They slide vertically now, one full screen
+   apart, so a swap has the outgoing card leaving the top edge as the incoming
+   one arrives at the bottom — they tile, and never overlap. Only the flush
+   (hero) variant is affected: the standalone section has no band behind it and
+   keeps its opaque cards. */
+.why-scroll-items--dust,
+.why-scroll-items--dust .why-scroll-item,
+.why-scroll-items--dust .why-scroll-item:last-child {
+  background: transparent;
+}
+
 /* Each item fills the full screen — stacked, GSAP crossfades between them */
 .why-scroll-item {
   position: absolute;
@@ -253,6 +283,11 @@
   justify-content: center;
   padding: 2rem 1.75rem;
   opacity: 0;
+  /* Cards slide horizontally past one another, so each needs its own opaque
+     screen background — otherwise the outgoing card shows through the
+     incoming one. */
+  background: oklch(11% 0.18 var(--bg-hue));
+  will-change: transform;
 }
 
 .why-scroll-item:last-child {
@@ -278,10 +313,15 @@
 }
 
 .why-scroll-item-desc {
-  font-size: 1rem;
-  color: rgba(255, 255, 255);
+  /* Same body size as the rest of the landing copy (--landing-body-size),
+     not a bespoke 1rem. The phone screen is small but the text in it is still
+     body text. */
+  font-size: var(--landing-body-size);
+  line-height: var(--landing-body-leading);
+  /* Not solid white: inside the phone screen the copy sits right under a
+     bright cyan title, and full white makes the two compete. */
+  color: rgba(255, 255, 255, 0.8);
   margin: 0;
-  line-height: 1.55;
 }
 
 @media (max-width: 768px) {
@@ -298,11 +338,6 @@
 
   .why-scroll-heading {
     width: 100%;
-    /* Stack as flex so the inline-flex CTA's top margin is fully counted in
-       the block height — otherwise the phone column below overlaps the button. */
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .why-right-area {
@@ -330,35 +365,17 @@
 }
 
 /* =============================================
-   Who Can Use — scroll-pinned section (redesigned)
+   Shared section headings
+   `.section-eyebrow` and `.section-h2` are worn by the Brutus, testimonials
+   and closing-CTA sections, so every section below the hero opens the same
+   way. They began as the "Who can use" bento's own eyebrow and title and
+   outlived it twice over: that grid became a scroll portrait wall and is now
+   a marquee CTA, and the bento's own rules have been removed.
    ============================================= */
 
-.who-scroll-sticky {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  padding: 0 clamp(1.5rem, 5vw, 5rem);
-}
-
-/* Two-column layout */
-.who-redesign-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 2.2fr;
-  gap: clamp(2.5rem, 5vw, 5rem);
-  align-items: center;
-}
-
-/* ── Left column ── */
-.who-redesign-left {
-  display: flex;
-  flex-direction: column;
-}
-
-.who-eyebrow-tag {
+.section-eyebrow {
   display: inline-flex;
+  gap: 0.4rem;
   align-items: center;
   font-size: 0.75rem;
   font-weight: 600;
@@ -369,220 +386,40 @@
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 999px;
   padding: 0.35rem 0.9rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   width: fit-content;
 }
 
-.who-redesign-h2 {
-  font-size: clamp(2.2rem, 3.8vw, 3.5rem);
+.section-h2 {
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
   font-weight: 800;
   color: white;
   letter-spacing: -0.03em;
-  line-height: 1.06;
-  margin-bottom: 2.5rem;
-}
-
-.who-redesign-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Each item */
-.who-redesign-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  opacity: 0.2;
-  transition: opacity 0.45s cubic-bezier(0.32, 0.72, 0, 1);
-  cursor: default;
-}
-
-.who-redesign-item:first-child {
-  border-top: 1px solid rgba(255,255,255,0.06);
-}
-
-.who-item-num {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: rgba(255,255,255,0.3);
-  min-width: 1.75rem;
-  flex-shrink: 0;
-}
-
-/* Bare icon — no box, no border */
-.who-item-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-  color: rgba(255,255,255,0.65);
-}
-
-.who-item-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.who-item-title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: white;
-  line-height: 1.3;
+  line-height: 1.05;
   margin: 0;
 }
 
-.who-item-subtext {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: rgba(255,255,255,0.6);
-  line-height: 1.5;
-  margin: 0;
-}
-
-/* ── Right column — FlyingPosters container ── */
-.who-redesign-right {
-  position: relative;
-  height: 74vh;
-  max-height: 720px;
-  overflow: hidden;
-  border-radius: 1.5rem;
-}
-
-/* Reduced-motion fallback image (hidden by default) */
-.who-rmo-fallback {
-  display: none;
-  position: absolute;
-  inset: 0;
-}
-
-/* FlyingPosters wrapper fills the container */
-.who-flying-wrap {
-  width: 100%;
-  height: 100%;
-}
-
-/* Show static image, hide WebGL when motion is reduced */
-@media (prefers-reduced-motion: reduce) {
-  .who-rmo-fallback { display: block; }
-  .who-flying-wrap  { display: none;  }
-}
-
-/* ── Mobile ── */
 @media (max-width: 768px) {
-  .who-scroll-sticky {
-    height: auto;
-    min-height: 100dvh;
-    padding: 2.5rem 1.25rem 3rem;
-    align-items: flex-start;
-  }
-
-  .who-redesign-inner {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    width: 100%;
-  }
-
-  /* Image above the list on mobile */
-  .who-redesign-right {
-    order: -1;
-    height: 52vw;
-    min-height: 220px;
-    max-height: 340px;
-    border-radius: 1rem;
-  }
-
-  .who-redesign-left {
-    order: 0;
-  }
-
-  .who-eyebrow-tag {
-    font-size: 0.6rem;
-    letter-spacing: 0.18em;
+  .section-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
     padding: 0.3rem 0.75rem;
   }
 
-  .who-redesign-h2 {
-    font-size: clamp(1.5rem, 7vw, 2rem);
-    line-height: 1.15;
-    margin: 0.5rem 0 1rem;
+  .section-h2 {
+    font-size: clamp(1.6rem, 7vw, 2.1rem);
+    line-height: 1.12;
   }
-
-  .who-redesign-item {
-    padding: 0.65rem 0;
-    gap: 0.65rem;
-  }
-
-  .who-item-num {
-    font-size: 0.65rem;
-    min-width: 1.4rem;
-  }
-
-  .who-item-icon {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .who-item-title {
-    font-size: 1rem;
-  }
-
-  .who-item-subtext {
-    display: none;
-  }
-}
-
-@media (min-width: 420px) and (max-width: 768px) {
-  .who-item-subtext {
-    display: block;
-    font-size: 0.8rem;
-  }
-}
-
-/* Trusted By Section */
-.home-trusted {
-  /* Add trusted section styles here */
-}
-
-.home-trusted__title {
-  /* Add trusted title styles here */
-}
-
-.home-trusted__companies {
-  /* Add companies list styles here */
-}
-
-.home-trusted__company {
-  /* Add individual company styles here */
-}
-
-/* Who Can Use Section */
-.home-who {
-  /* Add who section styles here */
-}
-
-.home-who__title {
-  /* Add who title styles here */
-}
-
-.home-who__container {
-  /* Add who container styles here */
-}
-
-.home-who__list {
-  /* Add who list styles here */
 }
 
 /* =============================================
-   Parallax background layers
-   Oversized vertically (top: -25%, height: 150%) so the GSAP yPercent
-   translation never exposes edges. z-index:0 keeps layers behind content
-   that uses z-10 and above. pointer-events: none so nothing is blocked.
+   Depth background layers
+   Static radial washes, one per section. They are oversized vertically
+   (top: -25%, height: 150%) from when GSAP translated them on scroll; the
+   overhang is harmless and keeps the gradients' falloff off the section edges.
+   z-index:0 keeps them behind content that uses z-10 and above.
+   pointer-events: none so nothing is blocked.
    ============================================= */
 
 .prlx-hero-1,
@@ -596,15 +433,40 @@
   height: 150%;
   z-index: 0;
   pointer-events: none;
-  will-change: transform;
+  /* Each of these sits inside a section with `overflow: hidden`, so the wash is
+     sliced off at the section's edges. The layer runs from -25% to +125% of its
+     section, which puts those cut lines at 16.7% and 83.3% of the LAYER's own
+     height — and any intensity still present there becomes a hard horizontal
+     seam the full width of the page. (Measured 2.6 RGB at the About/Why
+     boundary: a small number, but a hard edge on a dark gradient reads clearly.)
+     Fading to transparent exactly at those two lines removes the cut. The ramps
+     are kept tight so each wash keeps its shape and reach. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 16.7%,
+    #000 24%,
+    #000 76%,
+    transparent 83.3%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 16.7%,
+    #000 24%,
+    #000 76%,
+    transparent 83.3%
+  );
 }
 
-/* Hero depth layer 1 — large indigo-blue bloom, lower-left */
+/* Hero depth layer 1 — large indigo-blue bloom, mid-left.
+   Centered high enough (42%) and tapered (transparent by 58%) that its
+   brightness dissolves well before the hero's clipped bottom edge, so the
+   overflow-hidden boundary never leaves a hard horizontal colour line where
+   the hero meets the next section — the page reads as one seamless gradient. */
 .prlx-hero-1 {
   background: radial-gradient(
-    ellipse 65% 52% at 14% 72%,
-    rgba(11, 77, 140, 0.48) 0%,
-    transparent 65%
+    ellipse 62% 46% at 12% 42%,
+    rgba(11, 77, 140, 0.4) 0%,
+    transparent 58%
   );
 }
 
@@ -643,84 +505,6 @@
   .prlx-testi-1 {
     display: none;
   }
-}
-
-.home-who__list-item {
-  /* Add who list item styles here */
-}
-
-.home-who__icon {
-  /* Add who icon styles here */
-}
-
-.home-who__building-image {
-  /* Add building image container styles here */
-}
-
-/* Testimonials Section */
-.home-testimonials {
-  /* Add testimonials section styles here */
-}
-
-.home-testimonials__title {
-  /* Add testimonials title styles here */
-}
-
-.home-testimonials__card {
-  /* Add testimonial card styles here */
-}
-
-.home-testimonials__quote {
-  /* Add testimonial quote styles here */
-}
-
-.home-testimonials__author {
-  /* Add testimonial author styles here */
-}
-
-.home-testimonials__author-name {
-  /* Add author name styles here */
-}
-
-.home-testimonials__author-title {
-  /* Add author title styles here */
-}
-
-/* Sign Up Form Section */
-.home-signup {
-  /* Add signup section styles here */
-}
-
-.home-signup__title {
-  /* Add signup title styles here */
-}
-
-.home-signup__container {
-  /* Add signup container styles here */
-}
-
-.home-signup__phone-mockup {
-  /* Add signup phone mockup styles here */
-}
-
-.home-signup__form-container {
-  /* Add form container styles here */
-}
-
-.home-signup__form {
-  /* Add form styles here */
-}
-
-.home-signup__form-input {
-  /* Add form input styles here */
-}
-
-.home-signup__form-textarea {
-  /* Add form textarea styles here */
-}
-
-.home-signup__form-button {
-  /* Add form submit button styles here */
 }
 
 /* Powerful and Versatile - Realism Border */
@@ -777,178 +561,11 @@
   background: radial-gradient(circle 60px at 0% 100%, #00e1ff1a, #0000ff11, transparent);
 }
 
-/* Responsive Breakpoints */
-/* Powerful and Versatile Banner Aurora Effect */
-.home-banner__aurora-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 5;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.home-banner__aurora-item {
-  position: absolute;
-  width: 60vw;
-  height: 60vw;
-  /* All items start centered; keyframes use transform: translate() — GPU compositable, no layout recalc */
-  top: 50%;
-  left: 50%;
-  filter: blur(0.75rem);
-  opacity: 0.25;
-}
-
-.home-banner__aurora-item:nth-of-type(1) {
-  background-color: #00c2ff;
-  animation: aurora-1 12s ease-in-out infinite alternate;
-}
-
-.home-banner__aurora-item:nth-of-type(2) {
-  background-color: #ffc640;
-  animation: aurora-2 12s ease-in-out infinite alternate;
-}
-
-.home-banner__aurora-item:nth-of-type(3) {
-  background-color: #33ff8c;
-  animation: aurora-3 8s ease-in-out infinite alternate;
-}
-
-.home-banner__aurora-item:nth-of-type(4) {
-  background-color: #e54cff;
-  animation: aurora-4 24s ease-in-out infinite alternate;
-}
-
-/* border-radius merged into each keyframe so transform stays on its own compositing layer */
-@keyframes aurora-1 {
-  0% {
-    transform: translate(0%, -90%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-
-  25% {
-    transform: translate(-20%, -70%);
-    border-radius: 47% 29% 39% 49% / 61% 19% 66% 26%;
-  }
-
-  50% {
-    transform: translate(-90%, 10%);
-    border-radius: 57% 23% 47% 72% / 63% 17% 66% 33%;
-  }
-
-  75% {
-    transform: translate(-60%, 10%);
-    border-radius: 28% 49% 29% 100% / 93% 20% 64% 25%;
-  }
-
-  100% {
-    transform: translate(0%, -90%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-}
-
-@keyframes aurora-2 {
-  0% {
-    transform: translate(-100%, -90%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-
-  25% {
-    transform: translate(-80%, -60%);
-    border-radius: 47% 29% 39% 49% / 61% 19% 66% 26%;
-  }
-
-  60% {
-    transform: translate(10%, 10%);
-    border-radius: 57% 23% 47% 72% / 63% 17% 66% 33%;
-  }
-
-  85% {
-    transform: translate(-40%, 10%);
-    border-radius: 28% 49% 29% 100% / 93% 20% 64% 25%;
-  }
-
-  100% {
-    transform: translate(-100%, -90%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-}
-
-@keyframes aurora-3 {
-  0% {
-    transform: translate(-100%, 10%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-
-  25% {
-    transform: translate(-60%, -40%);
-    border-radius: 47% 29% 39% 49% / 61% 19% 66% 26%;
-  }
-
-  40% {
-    transform: translate(10%, -100%);
-    border-radius: 57% 23% 47% 72% / 63% 17% 66% 33%;
-  }
-
-  65% {
-    transform: translate(-40%, -60%);
-    border-radius: 28% 49% 29% 100% / 93% 20% 64% 25%;
-  }
-
-  100% {
-    transform: translate(-100%, 10%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-}
-
-@keyframes aurora-4 {
-  0% {
-    transform: translate(0%, 10%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-
-  25% {
-    transform: translate(-30%, -20%);
-    border-radius: 47% 29% 39% 49% / 61% 19% 66% 26%;
-  }
-
-  50% {
-    transform: translate(-60%, -60%);
-    border-radius: 57% 23% 47% 72% / 63% 17% 66% 33%;
-  }
-
-  90% {
-    transform: translate(-30%, -90%);
-    border-radius: 28% 49% 29% 100% / 93% 20% 64% 25%;
-  }
-
-  100% {
-    transform: translate(0%, 10%);
-    border-radius: 37% 29% 27% 27% / 28% 25% 41% 37%;
-  }
-}
-
 /* ── Tablet (769–1024px) ──
-   These widths fall into the desktop *pinned* layouts for the Why/Who
-   sections, where the desktop column ratios and gutters get cramped.
-   Rebalance them without changing the layout structure. */
+   These widths fall into the desktop *pinned* layout for the Why section,
+   where the column ratios and gutters get cramped. (Who Can Use handles this
+   range with its own grid breakpoint.) */
 @media (min-width: 769px) and (max-width: 1024px) {
-  /* Who Can Use — give the left text column more room vs. the posters */
-  .who-redesign-inner {
-    grid-template-columns: 1fr 1.65fr;
-    gap: clamp(2rem, 4vw, 3.5rem);
-  }
-
-  .who-redesign-h2 {
-    margin-bottom: 1.75rem;
-  }
-
-  .who-scroll-sticky {
-    padding: 0 clamp(1.5rem, 4vw, 3rem);
-  }
-
   /* Why Choose — trim the oversized desktop gutter/gap so the phone fits */
   .why-scroll-inner {
     gap: 3rem;
@@ -979,30 +596,50 @@
 }
 
 .phone3d {
+  /* ── Frame palette — sampled from public/Assets/phone-frame.png, the frame
+     used by the "Why Choose" section, so both mockups read as the same device.
+     Scanning inward from that PNG's edge gives: a dark hairline, then a bright
+     silver rail peaking at rgb(226,225,221), then true black for the body and
+     bezel. The greys are very slightly warm (R >= G >= B by 4-6), which is what
+     makes it read as titanium rather than chrome. --pf-1 is the rail highlight,
+     --pf-5 its deepest shade; recolouring the phone means editing these. */
+  --pf-1: #e2e1dd;
+  --pf-2: #d2cfc8;
+  --pf-3: #aeaca8;
+  --pf-4: #56554f;
+  --pf-5: #141413;
+  --pf-hairline: #616161; /* the dark line outboard of the rail */
+  --pf-btn: #cfcdc8;
+  --pf-btn-edge: #6a6862;
+  --pf-port: #2a2a28;
+  --pf-body: #050505;     /* back panel */
+  --pf-inner: #000000;    /* black bezel ring around the screen */
+
+  /* 1:2.017, matching the PNG exactly (was 256x537 = 1:2.098). */
   width: 256px;
-  height: 537px;
+  height: 516px;
   position: relative;
   transform-style: preserve-3d;
-  border-radius: 30px;
+  border-radius: 34px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 .phone3d-back {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, #c0d0de, #a8bcd0, #b4c4d4);
-  border-radius: 30px;
+  background: linear-gradient(160deg, #0d0d0d, var(--pf-body), #0a0a0a);
+  border-radius: 34px;
   transform: translateZ(-16px);
 }
 
 .phone3d-edge {
   position: absolute;
-  background: linear-gradient(180deg, #c8d8e5, #a8b8ca, #b8c8d6);
+  background: linear-gradient(90deg, var(--pf-hairline) 0%, var(--pf-3) 14%, var(--pf-1) 46%, var(--pf-2) 62%, var(--pf-4) 92%, var(--pf-5) 100%);
 }
 
 .phone3d-edge-r {
-  top: 30px;
-  bottom: 30px;
+  top: 34px;
+  bottom: 34px;
   right: 0;
   width: 16px;
   transform-origin: right center;
@@ -1010,8 +647,8 @@
 }
 
 .phone3d-edge-l {
-  top: 30px;
-  bottom: 30px;
+  top: 34px;
+  bottom: 34px;
   left: 0;
   width: 16px;
   transform-origin: left center;
@@ -1019,63 +656,60 @@
 }
 
 .phone3d-edge-t {
-  left: 30px;
-  right: 30px;
+  left: 34px;
+  right: 34px;
   top: 0;
   height: 16px;
   transform-origin: center top;
   transform: rotateX(-90deg);
-  background: linear-gradient(90deg, #c0d0de, #b0c2d2, #c4d4e2);
+  background: linear-gradient(180deg, var(--pf-hairline) 0%, var(--pf-3) 16%, var(--pf-1) 48%, var(--pf-4) 92%, var(--pf-5) 100%);
 }
 
 .phone3d-edge-b {
-  left: 30px;
-  right: 30px;
+  left: 34px;
+  right: 34px;
   bottom: 0;
   height: 16px;
   transform-origin: center bottom;
   transform: rotateX(90deg);
-  background: linear-gradient(90deg, #b0c0d0, #a0b0c2, #b8c8d6);
+  background: linear-gradient(180deg, var(--pf-5) 0%, var(--pf-4) 10%, var(--pf-2) 52%, var(--pf-3) 84%, var(--pf-hairline) 100%);
 }
 
 /* Side buttons */
 .phone3d-edge-r::before {
   content: "";
   position: absolute;
-  top: 110px;
+  top: 22%;
   left: 2px;
   right: 2px;
-  height: 36px;
-  background: #cdd8e4;
+  height: 9%;
+  background: var(--pf-btn);
   border-radius: 2px;
   transform: translateZ(1px);
-  box-shadow: 0 0 0 1px #90a1b3;
 }
 
 .phone3d-edge-l::before {
   content: "";
   position: absolute;
-  top: 90px;
+  top: 20%;
   left: 2px;
   right: 2px;
-  height: 26px;
-  background: #cdd8e4;
+  height: 4.5%;
+  background: var(--pf-btn);
   border-radius: 2px;
   transform: translateZ(1px);
-  box-shadow: 0 0 0 1px #90a1b3;
 }
 
 .phone3d-edge-l::after {
   content: "";
   position: absolute;
-  top: 126px;
+  top: 27%;
   left: 2px;
   right: 2px;
-  height: 26px;
-  background: #cdd8e4;
+  height: 6%;
+  background: var(--pf-btn);
   border-radius: 2px;
   transform: translateZ(1px);
-  box-shadow: 0 0 0 1px #90a1b3;
 }
 
 /* Bottom connector port */
@@ -1087,7 +721,7 @@
   transform: translate(-50%, -50%) translateZ(-1px);
   width: 20px;
   height: 7px;
-  background: #3a4650;
+  background: var(--pf-port);
   border-radius: 3.5px;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -0.5px 1px rgba(0, 0, 0, 0.2);
 }
@@ -1095,8 +729,8 @@
 /* Corner pieces */
 .phone3d-corner {
   position: absolute;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   transform-style: preserve-3d;
 }
 
@@ -1126,51 +760,59 @@
 }
 
 .phone3d-corner-tl .phone3d-clayer {
-  border-top: 2px solid #b3c3d3;
-  border-left: 2px solid #b3c3d3;
-  border-radius: 30px 0 0 0;
+  border-top: 2px solid var(--pf-2);
+  border-left: 2px solid var(--pf-2);
+  border-radius: 34px 0 0 0;
 }
 
 .phone3d-corner-tr .phone3d-clayer {
-  border-top: 2px solid #b3c3d3;
-  border-right: 2px solid #b3c3d3;
-  border-radius: 0 30px 0 0;
+  border-top: 2px solid var(--pf-2);
+  border-right: 2px solid var(--pf-2);
+  border-radius: 0 34px 0 0;
 }
 
 .phone3d-corner-bl .phone3d-clayer {
-  border-bottom: 2px solid #b3c3d3;
-  border-left: 2px solid #b3c3d3;
-  border-radius: 0 0 0 30px;
+  border-bottom: 2px solid var(--pf-2);
+  border-left: 2px solid var(--pf-2);
+  border-radius: 0 0 0 34px;
 }
 
 .phone3d-corner-br .phone3d-clayer {
-  border-bottom: 2px solid #b3c3d3;
-  border-right: 2px solid #b3c3d3;
-  border-radius: 0 0 30px 0;
+  border-bottom: 2px solid var(--pf-2);
+  border-right: 2px solid var(--pf-2);
+  border-radius: 0 0 34px 0;
 }
 
+/* Outer front rail — thin bright metal, matching the PNG's ~1.5%-of-width
+   band, with a hairline shadow at its inner lip. */
 .phone3d-bezel {
   width: 100%;
   height: 100%;
-  background: linear-gradient(160deg, #d0dde8, #b8cad8, #c4d4e2);
-  border-radius: 30px;
-  padding: 3px;
+  background: linear-gradient(150deg, var(--pf-1) 0%, var(--pf-3) 28%, var(--pf-1) 50%, var(--pf-2) 72%, var(--pf-4) 100%);
+  border-radius: 34px;
+  padding: 4px;
   position: relative;
   transform: translateZ(1px);
 }
 
+/* Black bezel between the rail and the display. */
 .phone3d-inner-shell {
   width: 100%;
   height: 100%;
-  background: #080808;
-  border-radius: 27px;
-  padding: 3px;
+  background: var(--pf-inner);
+  border-radius: 30px;
+  padding: 8px;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
 }
 
 .phone3d-screen {
   width: 100%;
   height: 100%;
-  border-radius: 24px;
+  border-radius: 22px;
+  /* Lets .phone-ui size itself in cqw — percentages of the SCREEN's width —
+     so the mocked app scales with the device instead of needing a second set
+     of values at the mobile breakpoint. */
+  container-type: inline-size;
   overflow: hidden;
   position: relative;
   background: #ffffff;
@@ -1178,19 +820,248 @@
   mask-image: radial-gradient(white, black);
 }
 
-/* Camera dot */
-.phone3d-screen::after {
-  content: "";
+/* ==========================================================================
+   Mocked app screen inside the phone (About section)
+   File: app/HomeClient.tsx
+
+   Every dimension is in cqw = 1% of the screen's width, taken from the
+   reference screenshot: app icon 37.5% of the screen, upload card and Next
+   button both 74%, cloud glyph 30%.
+   ========================================================================== */
+.phone-ui {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  /* Top padding clears the Dynamic Island, which ends at roughly 12.5cqw
+     (top: 3.2% plus its own height) — at 11cqw the logo was running into it. */
+  padding: 20cqw 7cqw 7cqw;
+}
+
+.phone-ui-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5cqw;
+}
+
+/* Just the mark, scaled. No tile behind it: the logo asset already carries its
+   own rounded-square, so a CSS card here nested one inside another. */
+.phone-ui-logo {
+  width: 37.5cqw;
+  height: auto;
+}
+
+.phone-ui-tagline {
+  margin: 0;
+  color: #1b2a6e;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: 5.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.22;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.phone-ui-upload {
+  width: 74cqw;
+  aspect-ratio: 1 / 1.02;
+  border-radius: 13%;
+  background: #3d6fa5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  box-shadow: 0 6cqw 14cqw -6cqw rgba(8, 20, 60, 0.55);
+}
+
+.phone-ui-cloud {
+  width: 30cqw;
+  height: 30cqw;
+  color: #fff;
+}
+
+.phone-ui-upload-text {
+  color: #fff;
+  font-weight: 700;
+  font-size: 4.7cqw;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Full-width dark navy pill, not the narrow blue-to-cyan gradient CTA. */
+.phone-ui-next {
+  width: 74cqw;
+  height: 16.5cqw;
+  border: none;
+  border-radius: 999px;
+  background: #0f1747;
+  color: #fff;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: 7cqw;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.phone-ui-next:hover {
+  background: #16205e;
+}
+
+/* ── Front-visible side buttons ──
+   In phone-frame.png the buttons read as silver nubs at the rail even head-on,
+   so they cannot live only on the 3D side faces (those rotate out of sight at
+   rest). These sit just outboard of the phone's box; the pseudo-elements on the
+   edge faces above cover the same positions for when the phone tilts. */
+.phone3d-side-btn {
   position: absolute;
-  top: 10px;
+  /* Proportions and tone read straight off phone-frame.png: the button
+     protrudes only ~0.4% of the phone's width and stays a flat MID-GREY,
+     rgb(115,115,115) at its tip easing to rgb(136,136,134).
+
+     No outline, and no dark stop at the inboard end either. Both read as a
+     drawn stroke: the previous ramp bottomed out at #57574f exactly where the
+     nub met the bright rail, which put a hard dark line along the silhouette.
+     In the reference there is no boundary there at all — the nub is simply a
+     small grey tab outside the phone's edge. */
+  width: 1.5px;
+  background: linear-gradient(90deg, #a8a8a5 0%, #8f8f8c 100%);
+  transform: translateZ(-2px);
+}
+
+.phone3d-side-btn--action  { left: -1.5px; top: 20%;   height: 4.5%; border-radius: 1px 0 0 1px; }
+.phone3d-side-btn--volup   { left: -1.5px; top: 27%;   height: 6%;   border-radius: 1px 0 0 1px; }
+.phone3d-side-btn--voldown { left: -1.5px; top: 34.5%; height: 6%;   border-radius: 1px 0 0 1px; }
+
+.phone3d-side-btn--power {
+  right: -1.5px;
+  top: 22%;
+  height: 9%;
+  border-radius: 0 1px 1px 0;
+  background: linear-gradient(270deg, #a8a8a5 0%, #8f8f8c 100%);
+}
+
+/* ── Dynamic-island cutout + front camera ──
+   Replaces a single 11px round dot. Sized in PERCENTAGES of the screen rather
+   than fixed pixels, so it stays in proportion when .phone3d shrinks to
+   min(58vw, 13.5rem) at the mobile breakpoint. */
+.phone3d-island {
+  position: absolute;
+  top: 3.2%;
   left: 50%;
   transform: translateX(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #060606;
+  /* Proportions taken from the reference: a ~4.9:1 pill, which is also the
+     real Dynamic Island's ratio (126x37pt), at ~30% of the screen's width. */
+  width: 30%;
+  aspect-ratio: 4.9 / 1;
+  border-radius: 999px;
+  background: #050505;
   z-index: 30;
-  box-shadow: inset 0 0 2px rgba(30, 30, 60, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4.5%;
+  /* Hairline lift so the cutout reads as glass, not a flat hole. */
+  box-shadow:
+    inset 0 0.5px 1px rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.045);
+}
+
+/* Camera: a lens sitting recessed under the island's glass.
+   Three planes rather than one — the barrel and aperture here, the coating on
+   ::before, the reflections on ::after. Stacked on a single element it had
+   every layer in the same plane, and with the highlight the widest thing on
+   it, it read as a convex blue bead rather than a hole with glass over it.
+   What sells the recess is the ordering of values: the centre is the darkest
+   part of the whole phone, the rim catches the light, and the glint is small
+   and hard rather than a broad bloom. */
+.phone3d-lens {
+  position: relative;
+  /* ~45% of the pill's height, as in the reference. */
+  height: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* Barrel and aperture: near-black, deepest dead centre. */
+  background: radial-gradient(
+    circle at 50% 50%,
+    #010204 0 26%,
+    #05070d 48%,
+    #090d16 74%,
+    #05070c 100%
+  );
+  box-shadow:
+    /* Rim. Hairlines at this scale: the lens is about 7px on the hero phone,
+       so these are a tint on the edge pixels rather than a drawn bevel — the
+       coating below is what actually shapes the rim. Kept because they hold
+       the edge from going soft, and they do resolve on a large display. */
+    inset 0 0.4px 0.4px rgba(190, 214, 255, 0.34),
+    inset 0 -0.4px 0.5px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 0.4px rgba(255, 255, 255, 0.09),
+    /* seats it into the island's glass instead of resting on top */
+    0 0.4px 1px rgba(0, 0, 0, 0.85);
+}
+
+/* The anti-reflective coating. A conic gradient, not a radial one: a real
+   coating shifts hue around the lens — violet through blue to teal — instead
+   of glowing evenly, and that shift is most of what makes it read as coated
+   glass. Masked to a ring so the aperture underneath stays open. */
+.phone3d-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 200deg,
+    rgba(104, 78, 196, 0.5),
+    rgba(66, 116, 208, 0.46) 22%,
+    rgba(52, 166, 178, 0.38) 42%,
+    rgba(38, 66, 152, 0.26) 62%,
+    rgba(88, 70, 186, 0.34) 80%,
+    rgba(104, 78, 196, 0.5) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 30%,
+    #000 52%,
+    #000 82%,
+    transparent 97%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 30%,
+    #000 52%,
+    #000 82%,
+    transparent 97%
+  );
+}
+
+/* Reflections. One tight, bright glint where the room light lands, and a much
+   dimmer counter-bloom opposite it — the second one is what stops the first
+   from reading as a painted dot. */
+.phone3d-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 34% 27%,
+      rgba(255, 255, 255, 0.92) 0 6%,
+      rgba(214, 234, 255, 0.4) 13%,
+      rgba(214, 234, 255, 0) 27%
+    ),
+    radial-gradient(
+      circle at 67% 73%,
+      rgba(150, 190, 255, 0.2) 0 9%,
+      rgba(150, 190, 255, 0) 32%
+    );
 }
 
 .phone3d-home-bar {
@@ -1221,6 +1092,7 @@
   box-shadow: var(--btn-cta-shadow);
   padding: 0 1.15rem;
   border-radius: 999px;
+  font-family: inherit; /* keep <button> usage in Ubuntu, matching <a>/<Link> */
   font-weight: 700;
   font-size: 0.95rem;
   line-height: 1;
@@ -1238,6 +1110,11 @@
 
 .glow-button:active {
   transform: translateY(0) scale(0.98);
+}
+
+.glow-button:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
 }
 
 .glow-button>* {
@@ -1269,3 +1146,2685 @@
     font-size: clamp(0.78rem, 3.3vw, 0.88rem);
   }
 }
+/* Hero */
+/* Hero person cutout. No bottom fade: the figure now rests directly on the PV
+   card's top edge, so the cutout reads as standing on the glass rather than
+   dissolving into the page gradient. */
+.hero-person-img {
+  transform: translate3d(var(--person-x, 0), var(--person-y, 0), 0) scale(var(--person-scale, 1));
+  transform-origin: 50% 100%;
+}
+
+/* Stacked rotating headlines — same crossfade mechanic as the cutouts. The
+   min-heights reserve the tallest slide's box so a swap never reflows the CTAs
+   below (they used to sit on Tailwind utilities on the motion wrapper). */
+.hero-headline-stack {
+  position: relative;
+  width: 100%;
+  min-height: 130px;
+}
+
+@media (min-width: 640px) {
+  .hero-headline-stack { min-height: 170px; }
+}
+
+@media (min-width: 768px) {
+  .hero-headline-stack { min-height: 210px; }
+}
+
+.hero-headline {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+  pointer-events: none;
+}
+
+.hero-headline.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  color: #fff;
+  font-size: clamp(2rem, 8.8vw, 4.75rem);
+  /* 700 is the whole truth: Ubuntu ships 300/400/500/700 and has no black
+     weight, so the 900 that used to be declared here resolved to 700 anyway. */
+  font-weight: 700;
+  /* Which is why extra weight comes from a stroke rather than a bigger number.
+     Centred on the glyph outline, in the same colour as the fill, so the
+     letterforms thicken without the face changing. In `em` so it tracks the
+     clamped size across every breakpoint. */
+  -webkit-text-stroke: 0.022em currentColor;
+  paint-order: stroke fill;
+  letter-spacing: 0;
+  line-height: 0.96;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.hero-headline span {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .hero-headline {
+    align-items: flex-start;
+    margin-inline: 0;
+    font-size: clamp(3rem, 5vw, 4.75rem);
+    text-align: left;
+  }
+}
+
+@media (max-width: 900px) {
+  .prlx-hero-trigger {
+    min-height: auto !important;
+    padding-top: clamp(7.25rem, 18vw, 8.75rem) !important;
+    /* No bottom padding: the person image should meet the section-2 card. */
+    padding-bottom: 0 !important;
+  }
+
+  .prlx-hero-trigger .hero-frame > .grid,
+  .about-cover > .container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.75rem !important;
+  }
+
+  .hero-copy {
+    align-items: flex-start !important;
+    max-width: min(100%, 28rem);
+    padding-left: 0.25rem;
+    text-align: left !important;
+  }
+
+  .hero-kicker {
+    font-size: clamp(0.72rem, 3vw, 0.9rem);
+    letter-spacing: 0.08em;
+  }
+
+  .hero-headline {
+    align-items: flex-start;
+    margin-inline: 0;
+    font-size: clamp(2.15rem, 8.6vw, 3.45rem);
+    line-height: 0.94;
+    text-align: left;
+  }
+
+  .hero-actions {
+    justify-content: flex-start !important;
+  }
+
+  .hero-marquee {
+    position: absolute !important;
+    top: 14rem;
+    left: 50% !important;
+    z-index: -1;
+    margin-top: 0 !important;
+    opacity: 0.55;
+  }
+
+  .hero-marquee span {
+    font-size: clamp(6rem, 24vw, 9.5rem) !important;
+  }
+
+  .hero-pv {
+    margin-top: -2.25rem;
+  }
+
+  .pv-title-card {
+    width: min(100%, 30rem);
+    margin: 0.75rem auto 1.5rem;
+    padding: clamp(1rem, 4.5vw, 1.45rem) clamp(1.1rem, 5vw, 2rem);
+  }
+
+  .pv-title-card h2 {
+    white-space: normal !important;
+    font-size: clamp(1.55rem, 8vw, 3rem) !important;
+    line-height: 0.9 !important;
+  }
+
+  .about-cover {
+    /* No top padding: the title card must seat against the hero's person image. */
+    padding-top: 0 !important;
+    padding-bottom: 3.5rem !important;
+  }
+
+  .about-cover .container {
+    max-width: 34rem;
+  }
+
+  .about-cover [style*="scale"] {
+    transform: none !important;
+  }
+
+  .about-phone-glow {
+    width: min(118vw, 28rem) !important;
+    height: min(118vw, 28rem) !important;
+  }
+
+  .phone3d {
+    width: min(58vw, 13.5rem);
+    height: min(121.8vw, 28.35rem);
+  }
+
+  .why-scroll-sticky {
+    height: auto;
+    min-height: 0;
+    padding: 3.5rem 0;
+  }
+
+  .why-scroll-inner {
+    width: min(100%, 34rem);
+    flex-direction: column;
+    gap: 2rem;
+    padding: 0 1.25rem;
+    text-align: left;
+  }
+
+  .why-scroll-heading {
+    width: 100%;
+  }
+
+  .why-right-area {
+    width: 100%;
+    height: auto;
+    min-height: 25rem;
+    margin-top: 1rem;
+    overflow: visible;
+  }
+
+  .why-bg-images .ballo-loader {
+    --size: min(70vw, 17rem);
+  }
+
+  .why-phone-wrapper {
+    width: min(58vw, 14rem);
+    margin: 0 auto;
+  }
+
+  .why-scroll-items {
+    top: 8%;
+    left: 5.5%;
+    right: 5.5%;
+    bottom: 3.5%;
+    margin-top: -1.35rem;
+    height: 96%;
+  }
+
+  .why-scroll-item {
+    padding: 1.45rem 1.15rem;
+  }
+
+  .why-scroll-item-title {
+    font-size: clamp(1.05rem, 5vw, 1.35rem);
+  }
+
+  .why-scroll-item-desc {
+    font-size: var(--landing-body-size);
+    line-height: var(--landing-body-leading);
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-headline {
+    font-size: clamp(1.72rem, 8.3vw, 2.25rem);
+  }
+}
+
+/* Hero "person standing on the card" composition: two-column carousel (text +
+   person) with the full-width PV card pulled up under the grid so the rotating
+   person rests on it and its clipped bottom is masked. z-20 keeps the card
+   above the person (z-10); the person's lower body tucks behind the card top. */
+.hero-pv {
+  position: relative;
+  z-index: 20;
+  /* Mobile lift. */
+  margin-top: -4.5rem;
+}
+
+/* Desktop: a FIXED lift, deliberately not viewport-width based. A vw value here
+   made the person/card contact drift with screen width (feet touched the card at
+   1440 but floated ~16px above it at 1280), so the composition shifted between
+   desktop sizes. -9rem keeps the figure resting on the card at every width. */
+@media (min-width: 901px) {
+  .hero-pv {
+    margin-top: -9rem;
+  }
+}
+
+/* Short desktop viewports (laptops ~700–860px tall).
+   The composition is content-driven (~831px), so on these screens the PV card
+   fell below the fold — and being a scroll-reveal, its observer never fired,
+   leaving it invisible until you scrolled.
+
+   Levers, in order of what actually moves the card:
+   - the grid is bottom-aligned, so its height is set by the TALLER column;
+     once the copy column is trimmed, the person stage (height + 7rem lift)
+     becomes the driver — so the stage height is the real lever here;
+   - the top padding is deliberately left at its default, because reducing it
+     slides the person up behind the nav.
+   The person and card both hang off the grid's bottom edge, so they move up
+   together and their contact at the card's top edge is preserved exactly. */
+@media (min-width: 901px) and (max-height: 860px) {
+  /* Shrink the stage but KEEP ITS ASPECT (448/540 ≈ 0.83). object-contain
+     switches between height- and width-limited fitting depending on the box
+     aspect, so changing height alone made the four cutouts diverge in size
+     (44% → 69% spread). Scaling both axes keeps their relative sizes as tuned. */
+  .hero-copy {
+    gap: 1.5rem !important;
+  }
+
+  .hero-marquee span {
+    font-size: 124px !important;
+  }
+}
+
+/* Hero content frame — identical width/centering to the header nav pill
+   (see header.css .header__nav) so the hero's left edge tracks the nav's at
+   every viewport, letting the kicker/headline align under the logo. */
+.hero-frame {
+  width: min(calc(100vw - 1.5rem), 84rem);
+  margin-inline: auto;
+}
+
+/* Nudges the hero copy to sit under the logo (the logo is inset ~1rem from
+   the nav pill's left edge). */
+.hero-copy {
+  padding-left: 1.5rem;
+}
+
+/* Desktop only: lift the "REACH EVERY CUSTOMER" marquee a touch closer to the
+   CTAs. Mobile keeps its own absolute placement (see the max-width: 900px
+   block, which resets margin-top). */
+@media (min-width: 901px) {
+  .hero-marquee {
+    /* Even gap to the CTAs above — matches the rest of the copy stack (32px)
+       instead of the old tight lift. */
+    margin-top: 0;
+    margin-bottom: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-copy {
+    padding-left: 0;
+  }
+}
+
+/* "Powerful and Versatile" title card — glass panel seating the section
+   heading (matches the nav/glass surfaces in the design system). */
+.pv-title-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2rem 0 3rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem) clamp(2.5rem, 7vw, 6rem);
+  border-radius: clamp(1.25rem, 2.5vw, 2rem);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 80px rgba(1, 1, 40, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (max-width: 640px) {
+  .pv-title-card {
+    margin: 1rem 0 2rem;
+    padding: clamp(1.25rem, 5vw, 2rem) clamp(1.5rem, 6vw, 2.5rem);
+    border-radius: 1.1rem;
+  }
+}
+
+/* Breathing room between the "POWERFUL AND VERSATILE" banner above and the
+   "What We're About" content (phone + copy) below it. */
+.prlx-about-trigger.about-cover > .container {
+  margin-top: clamp(2.5rem, 6vw, 6rem);
+}
+
+/* Seat the section-2 title card right at the hero's bottom edge (desktop) / the
+   bottom of the person image (mobile), so the image reads as ending exactly
+   where the card begins. */
+.prlx-about-trigger.about-cover {
+  padding-top: 0;
+}
+
+.pv-title-block .pv-title-card {
+  margin-top: 0;
+}
+
+/* "POWERFUL AND VERSATILE" wordmark: teal → muted slate → violet, painted
+   through the glyphs — three radial blobs over a linear base, which reads as
+   lava rather than a flat gradient. `color` is the fallback for engines without
+   background-clip: text.
+
+   The blobs no longer drift. Animating background-position through
+   `background-clip: text` is NOT compositor-cheap, contrary to the note that
+   used to sit here: the glyph mask has to be re-rasterized every frame, and it
+   ran infinitely whether or not the section was on screen. The static
+   composition keeps the whole look. */
+.pv-title-gradient {
+  color: #fff;
+  background-image:
+    radial-gradient(60% 140% at 15% 50%, rgba(111, 214, 209, 0.95) 0%, rgba(111, 214, 209, 0) 60%),
+    radial-gradient(55% 130% at 55% 45%, rgba(255, 196, 92, 0.55) 0%, rgba(255, 196, 92, 0) 62%),
+    radial-gradient(65% 150% at 85% 55%, rgba(124, 58, 245, 0.95) 0%, rgba(124, 58, 245, 0) 62%),
+    linear-gradient(90deg, #6fd6d1 0%, #86c4cb 16%, #9aa9bd 36%, #a49dc6 56%, #8f74ef 76%, #6d3af5 100%);
+  background-size: 200% 200%, 180% 220%, 220% 200%, 220% 100%;
+  background-position: 0% 50%, 50% 50%, 100% 50%, 0% 50%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .pv-title-gradient {
+    -webkit-text-fill-color: #fff;
+    background-image: none;
+  }
+}
+
+.hero-kicker {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  /* Negative margin tightens the gap to the rotating headline below so the
+     kicker reads as a lead-in to the carousel words. */
+  margin-bottom: -0.85rem;
+  color: rgba(255, 255, 255, 0.92); /* fallback if background-clip is unsupported */
+  font-size: clamp(0.92rem, 2.1vw, 1.12rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---- Hero right-side visual: concentric rings + rotating person ----
+   Mobile-first: the block flows in below the copy, person centered with the
+   rings behind it (mirrors the old in-grid stage). */
+.hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  margin-top: -1.5rem;
+  pointer-events: none;
+}
+
+.hero-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vw, 18rem);
+  height: auto;
+  transform: translate(-50%, -50%) scale(1.45);
+  opacity: 0.6;
+  z-index: 0;
+}
+
+.hero-person-stage {
+  position: relative;
+  z-index: 1;
+  width: min(86vw, 22rem);
+  height: clamp(20rem, 84vw, 29rem);
+}
+
+/* All four cutouts are stacked in the same box; only opacity/transform change
+   on a slide swap, so the crossfade stays on the compositor and the hero column
+   is never re-laid-out. */
+.hero-person-figure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translate3d(1.5rem, 0, 0) scale(0.98);
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.55s ease-out;
+}
+
+.hero-person-figure.is-active {
+  opacity: 1;
+  transform: none;
+  /* Only the visible cutout gets a compositing hint — four permanent layers
+     for four full-height images is a lot of GPU memory for one crossfade. */
+  will-change: opacity, transform;
+}
+
+/* Desktop: anchor the block to the hero SECTION so the rings can hold their
+   position near the top while the person rests on the hero floor. The block
+   tracks the hero frame's right half so the person sits where it used to. */
+@media (min-width: 901px) {
+  .hero-visual {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    right: calc((100vw - min(100vw - 1.5rem, 84rem)) / 2);
+    /* width:auto lets left + right define the box (the mobile rule sets 100%). */
+    width: auto;
+    margin: 0;
+    display: block;
+    z-index: 5;
+  }
+
+  .hero-rings {
+    top: 23rem; /* holds the rings roughly where they were (behind the upper body) */
+    width: min(28rem, 40vw);
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+
+  /* One stage box for every slide; per-slide imageFrame.scale only trims the
+     framing differences between the source cutouts (the laptop shot is framed
+     wider than the rest) so every person ends up the same on-screen height.
+     The stage starts just under the nav and runs to the hero floor so the
+     person reads as tall as the copy block beside it. */
+  .hero-person-stage {
+    position: absolute;
+    left: 50%;
+    top: 7rem;
+    bottom: -1.25rem; /* dip below the fold so the figure is clipped, not floating */
+    transform: translateX(-50%);
+    width: min(36rem, 42vw);
+    height: auto;
+  }
+
+  /* Lower the copy so it isn't hugging the nav — balances the empty space
+     below it on the left column. */
+  .hero-copy {
+    margin-top: 9rem;
+  }
+
+  /* Trim the dead space below the copy so the person + section-2 card (both
+     anchored to the hero's bottom edge) sit a little higher. */
+  .prlx-hero-trigger {
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+/* Short desktop viewports: trim the person so it doesn't overshoot the floor. */
+@media (min-width: 901px) and (max-height: 860px) {
+  .hero-rings {
+    top: 19rem;
+  }
+
+  .hero-person-stage {
+    top: 5rem;
+  }
+}
+
+/* ==========================================================================
+   Want a Feel of BalloAds? — app try-it CTA (reference brief)
+   Centered header above a branded device card; the whole card is the CTA and
+   opens the waitlist.
+   ========================================================================== */
+.try-section {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4rem, 9vw, 6.25rem) 1.5rem;
+}
+
+/* Device artwork (try.it.now.svg), with the brand mark, headline and CTA
+   overlaid on the screen. The whole visual is the CTA and opens the waitlist.
+
+   The exported SVG carries a full-canvas grey scrim around the phone, so the
+   stage is sized to the phone BODY (viewBox 178.7–590.7 x, 14.3–903.5 y of
+   810×1012.5) and clips it: the art is scaled up and offset so the phone fills
+   the frame and the scrim margins fall outside the clip. */
+.try-phone-wrap {
+  position: relative;
+  width: min(320px, 78vw);
+  margin: 0 auto;
+}
+
+.try-visual {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 456 / 919;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s ease;
+}
+
+.try-visual:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+.try-visual:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 6px;
+}
+
+/* The art is the whole phone on a transparent canvas (viewBox 810×1012.5, phone
+   body x156–612, y45–964). Scale up (810/456 ≈ 177.6%) and offset so the phone
+   fills the stage edge-to-edge; the transparent margins fall outside the clip. */
+.try-art {
+  position: absolute;
+  left: -34.2%;
+  top: -4.9%;
+  width: 177.6%;
+  height: auto;
+  max-width: none;
+}
+
+/* On-screen content — centered on the phone, nudged just above the midline. */
+.try-overlay {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 82%;
+  transform: translate(-50%, -5%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.05rem);
+  text-align: center;
+  pointer-events: none;
+}
+
+.try-overlay-logo {
+  width: 40%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4));
+}
+
+.try-overlay-title {
+  font-family: var(--font-ubuntu), "Ubuntu", sans-serif;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #fff;
+  font-size: clamp(0.8rem, 3.5vw, 1.18rem);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.try-overlay-btn {
+  color: #fff;
+  font-family: var(--font-ubuntu), "Ubuntu", sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.62rem, 2.5vw, 0.82rem);
+  letter-spacing: 0.08em;
+  padding: 0.7em 1.9em;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan-bright));
+  box-shadow: var(--glow-blue), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   Testimonial card — liquid glass (same recipe as the nav pills)
+   A backdrop-blur + SVG turbulence displacement layer (.liquid-glass-distort,
+   #glass-distortion) that refracts the section behind it, a translucent tint
+   kept dark enough to preserve the white quote text, and an inset glass edge.
+   ========================================================================== */
+.testimonial-glass {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.32),
+    0 0 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Tint (layer 1) + inset highlight (layer 2) */
+.testimonial-glass::before,
+.testimonial-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.testimonial-glass::before {
+  z-index: 1;
+  /* The frost lives here, on the tint layer, instead of on a separate
+     turbulence-filtered element. backdrop-filter alone is composited; the
+     filter: url(#glass-distortion) chain it replaces was not. */
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(120, 140, 220, 0.06) 55%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.testimonial-glass::after {
+  z-index: 2;
+  box-shadow:
+    inset 2px 2px 1px 0 rgba(255, 255, 255, 0.4),
+    inset -1px -1px 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Actual content sits above the glass layers. */
+.testimonial-glass > div {
+  position: relative;
+  z-index: 3;
+}
+
+/* Testimonial crossfade. The slide is keyed on the active index, so React
+   remounts it and this animation replays from the top — a one-shot CSS
+   animation rather than a library interpolating the same two properties on the
+   main thread every frame. */
+.testimonial-slide {
+  animation: testimonial-in 0.5s ease-in-out both;
+}
+
+@keyframes testimonial-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-slide {
+    animation: none;
+  }
+}
+
+
+/* =============================================================
+   Shared section header tokens
+   `.section-eyebrow` and `.section-h2` share their rules with the Who
+   section's eyebrow/heading above, so every section below the hero opens the
+   same way. Only the alignment differs per section.
+   ============================================================= */
+.section-h2 {
+  text-wrap: balance;
+  max-width: 20ch;
+}
+
+/* =============================================================
+   Horizontal marquee primitive
+   File: app/components/ui/Marquee.tsx
+   Content is rendered twice and the track translates by exactly one copy, so
+   the loop is seamless at any content width. Transform-only; parks under
+   [data-anim="paused"] with the section it sits in.
+   ============================================================= */
+@keyframes mq-scroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mq {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.mq__track {
+  display: flex;
+  width: max-content;
+  animation: mq-scroll var(--mq-dur, 30s) linear infinite;
+  will-change: transform;
+}
+
+.mq__track--rev {
+  animation-direction: reverse;
+}
+
+/* Hover holds the row so a labelled tile can actually be read. Pointer-only:
+   there is no hover on touch, and pausing on tap would fight scrolling. */
+@media (hover: hover) and (pointer: fine) {
+  .mq--pause:hover .mq__track {
+    animation-play-state: paused;
+  }
+}
+
+.mq__group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-right: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq__track {
+    animation: none;
+  }
+}
+
+/* =============================================================
+   Brutus — home page section
+   File: app/components/sections/BrutusSection.tsx
+   ============================================================= */
+/* `overflow: clip`, never `hidden`: `hidden` would make this a scroll
+   container, and the stage inside it is `position: sticky`, which sticks to
+   the nearest scrollport. `clip` does not create one, so the pin still tracks
+   the viewport. */
+.brutus-home {
+  position: relative;
+  overflow: clip;
+  /* No padding. The section is one pinned stage now, and the stage supplies
+     its own; the section below brings its own top padding. */
+}
+
+/* Painted by the glass bitmap (`chip-glass-pill.png`, cut and toned by
+   scripts/build-chip-glass.py) rather than by a CSS recipe, so the chips are
+   the same material as the header's islands instead of a second, similar
+   glass.
+
+   A 9-slice border-image, for the same reason the nav uses one: the end caps
+   have to keep their real curvature while only the middle band stretches, and
+   these chips run from "Bulk SMS" to "Real-time analytics". Scaling the whole
+   bitmap would squash the caps into ellipses on the short ones.
+
+   The height has to be a known number for the slice to stay in proportion, so
+   it is set rather than left to the padding -- hence `--chip-h` and the
+   padding-block of 0. `border-image-width` paints inward without adding to
+   layout, so the box stays the size the row expects and `border-width` is 0. */
+.cta-chip {
+  --chip-h: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: var(--chip-h);
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  background: none;
+  border: 0 solid transparent;
+  border-image-source: url("/Assets/chip-glass-pill.png");
+  /* 124, not 132 (= half of the source's 265px height). Slicing at exactly the
+     midline leaves the middle row zero pixels tall in the SOURCE, so any
+     rendered middle row that lands on a fraction of a device pixel has nothing
+     to stretch into it and opens a hairline seam along the pill. See the same
+     note on the header's islands. */
+  border-image-slice: 124 fill;
+  border-image-width: calc(var(--chip-h) * 124 / 265);
+  border-image-repeat: stretch;
+  /* The bitmap carries its own rim and speculars; a CSS inset rim on top
+     double-lights the edge. Only the cast shadow stays. */
+  box-shadow: 0 1px 6px rgba(1, 1, 40, 0.28);
+}
+
+.cta-chip svg {
+  /* Near-white on the glass. `--cyan-bright` was chosen against a near-black
+     chip; on this blue it is the same colour as what it sits on. */
+  color: rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+}
+
+@media (min-width: 901px) {
+}
+
+/* =============================================================
+   Testimonials — 3D marquee columns
+   File: app/components/sections/Testimonials3D.tsx
+   ============================================================= */
+.t3d {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4rem, 9vw, 6rem) 0 0;
+}
+
+.t3d__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: clamp(1rem, 3vh, 2rem);
+}
+
+/* Holds the masked, clipping scene and the focused card side by side, so the
+   card that comes forward is outside both. */
+.t3d__stage {
+  position: relative;
+}
+
+/* The stage: a fixed-height window onto the tilted plane. The plane is larger
+   than the window on every side so the tilt never exposes an edge; the fades
+   below hide what is left. */
+.t3d__scene {
+  position: relative;
+  height: clamp(30rem, 70vh, 40rem);
+  overflow: hidden;
+  perspective: 300px;
+  /* The window unfurls: a rounded card inset from the page edges at the start,
+     opening to full bleed as the wall arrives. `clip-path`, not width and
+     border-radius — those are layout, and laying out forty cards on every
+     scroll frame is not something to do for a corner radius. */
+  --u: 1;
+  clip-path: inset(
+    0 calc((1 - var(--u)) * 7%) round calc((1 - var(--u)) * 44px)
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+/* Registered so it does NOT inherit. Custom properties inherit by default, so
+   writing `--p` on the group invalidated the style of every card under it —
+   forty of them, on every scroll frame — when the only element that reads it
+   is the group itself. `inherits: false` confines the recalc to one node.
+   Where `@property` is unsupported this is simply ignored and the property
+   behaves as it did: correct, just costlier. */
+@property --p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+
+/* The frame's own progress: the same scroll, mapped to finish early so the
+   window is open by the time the wall is worth looking at. Registered for the
+   same reason as `--p` — the scene has the entire section under it, and an
+   inheriting property would recalc all of it on every frame. */
+@property --u {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.t3d__group {
+  position: absolute;
+  /* Oversized on every side: the rotation swings the plane's corners into the
+     window, and at -20%/-10% the top-left one was showing as bare background. */
+  inset: -35% -30%;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  /* `--p` is this section's own progress through the viewport: 0 as it comes
+     up from below, 1 as it leaves the top. The component writes that one
+     number and nothing else, so every angle stays here in CSS with the rest of
+     the section's geometry — and the `transform: none` overrides below cannot
+     be undone by script, which is what would otherwise put the tilt back on
+     phones and under reduced motion.
+
+     It defaults to the midpoint, which is the angle the wall used to be fixed
+     at: with no script it renders exactly as it did before. */
+  --p: 0.5;
+  /* Every term lands on zero: at `--p: 1` the wall is square to the viewer and
+     centred, with no rotation and no depth left in it. It arrives deep and
+     turned away and ends straight. */
+  transform:
+    translateX(calc(-100px + var(--p) * 100px))
+    translateZ(calc(-240px + var(--p) * 240px))
+    rotateX(calc(30deg - var(--p) * 30deg))
+    rotateY(calc(-30deg + var(--p) * 30deg))
+    rotateZ(calc(26deg - var(--p) * 26deg));
+  transform-style: preserve-3d;
+}
+
+.t3d__col {
+  flex: 0 0 auto;
+  width: 15.5rem;
+  overflow: hidden;
+}
+
+/* Only the widest screens get the fifth column; below that it would be
+   almost entirely under the right-hand fade. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .t3d__col:nth-child(5) {
+    display: none;
+  }
+}
+
+/* Only two columns on narrow screens; the outer pair are hidden rather than
+   squeezed. */
+@media (max-width: 767px) {
+  .t3d__scene {
+    perspective: none;
+    height: clamp(26rem, 80vh, 34rem);
+  }
+
+  .t3d__group {
+    inset: -10% 0;
+    gap: 0.75rem;
+    transform: none;
+  }
+
+  .t3d__scene {
+    clip-path: none;
+  }
+
+  .t3d__col {
+    width: min(46vw, 15rem);
+  }
+
+  .t3d__col:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* Phones: one column, not two. At 390px a 46vw column is about 175px wide,
+   which broke every quote across eight short lines before the five-line clamp
+   cut it off, and ellipsised both the name and the role in the byline — the
+   wall read as a grid of grey stripes rather than as anything quotable. One
+   column at readable width says more, and the vertical drift still carries the
+   set past. */
+@media (max-width: 520px) {
+  .t3d__col {
+    width: min(86vw, 22rem);
+  }
+
+  .t3d__col:nth-child(n + 2) {
+    display: none;
+  }
+
+  /* With a single column the side fades cover a quarter of every card. */
+  .t3d__fade--l,
+  .t3d__fade--r {
+    display: none;
+  }
+}
+
+@keyframes t3d-up {
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.t3d__track {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  animation: t3d-up var(--dur, 40s) linear infinite;
+  will-change: transform;
+}
+
+.t3d__col--rev .t3d__track {
+  animation-direction: reverse;
+}
+
+/* Hover deliberately does NOT hold the columns. It used to, so a quote could
+   be read in passing; clicking a card is how a quote is read now, and the wall
+   stops for that. Pausing on hover as well meant the whole thing stalled
+   whenever the pointer crossed it on the way down the page. */
+
+.t3d-card {
+  position: relative;
+  margin: 0;
+  padding: 1.25rem 1.35rem 1.15rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(120, 140, 220, 0.08) 60%, rgba(255, 255, 255, 0.05));
+  /* Real glass, against the rule of thumb that keeps backdrop-filter off this
+     page: these cards ride a transform animation, which is the case that
+     smears (see header.css). It is affordable here only because the scene is
+     clipped and masked — that makes `.t3d__scene` a backdrop root, so each
+     card samples just the cards behind it on the tilted plane, not the whole
+     page beneath. That is also the effect worth having: depth between the
+     overlapping rows.
+
+     If this ever reads as ghosting mid-slide, this declaration is the thing to
+     drop; everything above it carries the look on its own. */
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  /* A deeper drop than before. Foreshortened at the far end of the plane the
+     cards were merging into one another, and the top-edge highlight was the
+     only thing separating them. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 18px 36px -20px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+/* A watermark, not punctuation — the quote itself is already quoted. It gives
+   the card a silhouette: at wall scale forty paragraphs of the same length
+   read as a field of grey, and this is what makes one legible as an object
+   from across the plane. */
+.t3d-card::before {
+  content: "\201C";
+  position: absolute;
+  /* The glyph's ink sits in the top third of its em box, so it is placed by
+     eye rather than by a negative offset — at `top: -1.25rem` the card clipped
+     everything but two ticks in the corner. */
+  top: 0.1rem;
+  left: 0.7rem;
+  font-size: 5.5rem;
+  line-height: 1;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.t3d-card__quote {
+  /* Positioned so it paints above the watermark: absolutely positioned
+     pseudo-elements are painted after their non-positioned siblings, so
+     without this the glyph would sit over the text rather than behind it. */
+  position: relative;
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.94);
+  /* Long quotes stop at five lines rather than stretching one card to twice
+     its neighbours. */
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The byline is a footer, not a second headline: a rule separates it, and the
+   type steps down to it. It used to be set at 0.92rem/700 in pure white
+   against a 0.95rem quote — the brightest, heaviest thing on every card was
+   the person rather than what they said. */
+.t3d-card__who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Deliberately quiet. This was a white-to-cyan gradient: the most saturated
+   thing on the page, forty times over, on the least important part of the
+   card. The cyan is spent on the focused card instead, where there is one of
+   it and it means something. */
+.t3d-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+}
+
+.t3d-card__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* One line each, truncated. In the narrow columns a two-word name was
+   wrapping and turning a two-line byline into four, which unbalanced the
+   card against its neighbours. */
+.t3d-card__name,
+.t3d-card__role {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t3d-card__name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.t3d-card__role {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* The whole card is the click target. It sits above the card's own content
+   and carries no visuals of its own — the hover and focus states below are
+   drawn on the card, so the plane keeps looking like a plane. */
+.t3d-card__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.t3d-card:has(.t3d-card__hit:hover),
+.t3d-card:has(.t3d-card__hit:focus-visible) {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(120, 140, 220, 0.09) 60%, rgba(255, 255, 255, 0.06));
+}
+
+.t3d-card:has(.t3d-card__hit:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ── One card, brought forward ───────────────────────────────────────────
+   Scoped to the stage rather than the viewport: the card belongs to this
+   section and scrolls with it, so this is a quote stepping out of the wall,
+   not a modal thrown over the page. The plane behind it keeps its tilt and
+   simply stops and recedes. */
+.t3d--focused .t3d__track {
+  animation-play-state: paused;
+}
+
+.t3d--focused .t3d__group {
+  filter: blur(3px) saturate(0.8);
+  opacity: 0.45;
+  transition: filter 400ms ease, opacity 400ms ease;
+}
+
+.t3d-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.t3d-focus:focus {
+  outline: none;
+}
+
+/* No fill: the wall behind the card is the background, and it recedes on its
+   own (below). This is here only to catch a click off the card. */
+.t3d-focus__scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.t3d-focus__shell {
+  position: relative;
+  z-index: 1;
+  /* The flight starts on the wall's own rotation, so the card needs somewhere
+     to be turned: without a perspective here the tilt it starts from would
+     project flat and the card would only slide and grow. */
+  perspective: 1100px;
+  width: min(34rem, 100%);
+}
+
+/* Square to the viewer, whatever the plane behind it is doing: the stage sets
+   a perspective, so the card states its own flat transform rather than
+   inheriting the group's rotation. */
+.t3d-focus__card {
+  margin: 0;
+  width: 100%;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(160deg, rgba(26, 36, 78, 0.96), rgba(10, 16, 46, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 40px 90px -30px rgba(0, 0, 0, 0.95);
+  transform: none;
+  backface-visibility: hidden;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* Stepping with prev/next re-mounts this, so the new quote fades up in place
+   rather than replacing the old one between frames. */
+.t3d-focus__body {
+  animation: t3d-quote-in 320ms ease-out both;
+}
+
+@keyframes t3d-quote-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The same card language, promoted: the watermark scales up with it so the
+   card that flew forward is recognisably the one that left the wall. */
+.t3d-focus__card::before {
+  content: "\201C";
+  position: absolute;
+  top: 0.25rem;
+  left: 1.1rem;
+  font-size: 10rem;
+  line-height: 1;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.t3d-focus__quote {
+  position: relative;
+  margin: 0 0 clamp(1.25rem, 3vh, 1.75rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.t3d-focus__who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-top: clamp(1rem, 2.4vh, 1.35rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* The one place the accent is spent. Every avatar on the wall is muted glass,
+   so the colour marks the card being read rather than being the page's loudest
+   repeated element. */
+.t3d-focus__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--dark-blue);
+  background: linear-gradient(135deg, #fff, var(--cyan));
+  flex-shrink: 0;
+}
+
+.t3d-focus__name {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.t3d-focus__role {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Pinned to the card's own top-right corner, not the stage's: at wide
+   viewports the stage is far wider than the card and the button would drift
+   away from what it closes. */
+.t3d-focus__close {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 18, 48, 0.95);
+  color: #fff;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.t3d-focus__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.t3d-focus__close:hover {
+  background: rgba(30, 42, 92, 0.95);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 767px) {
+  .t3d-focus__close {
+    top: -0.5rem;
+    right: -0.25rem;
+  }
+}
+
+.t3d__fade {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.t3d__fade--l,
+.t3d__fade--r {
+  top: 0;
+  bottom: 0;
+  width: 18%;
+}
+
+.t3d__fade--l {
+  left: 0;
+  background: linear-gradient(90deg, var(--page-base), transparent);
+  opacity: 0.7;
+}
+
+.t3d__fade--r {
+  right: 0;
+  background: linear-gradient(270deg, var(--page-base), transparent);
+  opacity: 0.7;
+}
+
+/* Vertical fades are handled by the scene's mask. */
+.t3d__fade--t,
+.t3d__fade--b {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t3d__track {
+    animation: none;
+  }
+
+  .t3d__group {
+    transform: none;
+  }
+
+  .t3d__scene {
+    clip-path: none;
+  }
+
+  .t3d-focus__body {
+    animation: none;
+  }
+
+  .t3d--focused .t3d__group {
+    transition: none;
+  }
+}
+
+/* =============================================================
+   Closing CTA with marquee rows
+   File: app/components/sections/FinalCta.tsx
+   The `.try-*` phone rules above are reused as-is for the visual.
+   ============================================================= */
+.cta-mq {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4rem, 9vw, 7rem) 0 clamp(4rem, 9vw, 6rem);
+}
+
+.cta-mq__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.cta-mq__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+}
+
+.cta-mq__copy .section-eyebrow {
+  margin-bottom: 1rem;
+}
+
+.cta-mq__h2 {
+  margin: 0;
+  max-width: 16ch;
+}
+
+.cta-mq__lede {
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+}
+
+.cta-mq__actions,
+.cta-mq__stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* The column the channel tiles drift in, and their containing block.
+   `justify-self: stretch`, not the `center` this carried while the phone lived
+   here: centring sizes a grid item to its content, and the tiles are absolutely
+   positioned, so the column measured ZERO wide — every tile's percentage
+   resolved against nothing and the whole set piled up on its left edge. The
+   min-height is needed for the same reason, vertically. */
+.cta-mq__visual {
+  position: relative;
+  justify-self: stretch;
+  min-height: min(26rem, 52vh);
+}
+
+/* The tiles inside are hidden below this width (see floating-glass-icons.css:
+   they would sit on top of the centred copy), and the column has nothing else
+   in it — so the min-height above was reserving half a screen of empty page
+   between the store badges and the footer. Take the column out of the grid
+   entirely there rather than leaving an empty row. */
+@media (max-width: 900px) {
+  .cta-mq__visual {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) {
+  .cta-mq__grid {
+    /* The second column holds the drifting channel tiles, over the tubes.
+       Collapsing to one column would stretch the copy across the full width
+       and leave both on top of it. */
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    /* Without the phone the row has nothing tall in it, and the section would
+       close the page on a thin band. This keeps it a scene. */
+    min-height: min(34rem, 70vh);
+  }
+
+  .cta-mq__copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .cta-mq__actions,
+  .cta-mq__stores {
+    justify-content: flex-start;
+  }
+}
+
+/* =============================================================
+   Backed by — the partner band
+   File: app/components/ui/BackedBy.tsx
+
+   A bordered band of equal cells, one per partner, split by dashed rules. One
+   cell at a time swaps its logo for the partner's name and role: the mark
+   travels up and out, the caption comes up from under it. Everything that
+   moves here is `opacity` and `translate` on two small elements per cell.
+
+   This replaces a rail whose marks only lit up while a large cycling headline
+   beside them did the naming. That named the same partner twice at once, and
+   the headline had to reserve the width of the longest name the CMS might ever
+   hold so a swap could not reflow the section. Naming each mark in its own
+   cell drops both, and the label above is now fixed copy.
+   ============================================================= */
+.backers-section {
+  padding: clamp(3.5rem, 9vh, 5.5rem) clamp(1rem, 5vw, 2rem);
+}
+
+.backers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2rem, 5vh, 2.75rem);
+  max-width: 68rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ── The label ─────────────────────────────────────────────────────────── */
+
+.backers__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* A pill rather than bare type: it reads as a section marker above the band
+   instead of as the first line of the headline under it. */
+.backers__eyebrow {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── The band ──────────────────────────────────────────────────────────── */
+
+/* Glass, in the same language as the waitlist card (components/waitlist.css):
+   a diagonal sheen over a dark tint, a bright rim on the top edge, and the
+   blur behind it. Lighter than that card at every step — this one sits
+   mid-page over the gradient rather than over a dimmed backdrop, and at the
+   card's weight it read as a modal that had failed to open.
+
+   `isolation: isolate` keeps the ::after rim's `screen` blend inside the band
+   instead of letting it act on the page gradient behind it. All of it is
+   static: nothing here animates, so the blur is rasterised once. */
+.backers__band {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(0.5rem, 2vw, 1.25rem);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(157deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 38%, transparent 66%),
+    linear-gradient(180deg, rgba(11, 15, 62, 0.42), rgba(2, 2, 28, 0.55));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 34px rgba(255, 255, 255, 0.035),
+    0 30px 70px -40px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The rim catching light along the top edge. */
+.backers__band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 18%);
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+
+/* Narrow screens get an even two-column grid, not a wrapping flex row: the
+   marks are different widths, so a wrapped row put each one at a different
+   left edge and the four read as scattered rather than as a set. */
+.backers__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 1.5rem) 0;
+}
+
+.backers__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: clamp(0.5rem, 2vw, 1rem);
+}
+
+/* The dashed rule between cells. On the item rather than between them so the
+   count is whatever the CMS publishes; `nth-child` picks out the cells that
+   open a row, which are the ones with nothing to their left to divide from. */
+.backers__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2.25rem;
+  border-left: 1px dashed rgba(255, 255, 255, 0.16);
+  transform: translateY(-50%);
+}
+
+.backers__item:nth-child(odd)::before {
+  content: none;
+}
+
+/* The cell is the swap's stage: both the mark and the caption are laid over
+   each other in it, and it holds the height so a swap never reflows the band. */
+.backers__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3.25rem;
+}
+
+/* One box for every mark; see the note in BackedBy.tsx. Leaves upward as the
+   caption arrives — `opacity` and `transform` only, both composited. */
+.backers__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: min(100%, 7rem);
+  /* The marks are in their own colours and at full strength. They were greyed
+     and dimmed — the convention for a logo wall, and what the 21st.dev band
+     this took its shape from does — but that wall is a dozen marks on white,
+     where grey is what keeps them from competing with the copy. Four marks on
+     near-black is the opposite problem: Airtel's red and MTN's yellow are most
+     of what makes either recognisable at this size, and greyscale left them as
+     dark shapes on a dark ground. The travel is carried by the swap itself, a
+     mark leaving and a name arriving, so the row does not also need dimming.
+
+     Which is also why there is no hover rule here any more: at full colour
+     there is nothing left for a hover to restore. Hovering still moves the
+     swap — that is the component's doing, not this file's. */
+  opacity: 1;
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.backers__item[data-active] .backers__logo {
+  opacity: 0;
+  transform: translate3d(0, -2.5rem, 0);
+}
+
+.backers__wordmark {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+/* ── The caption ───────────────────────────────────────────────────────── */
+
+.backers__caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.backers__caption-line {
+  display: flex;
+  flex-direction: column;
+  /* Stretched, not centred, and a full-width box. Both lines are now SVG,
+     which has no intrinsic width to centre — they take the cell's width and
+     centre their own glyphs at `x="50%"` instead. Centring here would size
+     them to content, and an SVG at `width: 100%` of nothing is nothing. */
+  align-items: stretch;
+  width: 100%;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+/* Both lines are `DrawLineText`. The type is set here and the component reads
+   it off `currentColor` and `font: inherit`, so the draw needs no numbers of
+   its own and these keep their clamps. */
+.backers__name {
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fff;
+  /* Hairline against 1.6rem of bold: the stroke is a guide the fill arrives
+     under, not an outline the letter keeps. */
+  --draw-stroke: 1px;
+}
+
+.backers__role {
+  font-size: clamp(0.6rem, 1.3vw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  /* The one cyan accent in the section: it is what separates what a partner is
+     from its name directly above. */
+  color: color-mix(in srgb, var(--cyan) 82%, white);
+  /* Thinner and quicker than the name: it is half the type size, so the same
+     stroke would read as bold, and it is twice the letters, so the same
+     stagger would still be drawing after the name had long finished. */
+  --draw-stroke: 0.6px;
+  --draw-stagger: 0.022s;
+  --draw-dur: 0.4s;
+}
+
+/* ── Desktop: one row of cells ─────────────────────────────────────────── */
+@media (min-width: 901px) {
+  /* However many partners there are, spread across the band — so this drops
+     the column count rather than fixing one the CMS could outgrow. */
+  .backers__items {
+    display: flex;
+    gap: 0;
+  }
+
+  .backers__item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Every cell but the first opens a "row" of one, so the odd-child rule that
+     suppresses the divider on narrow screens has to go. */
+  .backers__item:nth-child(odd)::before {
+    content: "";
+  }
+
+  .backers__item:first-child::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backers__logo {
+    transition: opacity 0.3s ease;
+  }
+
+  /* The mark still clears the cell for the caption — it just fades rather than
+     travelling. */
+  .backers__item[data-active] .backers__logo {
+    transform: none;
+  }
+}
+
+
+/* =============================================================
+   Brutus — the pinned film stage
+   File: app/components/sections/BrutusSection.tsx
+   Runs on ui/AnimatedVideoOnScroll (the 21st.dev "animated video on scroll"
+   primitives, already used by the hero's own pin).
+   ============================================================= */
+
+/* The scroll the stage is pinned for. Shorter than the reference's 350vh:
+   that was a whole demo page, and this is one section of a route that already
+   opens with a 900vh hero pin. */
+.brutus-stage-track {
+  /* Who in, hold, Who out, Backed by in (BrutusSection TRACK_VH). Brutus
+     itself plays on the hero's pin now (ADR 0016). */
+  height: 317vh;
+}
+
+.brutus-stage {
+  display: flex;
+  /* `ContainerSticky` is `min-h-svh`, which is a floor, not a ceiling — so
+     with the film moved above the copy the stage simply grew past the viewport
+     and left the CTA below the fold on a pinned section, where there is no
+     scrolling it into view. Capping it means the children have to fit, and the
+     film is what gives way (see `min-height: 0` on the inset). */
+  max-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 3vh, 2.25rem);
+  padding: clamp(5rem, 12vh, 7rem) clamp(1rem, 5vw, 2rem) clamp(2rem, 6vh, 3.5rem);
+  /* No background of any kind. The reference paints an opaque radial over the
+     whole stage, and this carried a softened version of it — a blue bloom
+     behind the heading. Both are wrong here: `.page-gradient` is already
+     running behind the section, so anything painted on the stage is a second
+     light source competing with it, and an opaque one would cut a hard seam
+     across it at both ends of the pin. The page's own gradient shows through
+     instead. */
+}
+
+.brutus-stage__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.brutus-stage__h2 {
+  margin: 0;
+  max-width: 24ch;
+}
+
+.brutus-stage__lede {
+  margin: 0;
+  max-width: 46ch;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.brutus-stage__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* Reduced motion: no pin and no opening, just the film's poster frame in a
+   plain rounded box. `ContainerScroll`'s track collapses to the stage's own
+   height so the section stops being three viewports of held scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .brutus-stage-track {
+    height: auto;
+    min-height: 0;
+  }
+
+  .brutus-stage {
+    position: static;
+    min-height: 0;
+  }
+}
+
+
+/* =============================================================
+   Who can use BalloAds? — CTA with marquee
+   File: app/components/sections/WhoCinematicSection.tsx
+   The 21st.dev "CTA with marquee" layout: the question and the action on one
+   side, two rows of industry tiles drifting opposite ways on the other. Runs
+   on this project's own `.mq` marquee above.
+   ============================================================= */
+
+.who-cta {
+  position: relative;
+  /* No `min-h-screen`. The reference is a hero and can claim a viewport; this
+     is a section in the middle of a long page, and the row heights already
+     give it presence. */
+  padding: clamp(4rem, 10vh, 7rem) 0;
+  overflow: clip;
+}
+
+.who-cta__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vh, 4rem);
+  max-width: 84rem;
+  margin-inline: auto;
+}
+
+.who-cta__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+  padding-inline: clamp(1rem, 5vw, 2rem);
+}
+
+.who-cta__h2 {
+  max-width: 16ch;
+}
+
+.who-cta__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.who-cta__lines p {
+  margin: 0;
+  font-size: var(--landing-body-size);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* The two rows. `overflow: clip` on the section keeps them from widening the
+   page; each `.mq` masks its own ends. */
+.who-cta__rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.5vw, 1rem);
+  min-width: 0;
+}
+
+/* ── A tile ────────────────────────────────────────────────────────────── */
+
+.who-tile {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(8.5rem, 30vw, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #0b1230;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.who-tile__img {
+  object-fit: cover;
+}
+
+/* The industry name, on a ramp dark enough to hold it over any photograph.
+   Bottom-anchored so the top of the image stays clear. */
+.who-tile__label {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.75rem 0.75rem 0.65rem;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-wrap: balance;
+  background: linear-gradient(
+    to top,
+    rgba(3, 5, 26, 0.92) 0%,
+    rgba(3, 5, 26, 0.7) 45%,
+    transparent 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .who-tile__label {
+    font-size: 0.8rem;
+  }
+}
+
+/* ── Desktop: copy beside the rows ─────────────────────────────────────── */
+@media (min-width: 901px) {
+  .who-cta__inner {
+    /* The rows take the larger share: they are the part that moves, and the
+       copy is three short lines and a button. */
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .who-cta__copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* Runs off the right edge of the page rather than stopping inside the
+     container, so the tiles read as a band passing through the section rather
+     than as a widget sitting in a box. */
+  .who-cta__rows {
+    margin-right: calc(-1 * clamp(1rem, 5vw, 4rem));
+  }
+}
+
+/* ── The scramble button ───────────────────────────────────────────────── */
+
+.scramble-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.15rem;
+  min-height: 3.15rem;
+  padding: 0 1.9rem;
+  border: 1px solid var(--btn-cta-border);
+  border-radius: 999px;
+  /* Mono, so a resolving label cannot change the button's width from one
+     frame to the next — and it suits an effect that reads as characters
+     landing into place. */
+  font-family: var(--font-ubuntu-mono), ui-monospace, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--btn-cta-text);
+  background: var(--btn-cta-bg);
+  box-shadow: var(--btn-cta-shadow);
+  transition: transform 0.22s ease, box-shadow 0.3s ease;
+}
+
+.scramble-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--btn-cta-shadow-hover);
+}
+
+.scramble-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.scramble-btn:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .scramble-btn {
+    height: 2.8rem;
+    min-height: 2.8rem;
+    padding: 0 1.3rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scramble-btn:hover {
+    transform: none;
+  }
+}
+
+
+/* =============================================================
+   Scroll entrances — "Backed by" and "Who can use BalloAds?"
+   Files: app/components/ui/BackedBy.tsx
+          app/components/sections/WhoCinematicSection.tsx
+
+   Both sections use `FadeUpReveal` purely as a TRIGGER: its own transform is
+   turned off below, and the pieces inside animate themselves off the
+   `data-fur="in"` it writes. That is what buys a stagger — the component
+   moves one box, and a section that arrives all at once reads as a slide
+   rather than as an entrance.
+
+   Everything here is opacity and transform on a handful of small elements,
+   with `transition-delay` doing the sequencing. No JavaScript beyond the one
+   IntersectionObserver the reveal already owns, and nothing left running once
+   it has played.
+   ============================================================= */
+
+/* The two reveals are inert. Without this they would fade and lift their whole
+   subtree, and the staggers below would be a second animation on top of a
+   first. */
+.backers-reveal[data-fur="out"],
+.who-cta__copy-reveal[data-fur="out"],
+.who-cta__rows-reveal[data-fur="out"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Backed by ─────────────────────────────────────────────────────────── */
+
+.backers__eyebrow,
+.backers__cell {
+  transition:
+    opacity 0.7s ease var(--enter-delay, 0s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s);
+}
+
+.backers-reveal[data-fur="out"] .backers__eyebrow {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+/* The cell, not the `<li>` and not the mark inside it. The `<li>` carries the
+   dashed divider, which should not arrive with the mark; and the mark's own
+   transform is already spoken for by the swap, so an entrance on the same
+   property would fight it the first time the cycle advanced. */
+.backers-reveal[data-fur="out"] .backers__cell {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+}
+
+/* One after another, off the index the component sets. */
+.backers__item .backers__cell {
+  --enter-delay: calc(0.18s + var(--i, 0) * 0.09s);
+}
+
+/* ── Who can use BalloAds? ─────────────────────────────────────────────── */
+
+.who-cta__copy > * {
+  transition:
+    opacity 0.75s ease var(--enter-delay, 0s),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s);
+}
+
+.who-cta__copy-reveal[data-fur="out"] .who-cta__copy > * {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+.who-cta__copy > *:nth-child(2) {
+  --enter-delay: 0.1s;
+}
+
+.who-cta__copy > *:nth-child(3) {
+  --enter-delay: 0.2s;
+}
+
+/* Each row arrives from the side it travels towards, so the entrance settles
+   into the motion the row is already in rather than cutting across it. Row one
+   runs in reverse, which carries its tiles to the right. */
+.who-cta__rows > .mq {
+  transition:
+    opacity 0.9s ease var(--enter-delay, 0s),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s);
+}
+
+.who-cta__rows-reveal[data-fur="out"] .who-cta__rows > .mq:nth-child(1) {
+  opacity: 0;
+  transform: translate3d(9%, 0, 0);
+}
+
+.who-cta__rows-reveal[data-fur="out"] .who-cta__rows > .mq:nth-child(2) {
+  opacity: 0;
+  transform: translate3d(-9%, 0, 0);
+}
+
+.who-cta__rows > .mq:nth-child(2) {
+  --enter-delay: 0.12s;
+}
+
+/* Reduced motion: everything at rest, no entrance at all. The reveal's own
+   arm in utilities.css does the same for its wrapper. */
+@media (prefers-reduced-motion: reduce) {
+  .backers__eyebrow,
+  .backers__cell,
+  .who-cta__copy > *,
+  .who-cta__rows > .mq,
+  .backers-reveal[data-fur="out"] .backers__eyebrow,
+  .backers-reveal[data-fur="out"] .backers__cell,
+  .who-cta__copy-reveal[data-fur="out"] .who-cta__copy > *,
+  .who-cta__rows-reveal[data-fur="out"] .who-cta__rows > .mq:nth-child(1),
+  .who-cta__rows-reveal[data-fur="out"] .who-cta__rows > .mq:nth-child(2) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* =============================================================
+   Who can use BalloAds? — the scattering stack
+   Files: app/components/sections/WhoStackSection.tsx
+          app/components/ui/stack-spread.tsx
+
+   A sticky stage the cards spread across as the section scrolls
+   past. The scroll distance lives on the component (`scrollLength`),
+   because the stage is `position: sticky` inside it and the two
+   have to agree; everything else is here.
+   ============================================================= */
+
+.stack-spread {
+  position: relative;
+  width: 100%;
+}
+
+/* The centre copy. Interactive — the section ends on a button — so this layer
+   is NOT pointer-events:none; the card layer above it is instead. */
+.stack-spread__copy {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding-inline: clamp(1rem, 5vw, 2rem);
+  text-align: center;
+}
+
+/* ── A card ────────────────────────────────────────────────────────────── */
+
+.stack-spread__face {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b1230;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.stack-spread__img {
+  object-fit: cover;
+}
+
+/* Same treatment as the tiles this replaced: a ramp dark enough to hold the
+   industry name over any photograph, anchored to the bottom. */
+.stack-spread__label {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.75rem 0.75rem 0.65rem;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-wrap: balance;
+  background: linear-gradient(
+    to top,
+    rgba(3, 5, 26, 0.92) 0%,
+    rgba(3, 5, 26, 0.7) 45%,
+    transparent 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .stack-spread__label {
+    font-size: 0.8rem;
+  }
+}
+
+.stack-spread__hint {
+  position: absolute;
+  inset: auto 0 3vh 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6vh;
+  pointer-events: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ── The section's own copy ────────────────────────────────────────────── */
+
+.who-stack__h2 {
+  max-width: 16ch;
+}
+
+.who-stack__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.who-stack__lines p {
+  margin: 0;
+  font-size: var(--landing-body-size);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* The copy sits between the cards, so on a narrow screen it has to fit the
+   band they leave clear in the middle. */
+@media (max-width: 640px) {
+  .stack-spread__copy {
+    gap: 1rem;
+  }
+
+  .who-stack__lines p {
+    font-size: 0.95rem;
+  }
+}
+
+/* =============================================================
+   Who can use BalloAds? — the curved row (ADR 0003)
+   File: app/components/sections/WhoCurvedSection.tsx
+   Behind `whoCurvedRow`; `WhoCinematicSection` is the fallback.
+   ============================================================= */
+.who-curved {
+  position: relative;
+  /* Shown on the Brutus stage with "Backed by" under it (ADR 0015), so it
+     brings little padding of its own. */
+  padding: clamp(3.5rem, 8vh, 5rem) 0 0;
+}
+
+.who-curved__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.who-curved__h2 {
+  margin-bottom: 0.75rem;
+}
+
+/* On the Brutus stage the curved row hangs from the top rather than sitting
+   centred, with the heading just under the nav, so the journey phone below
+   it (ADR 0017) has the height. */
+.brutus-stage__after:has(.who-curved) {
+  align-items: flex-start;
+}
+
+.brutus-stage__after .who-curved {
+  padding-top: clamp(4.75rem, 10vh, 6rem);
+}
+
+/* The row drops a little under the raised heading, so it crosses the upper
+   part of the tall phone's glass rather than its top edge. */
+.brutus-stage__after .who-curved__band {
+  margin-top: calc(clamp(16rem, 45vw, 34rem) * -0.1 + 10vh);
+}
+
+.who-curved__cta {
+  display: flex;
+  justify-content: center;
+  /* Pulled up into the band's empty lower edge, as the copy is pulled down
+     into its top (see .who-curved__band). Kept clear of the edge tiles,
+     which curve below the row's centre line. */
+  position: relative;
+  z-index: 1;
+  margin-top: calc(clamp(14rem, 40vw, 30rem) * -0.12);
+}
+
+/* The band's height sets the tile size: `tileHeight` is a share of it. */
+.who-curved__band {
+  /* Taller, and the button below is gone so the cards take its space. */
+  height: clamp(16rem, 45vw, 34rem);
+  /* Pulled up under the copy: the tiles sit in the middle 40% of the band,
+     so its top ~30% is empty and read as a gap below the text. */
+  margin-top: calc(clamp(16rem, 45vw, 34rem) * -0.1);
+}
+
+/* The industry name on each tile, bent with it (see `label` in
+   tilted-grid-hero.tsx): a dark wash up from the bottom edge, and the
+   name over it, as on the old tiles. */
+.tgh-label {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 6% 5%;
+  background: linear-gradient(0deg, rgba(2, 0, 30, 0.75), transparent 45%);
+  pointer-events: none;
+}
+
+.tgh-label > span {
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.85rem, 1.6cqw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* =============================================================
+   Who can use BalloAds? — the connected carousel (ADR 0005)
+   File: app/components/sections/WhoConnectedSection.tsx
+   Behind `whoConnected`; wins over `whoCards` and `whoCurvedRow`.
+   ============================================================= */
+.who-connected {
+  padding: clamp(4rem, 10vh, 7rem) 0;
+  overflow: clip;
+}
+
+.who-connected__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 40rem;
+  margin: 0 auto clamp(1.5rem, 4vh, 2.5rem);
+  padding: 0 1rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.who-connected__copy > .section-h2 {
+  margin-bottom: 0.75rem;
+}
+
+.who-connected__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+/* =============================================================
+   Who can use BalloAds? — the circular split roll (ADR 0006)
+   File: app/components/sections/WhoRollSection.tsx
+   Behind `whoRoll`; wins over every earlier trial. No `overflow` on this
+   section: the roll's stage is `position: sticky`, and an ancestor that
+   scrolls or hides overflow would stop it pinning.
+   ============================================================= */
+.who-roll {
+  padding: clamp(4rem, 10vh, 7rem) 0;
+}
+
+.who-roll__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.who-roll__copy > .section-h2 {
+  margin-bottom: 0.75rem;
+}
+
+.who-roll__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+/* =============================================================
+   Who can use BalloAds? — the hover list (ADR 0007)
+   File: app/components/sections/WhoHoverSection.tsx
+   Behind `whoHoverList`; wins over every earlier trial.
+   ============================================================= */
+.who-hover {
+  padding: clamp(2.5rem, 6vh, 4rem) clamp(1rem, 5vw, 2rem);
+}
+
+.who-hover__inner {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.who-hover__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+}
+
+.who-hover__lines {
+  max-width: 28rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.who-hover__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+
+/* =============================================================
+   Who can use BalloAds? — the coverflow (ADR 0008)
+   File: app/components/sections/WhoCoverflowSection.tsx
+   Behind `whoCoverflow`; wins over every earlier trial.
+   ============================================================= */
+.who-cf {
+  padding: clamp(2.5rem, 6vh, 4rem) 0;
+  overflow: clip;
+}
+
+.who-cf__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+}
+
+.who-cf__copy > .section-h2 {
+  margin-bottom: 0.5rem;
+}
+
+.who-cf__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+
+/* The hover overlay on each card: hidden until hovered. Touch has no hover,
+   so there the front card keeps its overlay up. */
+.cf-overlay {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cf-card:hover .cf-overlay {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .cf-card[data-front] .cf-overlay {
+    opacity: 1;
+  }
+}
+
+.cf-card[data-overlay="always"] .cf-overlay {
+  opacity: 1;
+}
+
+/* The front card's "Read Article" pill in the overlay; the same white pill
+   and arrow the blog's earlier fanned carousel used on its cards. */
+.cf-overlay__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #020055;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cf-overlay__action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cf-overlay__action:focus-visible {
+  outline: 2px solid var(--cyan-bright, #00d4ff);
+  outline-offset: 2px;
+}
+
+/* Stands in for tailwindcss-animate's `animate-in fade-in` on the caption. */
+.cf-caption-in {
+  animation: cf-caption-in 0.3s ease both;
+}
+
+@keyframes cf-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-caption-in {
+    animation: none;
+  }
+}
+
+/* Pulled up a whole viewport over the end of the hero pin (ADR 0016), so
+   this stage pins the moment the hero's releases and Who arrives without an
+   empty screen of scroll between them. It overlaps the Brutus act's last
+   viewport while doing so, so it lets the pointer through; `After` and `Then`
+   switch their own pointer-events back on. Only when the pin exists: under
+   reduced motion the hero is static and nothing overlaps. */
+@media (prefers-reduced-motion: no-preference) {
+  .brutus-home {
+    position: relative;
+    z-index: 5;
+    margin-top: -100vh;
+    pointer-events: none;
+  }
+}
+
+/* "Backed by" inside the Brutus stage (ADR 0011): centred over the stage,
+   faded in by BrutusSection once its own pieces have left. */
+.brutus-stage__after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.brutus-stage__after > * {
+  width: 100%;
+}
+
+/* Who and "Backed by" share the stage (ADR 0015): stacked in one column. */
+.brutus-stage__after--stack {
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.5vh, 1.75rem);
+}
+
+.brutus-stage__after--stack .backers-section {
+  padding: 0 clamp(1rem, 5vw, 2rem);
+}
+
+/* The Who section's entrance on the Brutus stage (ADR 0012): the heading,
+   lines and button slide in from the right and each carousel card flies in
+   from its own direction (BrutusSection `After`). */
+
+
+/* "Backed by" sits in the top part of the Brutus stage, and "Trusted by"
+   rides up into the lower part as the pin ends, so the two share a
+   viewport. */
+.brutus-stage__then {
+  align-items: flex-start;
+  padding-top: clamp(5.5rem, 13vh, 8rem);
+}
+
+.brutus-stage__then .backers-section {
+  padding-block: 0;
+}
+
+.brutus-stage__then {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.trusted-by-section--in-stage {
+  width: 100%;
+  padding-top: clamp(2rem, 6vh, 4rem);
+}
+
+/* Layout A of the lock screen (ADR 0018): "Backed by" lives inside the
+   section, so the stage centres the whole split under the nav instead of
+   stacking two blocks from the top. */
+.brutus-stage__then:has(.trusted-by-section--split) {
+  justify-content: center;
+  padding-top: clamp(4.75rem, 9vh, 5.5rem);
+  padding-bottom: 1.5rem;
+}
+
+.trusted-by-section--split {
+  padding-top: 0;
+}
+
+/* The Backed by band without its glass panel (2026-10-18): the marks and
+   dashed dividers sit straight on the page. */
+.backers__band {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.backers__band::after {
+  content: none;
+}
+
+/* Backed by as taped cards too (2026-10-18), matching Trusted by. */
+.backers__items {
+  max-width: 46rem;
+  margin-inline: auto;
+  gap: 1.2rem 0.9rem;
+}
+
+.backers__item {
+  padding: 0.9rem 0.8rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #23284a, #1a1e3b);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 22px -8px rgba(0, 0, 0, 0.75),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.backers__item::before {
+  content: none !important;
+}
+
+.backers__item:nth-child(odd) { rotate: -1deg; }
+.backers__item:nth-child(even) { rotate: 0.8deg; }

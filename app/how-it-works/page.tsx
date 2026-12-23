@@ -1,238 +1,241 @@
 import Link from "next/link";
-import Image from "next/image";
-import phoneAnalytics from "@/public/Assets/37.png";
-import statsBoard from "@/public/elements small/stats-chart.PNG";
-import marketAnalysis from "@/public/Assets/38.png";
+import {
+  Network,
+  Rocket,
+  HandCoins,
+  TrendingUp,
+  Lightbulb,
+  ShieldCheck,
+} from "lucide-react";
+import SignUpLink from "@/app/components/waitlist/SignUpLink";
+import HowItWorksVideo from "@/app/components/sections/HowItWorksVideo";
+import HowItWorksStage from "@/app/components/sections/HowItWorksStage";
+import HowItWorksScroll, {
+  type HowItWorksScrollStep,
+} from "@/app/components/sections/HowItWorksScroll";
+import { resolveFlag } from "@/lib/featureFlags";
+import { HowItWorksDesignFlag } from "./HowItWorksDesignFlag";
+import { getProcessSteps } from "@/lib/processStepsApi";
+import { toHowItWorksStep } from "./steps";
 
-const steps = [
-  {
-    number: "1",
-    title: "Sign Up & Get Verified",
-    description: "Create an account and complete the quick KYC process.",
-  },
-  {
-    number: "2",
-    title: "Select Your Audience",
-    description: "Choose from bulk messaging to precisely targeted ads.",
-  },
-  {
-    number: "3",
-    title: "Customise Your Campaign",
-    description: "Craft engaging messages, set preferences, and launch.",
-  },
-  {
-    number: "4",
-    title: "Monitor & Optimise",
-    description: "Use analytics to improve engagement and maximise conversions.",
-  },
-];
+// No `force-dynamic`: this route already renders per-request because its CMS
+// helpers read headers() to pick the environment's API base. All force-dynamic
+// added was forcing `no-store` onto every fetch in the route, which overrode the
+// revalidate window in lib/cmsFetch.ts and put an uncached upstream round-trip
+// in front of every visitor.
 
 const benefits = [
   {
     title: "Seamless Integrations",
     description:
       "BalloAds connects effortlessly with your existing tools. Using our APIs creates a smooth, unified marketing workflow for your systems.",
+    Icon: Network,
   },
   {
     title: "Boost Productivity",
     description:
       "Automated delivery and streamlined management free your team to focus on strategy, not manual tasks.",
+    Icon: Rocket,
   },
   {
     title: "Reduce Marketing Costs",
     description:
       "Precision targeting and automated optimisation ensure you spend less while reaching more of the right people.",
+    Icon: HandCoins,
   },
   {
     title: "Increase Lead Conversion",
     description:
       "Smart delivery and behaviour-based triggers turn more prospects into real, high-value customers.",
+    Icon: TrendingUp,
   },
   {
     title: "Gain Actionable Insights",
     description:
-      "Real-time analytics from BalloDash reveal what’s working so you can make faster, data-driven decisions.",
+      "Real-time analytics from BalloDash reveal what's working so you can make faster, data-driven decisions.",
+    Icon: Lightbulb,
   },
   {
     title: "Enjoy Enterprise-Grade Security",
     description:
       "Your data stays fully protected with advanced, industry-level security across the entire Ballo ecosystem.",
+    Icon: ShieldCheck,
   },
 ];
 
-export default function HowItWorksPage() {
-  return (
-    <main className="bg-[#EEF2FF] text-[var(--dark-blue)]">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden px-4 pb-24 pt-28 md:px-8">
-        <div className="absolute inset-0">
-          <img src="/Assets/8.svg" alt="Circles Ring" className="w-full h-auto absolute right-0 -top-150 scale-[0.5]" aria-hidden="true" />
-        </div>
+// The four steps as designed. Shown in the designed layout whenever the CMS
+// has no "how-it-works" steps published, so the section never disappears.
+const BUILT_IN_STEPS: HowItWorksScrollStep[] = [
+  {
+    key: "sign-up",
+    number: "1",
+    title: "Sign up & get verified",
+    description: "Create an account and complete the quick KYC process.",
+    href: null,
+    screen: null,
+  },
+  {
+    key: "audience",
+    number: "2",
+    title: "Select your audience",
+    description: "Choose from bulk messaging to targeted ads.",
+    href: null,
+    screen: null,
+  },
+  {
+    key: "campaign",
+    number: "3",
+    title: "Customise your campaign",
+    description: "Craft engaging messages, set preferences, and launch.",
+    href: null,
+    screen: null,
+  },
+  {
+    key: "monitor",
+    number: "4",
+    title: "Monitor & optimise",
+    description: "Use analytics to improve engagement and maximise conversions.",
+    href: null,
+    screen: null,
+  },
+];
 
-        <div className="relative container mx-auto flex flex-col items-center gap-10 text-center max-w-4xl z-10">
-          <span className="rounded-full bg-white/60 px-5 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-[var(--brand-color-2)]">
-            How It Works
-          </span>
-        <div className="glitch-text">
-          <h1 className="text-4xl font-bold leading-tight text-[var(--dark-blue)] md:text-6xl">
+const RING_RADII = [196, 168, 140, 112, 84];
+
+/** Outlined circle-arrow used on every CTA in the mockup. */
+const CircleArrow = ({ className = "h-5 w-5" }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M10 8l4 4-4 4" />
+  </svg>
+);
+
+export default async function HowItWorksPage() {
+  const rawSteps = await getProcessSteps("how-it-works");
+  const steps = rawSteps.map(toHowItWorksStep);
+
+  // The designed layout is switched by data-design (see how-it-works.css).
+  // HowItWorksDesignFlag re-applies it on the client for `?features=` overrides.
+  const designOn = resolveFlag({
+    env: process.env.NEXT_PUBLIC_FEATURE_HOW_IT_WORKS_DESIGN,
+    defaultEnabled: process.env.NODE_ENV === "development",
+  });
+  // Plain data only: this crosses to a client component.
+  const scrollSteps: HowItWorksScrollStep[] =
+    rawSteps.length > 0
+      ? rawSteps.map((raw) => ({
+          key: raw.slug,
+          number: String(raw.stepNumber),
+          title: raw.title,
+          description: raw.description,
+          href: `/how-it-works/${raw.slug}`,
+          screen: raw.screenImageUrl,
+        }))
+      : BUILT_IN_STEPS;
+
+  return (
+    <main className="how-it-works-page" data-design={designOn ? "on" : undefined}>
+      <HowItWorksDesignFlag />
+      {/* ---- Hero ---- */}
+      <section className="hiw-hero px-4 pt-28 pb-14 md:px-8 md:pb-16">
+        {/* Rings behind the heading. Designed layout only. */}
+        <svg className="hiw-hero__rings" viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <linearGradient id="hiw-rings" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stopColor="#c9d3e3" stopOpacity="0.55" />
+              <stop offset="45%" stopColor="#8f97c2" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#3b3f86" stopOpacity="1" />
+            </linearGradient>
+          </defs>
+          {RING_RADII.map((radius) => (
+            <circle
+              key={radius}
+              cx="200"
+              cy="200"
+              r={radius}
+              fill="none"
+              stroke="url(#hiw-rings)"
+              strokeWidth="5"
+            />
+          ))}
+        </svg>
+        <div className="container mx-auto flex max-w-4xl flex-col items-center gap-7 text-center">
+          <h1 className="hiw-hero__title">
             Seamless Marketing and Ad Automation in one Platform
           </h1>
-        </div>
-          <p className="max-w-2xl text-base text-[var(--dark-blue)]/70 md:text-lg">
-            Effortlessly streamline your marketing and sales with an all-in-one platform designed to automate
-            workflows, boost conversions, and drive business growth.
+          <p className="hiw-hero__desc">
+            Effortlessly streamline your marketing and sales with an all-in-one platform designed to
+            automate workflows, boost conversions, and drive business growth.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-color-1)] px-8 py-4 text-base font-semibold text-white shadow-lg transition]"
-            >
+            <SignUpLink className="hiw-btn hiw-btn--primary">
               Get Started
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="M13 5l7 7-7 7" />
-              </svg>
-            </Link>
-            <Link
-              href="/watch-demo"
-              className="inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-semibold text-[var(--brand-color-1)] transition bg-white"
-            >
-              Book A Free Demo
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="M13 5l7 7-7 7" />
-              </svg>
+              <CircleArrow />
+            </SignUpLink>
+            {/* Plays the launch video further down this page. */}
+            <Link href="#demo-video" className="hiw-btn hiw-btn--secondary">
+              Watch Demo
+              <CircleArrow />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Steps Section */}
-      <section className="relative px-4 pb-24 md:px-8">
-      <div className="container mx-auto">
-          <div className="relative mx-auto max-w-5xl">
-          <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 bg-[var(--brand-color-2)]/30" />
-
-            <div className="grid gap-y-20 md:grid-cols-2 md:gap-x-20">
-              {steps.map((step, index) => {
-                const isLeft = index % 2 === 0;
-
-                return (
-                  <div
-                    key={step.number}
-                    className={`relative flex ${
-                      isLeft ? "md:justify-end md:text-right" : "md:justify-start"
-                    }`}
-                  >
-                    <div
-                      className={`relative max-w-xs rounded-[28px] bg-white p-8 shadow-lx border border-[var(--brand-color-2)]/10 transition hover:-translate-y-1 hover:shadow-2xl  ${
-                        isLeft ? "md:ml-20" : "md:mr-20"
-                      }`}
-                    >
-                      <div className="flex items-start gap-4">
-                        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-color-1)] text-4xl font-extrabold text-white shadow-lg">
-                          {step.number}
-                        </span>
-                        <div className="flex flex-col gap-2">
-                          <h3 className="text-xl font-semibold text-[var(--dark-blue)] leading-snug">
-                            {step.title}
-                          </h3>
-                          <p className="text-sm text-[var(--dark-blue)]/70">
-                            {step.description}
-                          </p>
-                        </div>
-                      </div>
-                      <span className={`pointer-events-none absolute top-1/2 hidden h-[1px] w-16 bg-[var(--brand-color-2)]/30 md:block ${
-                        isLeft ? "right-full" : "left-full"}`} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-24 flex flex-col items-center gap-12 md:flex-row md:justify-center">
-              <div className="relative">
-                <div className="absolute inset-8 rounded-[40px] bg-[var(--brand-color-1)]/10 blur-3xl"/>
-                <div className="relative rounded-[40px] bg-white p-6 shadow-xl">
-                  <Image
-                    src={phoneAnalytics}
-                    alt="BalloAds analytics app"
-                    width={220}
-                    height={440}
-                    className="mx-auto h-auto w-40 md:w-48"
-                  />
-                </div>
-              </div>
-              <div className="relative">
-              <div className="absolute inset-8 rounded-[40px] bg-[var(--brand-color-1)]/10 blur-3xl"/>
-                <div className="relative rounded-[40px] bg-white p-6 shadow-xl">
-                  <Image
-                    src={marketAnalysis}
-                    alt="Audience selection interface"
-                    width={220}
-                    height={440}
-                    className="mx-auto h-auto w-40 md:w-48"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* ---- Zig-zag step flow ---- */}
+      <section className="hiw-flow-section px-4 pb-10 md:px-8 md:pb-14">
+        <div className="container mx-auto hiw-flow-classic">
+          <HowItWorksStage steps={steps} />
+        </div>
+        <div className="hiw-flow-design">
+          <HowItWorksScroll steps={scrollSteps} />
         </div>
       </section>
 
-      {/* AI Highlight + Benefits */}
-      <section className="relative px-4 pb-28 md:px-8">
-        <div className="container mx-auto flex flex-col gap-16">
-          <div className="overflow-hidden rounded-[48px] bg-gradient-to-tr from-[#050C31] via-[#0F245C] to-[#1B3C9E] p-4 shadow-2xl">
-            <div className="relative overflow-hidden rounded-[36px] bg-black/30">
-              <Image
-                src={statsBoard}
-                alt="AI powered insights"
-                width={1600}
-                height={900}
-                className="h-full w-full object-cover"
-                priority
-              />
-            </div>
+      {/* ---- Video spotlight ---- */}
+      <section id="demo-video" className="hiw-spotlight px-4 pb-14 md:px-8 md:pb-20">
+        <div className="container mx-auto flex max-w-5xl flex-col gap-7">
+          <div className="hiw-spotlight__head">
+            <p className="hiw-spotlight__copy">
+              Get started and make use of your real performance data today!
+            </p>
+            <SignUpLink className="hiw-btn hiw-btn--primary shrink-0">
+              Try it Now
+              <CircleArrow />
+            </SignUpLink>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((benefit) => (
-              <div
-                key={benefit.title}
-                className="rounded-[32px] bg-gradient-to-br from-[#0F1F4C] via-[#133A7C] to-[#0A4ACB] p-[2px] shadow-lg"
-              >
-                <div className="h-full rounded-[30px] bg-[var(--brand-color-1)] p-6">
-                  <h4 className="text-xl font-bold text-white">
-                    {benefit.title}
-                  </h4>
-                  <p className="mt-3 text-sm text-white">
-                    {benefit.description}
-        </p>
-      </div>
-              </div>
-            ))}
+          <HowItWorksVideo />
+        </div>
+      </section>
+
+      {/* ---- Benefits ---- */}
+      <section className="hiw-benefits px-4 pb-28 md:px-8">
+        <div className="container mx-auto max-w-5xl">
+          <div className="hiw-benefits__grid">
+            {benefits.map((benefit) => {
+              const Icon = benefit.Icon;
+              return (
+                <article key={benefit.title} className="hiw-benefit">
+                  <span className="hiw-benefit__icon">
+                    <Icon strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <h3 className="hiw-benefit__title">{benefit.title}</h3>
+                  <p className="hiw-benefit__text">{benefit.description}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
     </main>
   );
 }
-
-

@@ -1,0 +1,851 @@
+/* =============================================================
+   Guides page (/guides).
+   Light hero (demo card + feature tiles + step breadcrumb), a dark
+   FAQ band, a two-column FAQ accordion, and a "still have questions"
+   contact card. Brand tokens from styles/variables.css; mobile-first.
+   ============================================================= */
+
+.guides-page {
+  min-height: 100vh;
+  background: #fff;
+  color: var(--dark-blue);
+}
+
+/* ---- Hero ---- */
+.guides-hero {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(6.5rem, 12vw, 8.5rem) 1.25rem clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.guides-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.guides-hero__main {
+  position: relative;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eef1f6 0%, #d8dee9 100%);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.guides-hero__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #cfd6e2;
+}
+
+.guides-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.guides-hero__headline {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--dark-blue);
+}
+
+.guides-watch-btn {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.85rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--dark-blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.24s ease;
+}
+
+.guides-watch-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -16px rgba(2, 0, 85, 0.7);
+}
+
+.guides-watch-btn__icon {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Feature tiles */
+.guides-hero__tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.guides-tile {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--dark-blue-2, #0e0e39);
+}
+
+.guides-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guides-tile__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 0.6rem 0.7rem;
+  background: linear-gradient(180deg, rgba(2, 0, 85, 0.55) 0%, transparent 55%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.guides-tile--video {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #14143a, #05052a);
+}
+
+.guides-tile--video .guides-tile__play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--dark-blue);
+}
+
+/* =============================================================
+   Carousel hero (flag `guidesCarousel`).
+   One guide in the big card on the left, the rest as tiles on the
+   right; choosing a tile flies it into the big card. The flight is
+   measured off these boxes at run time (GuidesCarousel.tsx), so the
+   sizes below are the single source of truth for where cards land.
+
+   Proportions are lifted from the design (a 1364px artboard): the big
+   card is 849 x 555 with a 110px corner, tiles are 219 x 146 with a
+   28px corner. Inside a card everything is sized in `cqw`, a share of
+   that card's own width, so a card looks the same at any size.
+   ============================================================= */
+.guides-hero--carousel {
+  max-width: none;
+  padding-inline: 1.25rem;
+  background: #dfe0e1;
+  /* The tile grid runs off the right edge on purpose (see the stage). */
+  overflow-x: clip;
+}
+
+.guides-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* ---- Big card ---- */
+.guides-big {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 849 / 555;
+  border-radius: 13% / 20%;
+  overflow: hidden;
+  background: radial-gradient(120% 110% at 28% 38%, #d4d4d4 0%, #b9b9b9 52%, #9c9c9c 100%);
+  box-shadow: 1.6rem 2rem 3rem -1.4rem rgba(20, 20, 30, 0.5);
+}
+
+/* The picture stands in the left of the card; the headline has the right. */
+.guides-big__art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 62%;
+}
+
+/* All seven are mounted; only the active one is drawn. See GuidesCarousel. */
+.guides-big__img {
+  /* The design's artwork is black and white in the big card only. */
+  filter: grayscale(1) contrast(1.04);
+  opacity: 0;
+}
+
+.guides-big__img.is-active {
+  opacity: 1;
+}
+
+/* next/image writes its box inline for `fill`, hence the !important here and
+   on the tile pictures below: these place the picture inside its card. */
+.guides-big__img--portrait {
+  top: 4% !important;
+  height: 96% !important;
+  object-fit: contain;
+  object-position: 62% 100%;
+}
+
+.guides-big__img--object {
+  top: 18% !important;
+  left: 12% !important;
+  width: 76% !important;
+  height: 64% !important;
+  object-fit: contain;
+}
+
+/* A full photograph fades out under the headline instead of ending in an edge. */
+.guides-big__img--photo {
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
+}
+
+.guides-big__copy {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  right: 4%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4.4cqw;
+}
+
+.guides-big__headline {
+  margin: 0;
+  font-size: 6.6cqw;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--dark-blue);
+  /* The design's faint colour fringe: magenta low on the left, cyan above. */
+  text-shadow:
+    -0.22cqw 0.22cqw 0 rgba(196, 64, 214, 0.55),
+    0.16cqw -0.12cqw 0 rgba(63, 219, 255, 0.4);
+  animation: guides-headline-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes guides-headline-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- Watch Demo button, on the big card and on every tile ---- */
+.guides-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.7cqw;
+  border-radius: 999px;
+  padding: 2.3cqw 2.6cqw 2.3cqw 2.7cqw;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: max(2.8cqw, 0.8rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  background: #fff;
+  color: var(--dark-blue);
+  transition: transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.guides-watch svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  stroke-width: 1.6;
+}
+
+.guides-big__cta {
+  margin-left: 2.2cqw;
+  text-decoration: none;
+}
+
+.guides-big__cta:hover .guides-watch,
+.guides-tile__cta:hover .guides-watch {
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 1.4rem -0.8rem rgba(2, 0, 85, 0.6);
+}
+
+.guides-big__cta:focus-visible,
+.guides-tile__cta:focus-visible {
+  outline: 3px solid var(--brand-color-3, #2273af);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.guides-tile__pick:focus-visible {
+  outline: 3px solid var(--brand-color-3, #2273af);
+  outline-offset: 3px;
+  border-radius: inherit;
+}
+
+/* ---- Tiles ---- */
+.guides-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* `.guides-tiles` in front of these: the older hero further up this file uses
+   the same tile class names, and its rules must not leak into the carousel. */
+.guides-tiles .guides-tile {
+  container-type: inline-size;
+  position: relative;
+  overflow: visible;
+  background: none;
+  aspect-ratio: 219 / 146;
+  border-radius: 12.8% / 19.2%;
+  box-shadow: 0.7rem 0.8rem 1.2rem -0.55rem rgba(20, 20, 30, 0.55);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.guides-tiles .guides-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0.8rem 1.1rem 1.5rem -0.6rem rgba(20, 20, 30, 0.55);
+}
+
+.guides-tile__art {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.guides-tiles .guides-tile__img--photo {
+  object-fit: cover;
+}
+
+/* A portrait cut-out stands in the right of the tile, cropped at the chest,
+   leaving the left for the label. */
+.guides-tiles .guides-tile__img--portrait {
+  left: 27% !important;
+  width: 72% !important;
+  height: 176% !important;
+  top: 3% !important;
+  object-fit: contain;
+  object-position: 50% 0 !important;
+}
+
+/* An object cut-out (the envelope) sits low and right, under the label. */
+.guides-tiles .guides-tile__img--object {
+  left: 30% !important;
+  top: 30% !important;
+  width: 66% !important;
+  height: 66% !important;
+  object-fit: contain;
+}
+
+.guides-tiles .guides-tile__label {
+  position: absolute;
+  inset: 13cqw auto auto 6cqw;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  background: none;
+  max-width: 56%;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  font-size: max(9cqw, 0.8rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+/* The whole tile is the control that brings a guide into the big card. */
+.guides-tile__pick {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* Sits above the tile-wide button so it can be clicked on its own. */
+.guides-tile__cta {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 7cqw;
+  transform: translateX(-50%);
+  text-decoration: none;
+}
+
+.guides-watch--tile {
+  gap: 2.4cqw;
+  padding: 2.9cqw 3.6cqw 2.9cqw 5cqw;
+  font-size: max(4.9cqw, 0.66rem);
+}
+
+/* The design's play mark: a bare white triangle in the middle of the film. */
+.guides-tiles .guides-tile__play {
+  position: absolute;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  pointer-events: none;
+}
+
+.guides-tile__play svg {
+  width: 15cqw;
+  height: 15cqw;
+}
+
+.guides-tile--label-white .guides-tile__label {
+  color: #fff;
+  text-shadow: 0 0.1em 0.7em rgba(2, 0, 60, 0.45);
+}
+
+.guides-tile--label-navy .guides-tile__label {
+  color: var(--dark-blue);
+}
+
+/* The film tile is the play mark and the button, as drawn. Its name stays
+   for screen readers (it is on the tile's own button). */
+.guides-tiles .guides-tile--film .guides-tile__label {
+  display: none;
+}
+
+.guides-tile--button-navy .guides-watch {
+  background: var(--dark-blue);
+  color: #fff;
+}
+
+/* Cards in flight between a tile and the big card. */
+.guides-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.guides-flight > * {
+  border-radius: 1.6rem;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guides-big__headline {
+    animation: none;
+  }
+
+  .guides-tiles .guides-tile {
+    transition: none;
+  }
+
+  .guides-tiles .guides-tile:hover {
+    transform: none;
+  }
+}
+
+/* Phones: the headline cannot share a 335px card with a portrait, so the
+   picture takes the top of the card and the words go underneath it. */
+@media (max-width: 639px) {
+  .guides-big {
+    aspect-ratio: auto;
+    border-radius: 2.2rem;
+    padding-bottom: 8cqw;
+  }
+
+  .guides-big__art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+  }
+
+  .guides-big__img--portrait {
+    object-position: 50% 100%;
+  }
+
+  .guides-big__img--photo {
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  }
+
+  .guides-big__copy {
+    position: static;
+    transform: none;
+    padding: 5cqw 8cqw 0;
+    gap: 6cqw;
+  }
+
+  .guides-big__headline {
+    font-size: 9cqw;
+    text-shadow:
+      -0.3cqw 0.3cqw 0 rgba(196, 64, 214, 0.55),
+      0.2cqw -0.16cqw 0 rgba(63, 219, 255, 0.4);
+  }
+
+  .guides-big__cta {
+    margin-left: 0;
+  }
+
+  .guides-big .guides-watch {
+    font-size: 4.6cqw;
+    padding: 3.6cqw 4.2cqw 3.6cqw 5cqw;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+  .guides-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Laptop and up: the design's composition. `--u` is one design pixel's worth
+   of the 1364px artboard (1vw, capped so a huge screen does not get a huge
+   card). The stage is 98u wide behind a 6.1u left margin, which is 4u more
+   than the screen: the second column of tiles runs off the right edge, as the
+   design draws it, until the screen is wide enough to hold it all. */
+@media (min-width: 1100px) {
+  .guides-hero--carousel {
+    padding-inline: 0;
+  }
+
+  .guides-stage {
+    --guides-u: min(1vw, 15px);
+    grid-template-columns: calc(62.2 * var(--guides-u)) calc(33.95 * var(--guides-u));
+    gap: calc(1.85 * var(--guides-u));
+    align-items: center;
+    width: max-content;
+    max-width: none;
+    margin: 0 0 0 max(calc(6.1 * var(--guides-u)), calc((100vw - 98 * var(--guides-u)) / 2));
+  }
+
+  .guides-big {
+    box-shadow: calc(2.4 * var(--guides-u)) calc(2.8 * var(--guides-u)) calc(4 * var(--guides-u)) calc(-1.6 * var(--guides-u))
+      rgba(20, 20, 30, 0.5);
+  }
+
+  .guides-tiles {
+    gap: calc(1.9 * var(--guides-u)) calc(1.85 * var(--guides-u));
+  }
+
+  .guides-tiles .guides-tile {
+    box-shadow: calc(0.9 * var(--guides-u)) calc(1 * var(--guides-u)) calc(1.5 * var(--guides-u)) calc(-0.6 * var(--guides-u))
+      rgba(20, 20, 30, 0.6);
+  }
+}
+
+
+/* Step breadcrumb */
+.guides-steps {
+  margin: clamp(1.25rem, 3vw, 1.75rem) 0 0;
+  text-align: center;
+  font-size: clamp(0.7rem, 1.6vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--dark-blue) 70%, transparent);
+}
+
+/* The first and last step are the ends of the journey, so they carry weight. */
+.guides-steps__step--end {
+  font-weight: 800;
+  color: var(--dark-blue);
+}
+
+.guides-steps__sep {
+  padding: 0 0.3rem;
+  opacity: 0.75;
+}
+
+/* Under the carousel the line is the design's: larger, regular weight, navy. */
+.guides-hero--carousel .guides-steps {
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+
+  margin-top: clamp(2rem, 5vw, 4.2rem);
+  padding-bottom: clamp(1rem, 2.5vw, 2rem);
+  font-size: clamp(0.78rem, 1.4vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--dark-blue);
+}
+
+.guides-hero--carousel .guides-steps__step--end {
+  font-weight: 700;
+}
+
+@media (min-width: 560px) {
+  .guides-hero__main {
+    grid-template-columns: 0.85fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .guides-hero__grid {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+
+/* ---- FAQ dark band ---- */
+.guides-faq-band {
+  background:
+    radial-gradient(120% 130% at 50% 0%, rgba(63, 219, 255, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--dark-blue) 0%, var(--dark-blue-2) 100%);
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+  text-align: center;
+}
+
+.guides-faq-band__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  color: #fff;
+}
+
+.guides-category {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.35rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--dark-blue);
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+}
+
+/* ---- FAQ accordion ---- */
+.guides-faq {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+}
+
+.guides-faq__title {
+  margin: 0 0 clamp(1.75rem, 4vw, 2.5rem);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  color: var(--dark-blue);
+}
+
+.guides-faq__title span {
+  color: color-mix(in srgb, var(--dark-blue) 32%, transparent);
+}
+
+.guides-faq__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.guides-faq__col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.guides-faq__item {
+  border: 1px solid color-mix(in srgb, var(--dark-blue) 12%, transparent);
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 12px 30px -28px rgba(2, 0, 85, 0.5);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.guides-faq__item.is-open {
+  border-color: color-mix(in srgb, var(--brand-color-3) 55%, transparent);
+  box-shadow: 0 18px 40px -28px rgba(2, 0, 85, 0.35);
+}
+
+.guides-faq__q {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--dark-blue);
+  font-family: inherit;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  font-weight: 700;
+}
+
+.guides-faq__q:focus-visible {
+  outline: 2px solid var(--brand-color-3);
+  outline-offset: 3px;
+  border-radius: 1.1rem;
+}
+
+.guides-faq__q-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.guides-faq__toggle {
+  flex-shrink: 0;
+  position: relative;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--brand-color-3);
+}
+
+.guides-faq__toggle::before,
+.guides-faq__toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.guides-faq__toggle::before {
+  width: 1.05rem;
+  height: 2px;
+}
+
+.guides-faq__toggle::after {
+  width: 2px;
+  height: 1.05rem;
+  transition: transform 0.3s ease;
+}
+
+.is-open .guides-faq__toggle::after {
+  transform: scaleY(0);
+}
+
+.guides-faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.is-open .guides-faq__panel {
+  grid-template-rows: 1fr;
+}
+
+.guides-faq__panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.guides-faq__a {
+  margin: 0;
+  padding: 0 1.25rem 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--dark-blue) 70%, transparent);
+}
+
+@media (min-width: 768px) {
+  .guides-faq__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---- Still have questions ---- */
+.guides-contact {
+  padding: 0 1.5rem clamp(3rem, 7vw, 5rem);
+}
+
+.guides-contact__card {
+  max-width: 48rem;
+  margin: 0 auto;
+  border-radius: 1.5rem;
+  padding: clamp(2rem, 4vw, 3rem);
+  text-align: center;
+  background: linear-gradient(135deg, #c7cde3 0%, #aab2d4 100%);
+  color: var(--dark-blue);
+}
+
+.guides-contact__title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-weight: 800;
+}
+
+.guides-contact__text {
+  margin: 0.85rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(0.9rem, 2vw, 1.02rem);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--dark-blue) 78%, transparent);
+}
+
+.guides-contact__text a {
+  color: var(--brand-color-1);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.guides-contact__btn {
+  margin-top: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.85rem;
+  padding: 0 1.9rem;
+  border-radius: 999px;
+  background: var(--dark-blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease, box-shadow 0.24s ease;
+}
+
+.guides-contact__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px -16px rgba(2, 0, 85, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guides-watch-btn:hover,
+  .guides-contact__btn:hover {
+    transform: none;
+  }
+  .guides-faq__panel,
+  .guides-faq__toggle::after {
+    transition: none;
+  }
+}

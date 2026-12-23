@@ -1,428 +1,401 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { openBookDemo } from "@/lib/demoBooking/open";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-//import background from "@/public/Backgrounds/hero-bg.png";
-//import pattern from "@/public/Backgrounds/pattern.png";
-import woman from "@/public/Assets/11.png";
-import woman1 from "@/public/Assets/12.png";
-import man from "@/public/Assets/14.png";
-import woman2 from "@/public/Assets/13.png";
-import ring from "@/public/Assets/8.png"
+import {
+  MessageSquare,
+  MessageCircle,
+  Mail,
+  Bell,
+  Compass,
+  LayoutGrid,
+  Cpu,
+  BarChart3,
+  ChevronRight,
+} from "lucide-react";
+import type { StaticImageData } from "next/image";
+import { FadeUpReveal } from "@/app/components/ui/FadeUpReveal";
 import person from "@/public/Assets/15.png";
-import circle from "@/public/Assets/9.png"
-import phone from "@/public/Assets/38.png"
-import circles from "@/public/Assets/9.png"
+import phoneFrame from "@/public/Assets/features-phone/frame.png";
+import screenSms from "@/public/Assets/features-phone/screen-sms.webp";
+import screenWhatsapp from "@/public/Assets/features-phone/screen-whatsapp.webp";
+import screenEmail from "@/public/Assets/features-phone/screen-email.webp";
+import screenNotifications from "@/public/Assets/features-phone/screen-notifications.webp";
+import screenHome from "@/public/Assets/features-phone/screen-home.webp";
+import screenCalendar from "@/public/Assets/features-phone/screen-calendar.webp";
+import screenBrutus from "@/public/Assets/features-phone/screen-brutus.webp";
+import screenAnalytics from "@/public/Assets/features-phone/screen-analytics.webp";
 
-function FeatureLabel({
-  text,
-  icon,
-  position,
-}: {
-  text: string;
-  icon: React.ReactNode;
-  position: string;
-}) {
-  return (
-    <div
-      className={`absolute ${position} flex items-center gap-3 bg-white shadow-lg px-4 py-2 rounded-full text-[var(--dark-blue)] text-sm md:text-base font-semibold z-20`}
-    >
-      <span>{icon}</span>
-      {text}
-    </div>
-  );
+// Real screenshots of the BalloAds web app on a phone, one per feature, shown
+// inside one fixed frame so only the screen changes. See
+// scripts/build-features-phone.cjs for how they were made.
+const phoneScreens: { src: StaticImageData; alt: string }[] = [
+  { src: screenSms, alt: "BalloAds app: writing an SMS campaign" },
+  { src: screenWhatsapp, alt: "BalloAds app: connecting a WhatsApp Business account" },
+  { src: screenEmail, alt: "BalloAds app: writing an email campaign" },
+  { src: screenNotifications, alt: "BalloAds app: notifications" },
+  { src: screenHome, alt: "BalloAds app: home, with shortcuts to create a bulk message, create an ad or view the library" },
+  { src: screenCalendar, alt: "BalloAds app: campaign calendar" },
+  { src: screenBrutus, alt: "BalloAds app: Brutus AI assistant suggesting campaigns" },
+  { src: screenAnalytics, alt: "BalloAds app: analytics and reports" },
+];
+
+const featureLabels = [
+  { text: "Bulk SMS & Targeted Message Ads", Icon: MessageSquare, side: "left" as const, tone: "dark" as const, ax: 200, ay: 150, screen: 0 },
+  { text: "WhatsApp Marketing with Precision", Icon: MessageCircle, side: "left" as const, tone: "dark" as const, ax: 168, ay: 262, screen: 1 },
+  { text: "Email marketing at your fingertips", Icon: Mail, side: "left" as const, tone: "dark" as const, ax: 168, ay: 378, screen: 2 },
+  { text: "Pop-ups and Web Push Notifications", Icon: Bell, side: "left" as const, tone: "dark" as const, ax: 200, ay: 490, screen: 3 },
+  { text: "User-Friendly Interface for Easy Navigation", Icon: Compass, side: "right" as const, tone: "light" as const, ax: 800, ay: 150, screen: 4 },
+  { text: "Comprehensive Campaign Management Tools", Icon: LayoutGrid, side: "right" as const, tone: "light" as const, ax: 832, ay: 262, screen: 5 },
+  { text: "AI-Powered Integration for Smart Campaigns", Icon: Cpu, side: "right" as const, tone: "light" as const, ax: 832, ay: 378, screen: 6 },
+  { text: "Real-Time Analytics & Performance Tracking", Icon: BarChart3, side: "right" as const, tone: "dark" as const, ax: 800, ay: 490, screen: 7 },
+];
+
+// One independent L-shaped path per feature: ring → label (no shared spine).
+const RING = { cx: 500, cy: 320, r: 205 };
+
+function ringPoint(ax: number, ay: number) {
+  const dx = ax - RING.cx;
+  const dy = ay - RING.cy;
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: RING.cx + (dx / len) * RING.r, y: RING.cy + (dy / len) * RING.r };
 }
 
+type PhoneLine = { id: string; d: string; delay: string; features: number[] };
 
-const features = [
-  {
-    title: "WHATSAPP MARKETING WITH PRECISION",
-    description:
-      "Experience automated email marketing for higher conversions. BalloAds gives you....",
-    image: woman1, // Placeholder - replace with actual image
-  },
-  {
-    title: "TARGETED BULK MESSAGING SOLUTIONS",
-    description:
-      "Experience automated email marketing for higher conversions. BalloAds gives you....",
-    image: man, // Placeholder - replace with actual image
-  },
-  {
-    title: "INITIATE WEB POP UPS AND PUSH NOTIFICATIONS",
-    description:
-      "Experience automated email marketing for higher conversions. BalloAds gives you....",
-    image: woman2, // Placeholder - replace with actual image
-  },
-  {
-    title: "EMAIL MARKETING AT YOUR FINGERTIPS",
-    description:
-      "Experience automated email marketing for higher conversions. BalloAds gives you....",
-    image: woman, // Placeholder - replace with actual image
-  },
-];
+function buildPhoneToItemLines(): PhoneLine[] {
+  return featureLabels.map((f, i) => {
+    const rp = ringPoint(f.ax, f.ay);
+    return {
+      id: `line-${i}`,
+      d: `M ${rp.x} ${rp.y} L ${f.ax} ${rp.y} L ${f.ax} ${f.ay}`,
+      delay: `${0.35 + i * 0.08}s`,
+      features: [i],
+    };
+  });
+}
 
+const phoneToItemLines = buildPhoneToItemLines();
+
+const diagramNodes = featureLabels.flatMap((f, i) => {
+  const rp = ringPoint(f.ax, f.ay);
+  const t = 0.4 + i * 0.06;
+  return [
+    { id: `n-${i}-ring`, x: rp.x, y: rp.y, delay: `${t}s` },
+    { id: `n-${i}-tip`, x: f.ax, y: f.ay, delay: `${t + 0.08}s` },
+  ];
+});
+
+function lineActive(activeFeature: number, line: PhoneLine) {
+  return line.features.includes(activeFeature);
+}
+
+// "Grow Your Audience" chart, drawn to the design: five points per line on a
+// 0-100 scale, each line named beside it rather than in a legend.
+const CHART = { w: 1000, h: 500, x0: 100, x1: 860, y0: 430, y1: 70 };
+const chartGridY = [70, 160, 250, 340, 430];
 const chartSeries = [
-  {
-    label: "Engagement",
-    color: "#6BDFFF",
-    values: [20, 28, 45, 55, 72, 95],
-  },
-  {
-    label: "Leads",
-    color: "#90B6FF",
-    values: [12, 22, 38, 44, 60, 82],
-  },
-  {
-    label: "ROI",
-    color: "#F4B942",
-    values: [8, 15, 26, 40, 52, 88],
-  },
-  {
-    label: "Reach",
-    color: "#3D6BFF",
-    values: [10, 18, 30, 42, 58, 76],
-  },
+  { label: "Engagement", color: "#e3e8f0", values: [8, 10, 40, 42, 100], tag: { x: 835, y: 50, align: "end" as const } },
+  { label: "ROI", color: "#7d818c", values: [3, 12, 44, 48, 90], tag: { x: 885, y: 106, align: "start" as const } },
+  { label: "Leads", color: "#3a6cad", values: [36, 40, 66, 72, 78], tag: { x: 885, y: 153, align: "start" as const } },
+  { label: "Reach", color: "#6fd8f7", values: [0, 24, 56, 56, 64], tag: { x: 885, y: 200, align: "start" as const } },
 ];
 
-const chartXAxisLabels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"];
+function chartPoint(value: number, index: number, count: number) {
+  return {
+    x: CHART.x0 + (index / (count - 1)) * (CHART.x1 - CHART.x0),
+    y: CHART.y0 - (value / 100) * (CHART.y0 - CHART.y1),
+  };
+}
 
 export default function FeaturesPage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const maxChartValue = Math.max(
-    ...chartSeries.flatMap((series) => series.values)
-  );
-  const yTickValues = [25, 50, 75];
+  const [active, setActive] = useState(0);
+  const radialRef = useRef<HTMLDivElement>(null);
+  const [radialInView, setRadialInView] = useState(false);
 
-  const getPolylinePoints = (values: number[]) =>
-    values
-      .map((value, index) => {
-        const x = (index / (values.length - 1)) * 100;
-        const y = 100 - (value / maxChartValue) * 100;
-        return `${x},${y}`;
-      })
-      .join(" ");
+  const activeScreen = featureLabels[active].screen;
+  const activeLabel = featureLabels[active];
 
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    const el = radialRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.85 && rect.bottom > 0) {
+      const t = setTimeout(() => setRadialInView(true), 350);
+      return () => clearTimeout(t);
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRadialInView(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % features.length);
-    }, 5000); // Change slide every 5 seconds
+  const renderLabel = (f: (typeof featureLabels)[number], i: number, stacked = false) => {
+    const Icon = f.Icon;
+    const isActive = i === active;
+    const style: React.CSSProperties | undefined = stacked
+      ? undefined
+      : {
+          top: `${(f.ay / 640) * 100}%`,
+          animationDelay: `${0.55 + i * 0.07}s`,
+          ...(f.side === "left"
+            ? { right: `${100 - (f.ax / 1000) * 100}%`, ["--features-label-from" as string]: "-14px" }
+            : { left: `${(f.ax / 1000) * 100}%`, ["--features-label-from" as string]: "14px" }),
+        };
 
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-    setIsAutoPlaying(false);
-    // Resume auto-play after 10 seconds
-    setTimeout(() => setIsAutoPlaying(true), 10000);
+    return (
+      <button
+        key={f.text}
+        type="button"
+        className={`features-label features-label--${f.tone}${isActive ? " is-active" : ""}`}
+        style={style}
+        onClick={() => setActive(i)}
+        onMouseEnter={() => setActive(i)}
+        onFocus={() => setActive(i)}
+        aria-pressed={isActive}
+        aria-label={`Show ${f.text}`}
+      >
+        <span className="features-label__icon">
+          <Icon strokeWidth={2} aria-hidden="true" />
+        </span>
+        <span>{f.text}</span>
+      </button>
+    );
   };
 
-  return (
-    <main className="min-h-screen bg-[var(--dark-blue)] text-white">
-      {/* Hero Section with Carousel */}
-    
-
-  <section className="relative px-4 pb-24 md:px-8 bg-white">
-  <div className="relative flex justify-center items-center">
-
-    <div className="relative w-full max-w-5xl">
-
-      {/* Circle Background */}
-      <Image
-        src={circles}
-        alt="Circle"
-        width={1600}
-        height={1600}
-        className="w-full h-auto absolute inset-0 -top-60 scale-[0.75]  pointer-events-none"
-        priority
-      />
-
-      {/* Phone */}
-      <div className="relative flex justify-center">
-        <Image
-          src={phone}
-          alt="Analytics Phone"
-          width={450}
-          height={700}
-          className="relative z-10 scale-[1.25] md:scale-[1] top-18"
-          priority={currentSlide === 0}
-        />
+  const renderPhone = (className: string) => (
+    <div
+      className={`features-phone${className ? ` ${className}` : ""}`}
+      aria-live="polite"
+      aria-label={`${activeLabel.text}: app preview`}
+    >
+      <span className="features-phone__glow" aria-hidden="true" />
+      <div className="features-phone__display">
+        {phoneScreens.map((screen, i) => (
+          <Image
+            key={i}
+            src={screen.src}
+            alt={i === activeScreen ? screen.alt : ""}
+            aria-hidden={i !== activeScreen}
+            priority
+            sizes="(max-width: 900px) 30vw, 10rem"
+            className={`features-phone__screen${i === activeScreen ? " is-active" : ""}`}
+          />
+        ))}
       </div>
-
-      {/* LEFT SIDE FEATURES */}
-      <FeatureLabel
-        text="Bulk SMS & Targeted Message Ads"
-        icon={<span className="text-lg">💬</span>}
-        position="absolute left-0 top-1/3 md:left-10"
+      <Image
+        src={phoneFrame}
+        alt=""
+        aria-hidden="true"
+        priority
+        sizes="(max-width: 900px) 58vw, 22rem"
+        className="features-phone__frame"
       />
-
-      <FeatureLabel
-        text="WhatsApp Marketing with Precision"
-        icon={<span className="text-lg">📲</span>}
-        position="absolute left-0 top-1/2 md:left-5"
-      />
-
-      <FeatureLabel
-        text="Email marketing at your fingertips"
-        icon={<span className="text-lg">📧</span>}
-        position="absolute left-0 top-2/3 md:-left-3"
-      />
-
-      {/* RIGHT SIDE FEATURES */}
-      <FeatureLabel
-        text="User-Friendly Interface for Easy Navigation"
-        icon={<span className="text-lg">🧭</span>}
-        position="absolute right-0 top-1/3 md:-right-8"
-      />
-
-      <FeatureLabel
-        text="Comprehensive Campaign Management Tools"
-        icon={<span className="text-lg">📊</span>}
-        position="absolute right-0 top-1/2 md:-right-10"
-      />
-
-      <FeatureLabel
-        text="AI-Powered Integration for Smart Campaigns"
-        icon={<span className="text-lg">🤖</span>}
-        position="absolute right-0 top-2/3 md:-right-10"
-      />
-
-      <FeatureLabel
-        text="Real-Time Analytics & Performance Tracking"
-        icon={<span className="text-lg">📈</span>}
-        position="absolute right-0 bottom-10 md:-right-5"
-      />
-
-      {/* BOTTOM LEFT */}
-      <FeatureLabel
-        text="Pop-ups and Web Push Notifications"
-        icon={<span className="text-lg">🔔</span>}
-        position="absolute -left-10 bottom-10 md:left-5"
-      />
-
     </div>
-  </div>
-</section>
+  );
 
-      {/* Audience Growth Section */}
-      <section className="relative bg-white text-[var(--dark-blue)] px-4 md:px-8 py-24">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 -left-32 w-64 h-64 rounded-full bg-white blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-white blur-3xl" />
+  return (
+    <main className="features-page">
+      <section className="features-radial-section relative px-4 py-14 md:px-8 md:py-20">
+        <div className="features-radial-wrap">
+        <div ref={radialRef} className="features-radial-host">
+        <div
+          className={`features-radial${radialInView ? " is-visible" : ""}`}
+        >
+          <svg
+            className="features-radial__svg"
+            viewBox="0 0 1000 640"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="features-ring-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#d0e4e4" />
+                <stop offset="100%" stopColor="#020055" />
+              </linearGradient>
+            </defs>
+
+            <circle
+              className="features-ring-circle"
+              cx={RING.cx}
+              cy={RING.cy}
+              r={RING.r}
+              stroke="url(#features-ring-grad)"
+              pathLength={1}
+            />
+
+            {/* Phone → item connectors (#020055), each path starts on the ring */}
+            {phoneToItemLines.map((line) => (
+              <path
+                key={line.id}
+                className={`features-line features-line--connector${lineActive(active, line) ? " is-active" : ""}`}
+                d={line.d}
+                pathLength={1}
+                style={{ animationDelay: line.delay }}
+              />
+            ))}
+
+            {/* Nodes at elbows — unique id keys (MID_Y === RING.cy so coord keys collide) */}
+            {diagramNodes.map((node) => (
+              <circle
+                key={node.id}
+                className="features-node"
+                cx={node.x}
+                cy={node.y}
+                r={3.5}
+                style={{ animationDelay: node.delay }}
+              />
+            ))}
+          </svg>
+
+          {renderPhone("")}
+
+          {featureLabels.map((f, i) => renderLabel(f, i))}
         </div>
 
-        <div className="container mx-auto relative z-10">
-          <div className="grid gap-12 lg:grid-cols items-start">
-            <div className="flex flex-col gap-8">
-              <div className="flex flex-col gap-6">
-                <h2 className="text-4xl md:text-5xl font-bold leading-tight">
-                  Grow Your Audience
-                </h2>
-                <p className="text-base md:text-lg text-[var(--dark-blue)]/70  leading-relaxed">
-                  With integrated tools and strategic management, we help you reach the full potential of your brand with our marketing expertise. We specialise
-                  in growing your audience across all platforms, from social media to search
-                  engines, ensuring maximum visibility and engagement.
-                </p>
-                <p className="text-base md:text-lg text-[var(--dark-blue)]/70 max-w-3xl leading-relaxed">
-                  Let us help you reach new heights and connect with your target audience
-                  like never before!
-                </p>
-              </div>
-
-              <div className="rounded-[32px] bg-gradient-to-br from-[#0F1F4C] via-[#113474] to-[#0A4ACB] p-6 md:p-10 shadow-xl">
-                <div className="flex justify-between items-center text-white/70 text-sm uppercase tracking-[0.2em]">
-                  <span>Performance Overview</span>
-                  <span>01 Oct - 31 Oct</span>
-                </div>
-                <div className="mt-8">
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-72">
-                    <defs>
-                      <linearGradient id="chart-grid" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stopColor="rgba(255,255,255,0.18)" />
-                        <stop offset="100%" stopColor="rgba(255,255,255,0.02)" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="0" y="0" width="100" height="100" fill="url(#chart-grid)" rx="12" />
-                    {yTickValues.map((value) => {
-                      const y = 100 - (value / maxChartValue) * 100;
-                      return (
-                        <line
-                          key={value}
-                          x1="0"
-                          x2="100"
-                          y1={y}
-                          y2={y}
-                          stroke="rgba(255,255,255,0.15)"
-                          strokeWidth="0.4"
-                        />
-                      );
-                    })}
-                    {chartSeries[0].values.map((_, index, arr) => {
-                      const x = (index / (arr.length - 1)) * 100;
-                      return (
-                        <line
-                          key={`x-${x}`}
-                          x1={x}
-                          x2={x}
-                          y1="0"
-                          y2="100"
-                          stroke="rgba(255,255,255,0.06)"
-                          strokeWidth="0.4"
-                        />
-                      );
-                    })}
-                    {chartSeries.map((series) => (
-                      <g key={series.label}>
-                        <polyline
-                          points={getPolylinePoints(series.values)}
-                          fill="none"
-                          stroke={series.color}
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        {series.values.map((value, index, arr) => {
-                          const x = (index / (arr.length - 1)) * 100;
-                          const y = 100 - (value / maxChartValue) * 100;
-                          return (
-                            <circle
-                              key={`${series.label}-${index}`}
-                              cx={x}
-                              cy={y}
-                              r="1.2"
-                              fill={series.color}
-                              stroke="rgba(15, 31, 76, 0.4)"
-                              strokeWidth="0.6"
-                            />
-                          );
-                        })}
-                      </g>
-                    ))}
-                  </svg>
-                  <div className="mt-4 flex flex-wrap justify-between text-xs md:text-sm text-white/70">
-                    {chartXAxisLabels.map((label) => (
-                      <span key={label}>{label}</span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-8 grid gap-4 md:grid-cols-2">
-                  {chartSeries.map((series) => (
-                    <div key={series.label} className="flex items-center gap-3">
-                      <span
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: series.color }}
-                      />
-                      <span className="text-sm text-white/80 uppercase tracking-[0.18em]">
-                        {series.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+        <div className={`features-stack${radialInView ? " is-visible" : ""}`}>
+          <div className="features-stack__stage">
+            <div className="features-stack__ring" aria-hidden="true" />
+            <div className="features-stack__phone-wrap">{renderPhone("")}</div>
           </div>
+          <p className="features-stack__caption" key={activeLabel.text}>
+            {activeLabel.text}
+          </p>
+          <div className="features-stack__labels">
+            {featureLabels.map((f, i) => renderLabel(f, i, true))}
+          </div>
+        </div>
+        </div>
         </div>
       </section>
 
-      <section className="relative flex flex-col bg-white text-[var(--dark-blue)] gap-5 px-4 md:px-8 py-24 md:flex-row items-center">
-            <div className="flex flex-col gap-6 md:flex-row mx-auto max-w-5xl">
-              <div className="rounded-[28px] bg-[var(--brand-color-2)] shadow-lg p-8 px-6 py-3 text-center">
-                <p className="mt-4 text-5xl md:text-6xl font-bold text-white">
-                  3.5mill
-                </p>
-                <p className="text-3xl font-semibold uppercase tracking-[0.3em] text-white">
-                  Reach
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-white">
-                Get instant access to millions of active users across SMS, email, and WhatsApp 
-                putting your message exactly where people are already engaged. 
-                With smart targeting and strong delivery rates, your brand stays visible across key digital touchpoints.
-                </p>
-              </div>
-
-              <div className="rounded-[28px] bg-[var(--brand-color-2)] shadow-lg p-8 px-6 py-3 text-center">
-                <p className="mt-4 text-5xl md:text-6xl font-bold text-white">
-                  56%
-                </p>
-                <p className="text-3xl font-semibold uppercase tracking-[0.3em] text-white">
-                  ROI
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-white">
-                Powered by real-time analytics from BalloDash, every campaign becomes more efficient and cost-effective. 
-                Businesses gain higher conversions, lower acquisition costs, and clear, 
-                measurable returns that outperform traditional advertising
-                </p>
-              </div>
-            </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="relative overflow-hidden bg-white text-[var(--dark-blue)] px-4 md:px-8 py-24">
-        <div className="container mx-auto relative z-10 flex flex-col gap-12 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl flex flex-col gap-6">
-          <div className="glitch-text">
-            <h3 className="text-4xl md:text-5xl font-bold drop-shadow-2xl leading-tight text-[var(--dark-blue)]">
-              Rebranding the future of your industry starts here.
-            </h3>
-          </div>
-            <p className="text-base md:text-lg text-[var(--dark-blue)]/70 leading-relaxed max-w-xl">
-              Book a tailored BalloAds demo and see how our omnichannel marketing platform can help you
-              unlock new revenue, accelerate growth and engage your audience in real time.
+      <section className="features-growth">
+        <div className="features-growth__inner">
+          <FadeUpReveal className="features-growth__intro">
+            <h2 className="features-growth__title">
+              <span className="features-growth__lead">Grow</span>{" "}
+              <span className="features-growth__rest">Your Audience</span>
+            </h2>
+            <p className="features-growth__text">
+              With integrated tools and strategic management, we help you reach the full potential of
+              your brand with our marketing expertise. We specialise in growing your audience across all
+              platforms, from social media to search engines, ensuring maximum visibility and engagement.
+              Let us help you reach new heights and connect with your target audience like never before!
             </p>
-            <Link
-              href="/book-demo"
-              className="inline-flex items-center gap-3 w-fit px-8 py-4 rounded-full bg-[var(--brand-color-1)] text-white font-semibold text-lg shadow-lg hover:bg-[var(--brand-color-2)] transition-colors"
+          </FadeUpReveal>
+
+          <FadeUpReveal delay={0.12} yOffset={36}>
+            <figure
+              className="features-chart"
+              role="img"
+              aria-label="Chart: engagement, leads, ROI and reach all rising week on week"
             >
-              Book a free demo
               <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                viewBox="0 0 24 24"
+                className="features-chart__svg"
+                viewBox={`0 0 ${CHART.w} ${CHART.h}`}
+                aria-hidden="true"
               >
-                <path d="M5 12h14" />
-                <path d="M13 5l7 7-7 7" />
+                {chartGridY.map((y) => (
+                  <line key={y} x1={40} x2={960} y1={y} y2={y} className="features-chart__grid" />
+                ))}
+                {chartSeries.map((series) => {
+                  const pts = series.values.map((v, i) => chartPoint(v, i, series.values.length));
+                  return (
+                    <g key={series.label}>
+                      <polyline
+                        points={pts.map((pt) => `${pt.x},${pt.y}`).join(" ")}
+                        fill="none"
+                        stroke={series.color}
+                        strokeWidth={5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {pts.map((pt, i) => (
+                        <circle key={i} cx={pt.x} cy={pt.y} r={7} fill={series.color} />
+                      ))}
+                    </g>
+                  );
+                })}
               </svg>
-            </Link>
-          </div>
-
-          <div className="relative flex justify-center md:justify-end w-full md:w-auto">
-            <div className="relative w-72 h-72 md:w-80 md:h-80">
-              <div className="absolute inset-0 rounded-full bg-[#F5F7FF] blur-2xl" />
-              <div className="absolute inset-4 rounded-full bg-[#F5F7FF] shadow-2xl" />
-              <div className="absolute inset-8 flex items-center justify-center">
-              <Image
-                  src={circle}
-                  alt="Circles Ring"
-                  width={1600}
-                  height={1900}
-                  className="w-full h-auto absolute right-0 -bottom-13 scale-[2]"
-                  priority
-                />
-                <Image
-                  src={person}
-                  alt="Happy customer using BalloAds"
-                  width={280}
-                  height={280}
-                  className="object-contain drop-shadow-2xl bottom-5 scale-[1.5]"
-                  priority
-                />
-              </div>
-            </div>
-          </div>
+              {chartSeries.map((series) => (
+                <span
+                  key={series.label}
+                  className={`features-chart__tag features-chart__tag--${series.tag.align}`}
+                  style={{
+                    left: `${(series.tag.x / CHART.w) * 100}%`,
+                    top: `${(series.tag.y / CHART.h) * 100}%`,
+                  }}
+                  aria-hidden="true"
+                >
+                  {series.label}
+                </span>
+              ))}
+            </figure>
+          </FadeUpReveal>
         </div>
+      </section>
 
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute -top-40 right-0 w-96 h-96 rounded-full bg-[#F5F7FF] blur-[120px]" />
-          <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full bg-[#F5F7FF] blur-[120px]" />
+      <section className="features-stats">
+        <FadeUpReveal delay={0.08} className="features-stats__row">
+          <div className="features-stat">
+            <p className="features-stat__value">3.5M</p>
+            <h3 className="features-stat__title">Reach</h3>
+            <p className="features-stat__body">
+              Get instant access to millions of active users across web push, pop-ups, SMS, email, and
+              WhatsApp - putting your message exactly where people are already engaged. With smart
+              targeting and strong delivery rates, your brand stays visible across key digital touchpoints.
+            </p>
+          </div>
+
+          <div className="features-stat">
+            <p className="features-stat__value">56%</p>
+            <h3 className="features-stat__title">ROI</h3>
+            <p className="features-stat__body">
+              Powered by real-time analytics, every campaign becomes more efficient and cost-effective.
+              Businesses gain higher conversions, lower acquisition costs, and clear, measurable returns
+              that outperform traditional advertising.
+            </p>
+          </div>
+        </FadeUpReveal>
+      </section>
+
+      <section className="features-cta">
+        <div className="features-cta__inner">
+          <FadeUpReveal className="features-cta__copy">
+            <div className="glitch-text">
+              <h3 className="features-cta__title">
+                <span>Rebranding the</span> <span>future of your</span>{" "}
+                <span>industry starts here.</span>
+              </h3>
+            </div>
+            <Link href={isFeatureEnabled("bookDemo") ? "/book-demo?from=features" : "https://crm.balloads.com/demo"}
+              onClick={(e) => openBookDemo(e, "features")} className="features-cta__button">
+              Book a free demo
+              <span className="features-cta__button-icon" aria-hidden="true">
+                <ChevronRight strokeWidth={2.25} />
+              </span>
+            </Link>
+          </FadeUpReveal>
+
+          <FadeUpReveal delay={0.15} yOffset={40} className="features-cta__art">
+            <span className="features-cta__ring" aria-hidden="true" />
+            <Image
+              src={person}
+              alt="Smiling customer using BalloAds on a phone"
+              sizes="(max-width: 900px) 70vw, 26rem"
+              className="features-cta__person"
+            />
+          </FadeUpReveal>
         </div>
       </section>
     </main>

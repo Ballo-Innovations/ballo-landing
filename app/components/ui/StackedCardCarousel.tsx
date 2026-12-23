@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
 
 export type StackedCard = {
   title: string;
@@ -19,6 +20,15 @@ const DEFAULT_ITEMS: StackedCard[] = [
   { title: "Growing your business online", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=640&h=900&q=70" },
 ];
 
+/**
+ * The cards paint their photo as a CSS background, which skips Next's image
+ * optimiser, so a CMS cover went out as its full original (2.2 MB for one PNG)
+ * on phones too. The hero card is at most 320px wide: ask for the optimised
+ * file at that size, whose `src` is the 2x (640px) WebP.
+ */
+const cardImageUrl = (src: string) =>
+  getImageProps({ src, alt: "", width: 320, height: 457 }).props.src;
+
 /* Tier ratios relative to the hero card (measured from the original). */
 const SCALES = [1, 0.77, 0.64, 0.5];
 /* Top-edge drop as a fraction of hero width: 0 / 70 / 125 / 150 at heroW=320 */
@@ -31,7 +41,9 @@ function pickConfig(w: number) {
   if (w >= 1024) return { heroW: 320, ov: 0.34, maxTier: 3 };
   if (w >= 768) return { heroW: 264, ov: 0.4, maxTier: 3 };
   if (w >= 560) return { heroW: 234, ov: 0.46, maxTier: 2 };
-  return { heroW: Math.max(180, Math.min(210, w * 0.52)), ov: 0.56, maxTier: 1 };
+  // Phones: let the hero card fill far more of the column so the side cards
+  // just peek and the empty space around the stack is evened out.
+  return { heroW: Math.max(230, Math.min(290, w * 0.72)), ov: 0.62, maxTier: 1 };
 }
 
 const Chevron = ({ dir = "right" }: { dir?: "left" | "right" }) => (
@@ -140,7 +152,7 @@ export function StackedCardCarousel({
               style={{
                 width: heroW,
                 height: heroH,
-                backgroundImage: `url(${item.img})`,
+                backgroundImage: `url(${cardImageUrl(item.img)})`,
                 transform: `translateX(calc(-50% + ${x}px)) translateY(${y}px) scale(${s})`,
                 zIndex: visible ? Z_BY_TIER[tEff] : 0,
                 opacity: visible ? 1 : 0,

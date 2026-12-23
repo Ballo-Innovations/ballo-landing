@@ -1,7 +1,7 @@
 "use client";
 // components/marketing/HeroSection.tsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 import Link from 'next/link';
@@ -9,6 +9,18 @@ import clsx from 'clsx'; // Utility for conditionally joining class names
 import person from "@/public/Assets/15.png";
 import circle from "@/public/Assets/9.png";
 import man from "@/public/BalloAds Assets 2/18.png";
+import { GapTypewriter } from "./GapTypewriter";
+import { BusinessDesign } from "./BusinessDesign";
+import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
+import { openBookDemo } from "@/lib/demoBooking/open";
+import { isHiddenPage } from "@/lib/hiddenPages";
+
+// The value the server and the first client render agree on. A `?features=`
+// override is applied after mount, like every other flag on the site.
+const DESIGN_BY_DEFAULT = resolveFlag({
+  env: process.env.NEXT_PUBLIC_FEATURE_BUSINESS_DESIGN,
+  defaultEnabled: process.env.NODE_ENV === "development",
+});
 
 // --- Prop Types & Variants ---
 
@@ -77,106 +89,159 @@ const Button: React.FC<ButtonProps> = ({
 // --- Component Definition ---
 
 const HeroSection: React.FC = () => {
-  // State to capture the user's business needs
+  // Captures the user's business needs. Blanks show an animated placeholder
+  // until the user types their own answer.
   const [formData, setFormData] = useState({
     businessType: '',
-    messageCount: '',
-    audience: '',
-    recipient: '',
-    frequency: '',
+    location: '',
+    businessName: '',
+    offering: '',
+    customerIssue: '',
+    ourStruggle: '',
+    reachCount: '',
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const [design, setDesign] = useState(DESIGN_BY_DEFAULT);
+  useEffect(() => setDesign(isFeatureEnabled("businessDesign")), []);
+
+  if (design) return <BusinessDesign values={formData} onChange={handleChange} />;
+
   return (
     <div className="bg-[var(--brand-color-1)]">
-      <section className="container mx-auto px-4 py-16 md:py-24 lg:py-16 bg-[var(--brand-color-1)]">
-        <div className="relative overflow-hidden max-w-6xl mx-auto">
-          <h3 className="text-xl md:text-2xl text-white/70 text-center mb-8 uppercase tracking-widest">
+      <section className="min-h-screen flex flex-col justify-center pt-24 pb-12 bg-[var(--brand-color-1)]">
+        {/* Content box matches the nav bar bounds. Nav = 100vw-1rem under 640px, else min(100vw-1.5rem, 84rem). */}
+        <div className="relative overflow-hidden w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] max-w-[84rem] mx-auto">
+          <h3
+            className="text-xl md:text-2xl text-center mb-8 uppercase tracking-widest bg-clip-text text-transparent"
+            style={{ backgroundImage: "radial-gradient(circle at 50% 50%, #d0e4e4, #020055)" }}
+          >
             HI! WONDERING WHICH PLAN BEST SUITS YOU? WE WILL MEET YOU WHERE YOU ARE.
           </h3>
 
-          {/* The "Sentence" Input UI 
-          We use "inline-block" and "border-b-2" to keep the design looking like a fill-in-the-blank form.
-        */}
+          {/* The "Sentence" UI. Each blank types out example scenarios on a
+              loop, so the statement reads like a live-filling fill-in-the-blank
+              form. */}
           <div className="text-3xl md:text-5xl lg:text-6xl text-white leading-tight md:leading-relaxed text-center lg:text-left">
             I have a
-            <input
-              type="text"
+            <GapTypewriter
               name="businessType"
-              placeholder="e-commerce"
-              className="bg-transparent border-b-2 border-white/40 focus:border-white outline-none px-2 mx-2 placeholder:text-white/20 w-48 md:w-72 transition-colors"
+              value={formData.businessType}
               onChange={handleChange}
+              words={["e-commerce", "salon", "boutique", "bakery"]}
+              className="w-48 md:w-72"
+              startDelay={200}
             />
-            business and want to send
-            <input
-              type="text"
-              name="messageCount"
-              placeholder="50,000"
-              className="bg-transparent border-b-2 border-white/40 focus:border-white outline-none px-2 mx-2 placeholder:text-white/20 w-40 md:w-60 transition-colors"
+            business in
+            <GapTypewriter
+              name="location"
+              value={formData.location}
               onChange={handleChange}
+              words={["Lusaka", "Kitwe", "Ndola", "Kabwe"]}
+              className="w-40 md:w-60"
+              startDelay={500}
             />
-            messages to
-            <input
-              type="text"
-              name="audience"
-              placeholder="active"
-              className="bg-transparent border-b-2 border-white/40 focus:border-white outline-none px-2 mx-2 placeholder:text-white/20 w-40 md:w-60 transition-colors"
+            called
+            <GapTypewriter
+              name="businessName"
+              value={formData.businessName}
               onChange={handleChange}
+              words={["my brand", "my shop", "my store", "our team"]}
+              className="w-48 md:w-72"
+              startDelay={800}
             />
-            people quickly and efficiently. I want to ensure
-            <input
-              type="text"
-              name="recipient"
-              placeholder="everyone"
-              className="bg-transparent border-b-2 border-white/40 focus:border-white outline-none px-2 mx-2 placeholder:text-white/20 w-48 md:w-72 transition-colors"
+            and what we do is
+            <GapTypewriter
+              name="offering"
+              value={formData.offering}
               onChange={handleChange}
+              words={["sell online", "sell food", "book jobs", "run ads"]}
+              className="w-48 md:w-72"
+              startDelay={1100}
             />
-            receives messages
-            <input
-              type="text"
-              name="frequency"
-              placeholder="instantly"
-              className="bg-transparent border-b-2 border-white/40 focus:border-white outline-none px-2 mx-2 placeholder:text-white/20 w-48 md:w-72 transition-colors"
+            . Right now, customers
+            <GapTypewriter
+              name="customerIssue"
+              value={formData.customerIssue}
               onChange={handleChange}
+              words={["not replying", "going quiet", "not buying", "ghosting us"]}
+              className="w-48 md:w-72"
+              startDelay={1400}
             />
-            .
+            is costing us money and sales, and we
+            <GapTypewriter
+              name="ourStruggle"
+              value={formData.ourStruggle}
+              onChange={handleChange}
+              words={["lose track", "miss leads", "lose sales", "fall behind"]}
+              className="w-48 md:w-72"
+              startDelay={1700}
+            />
+            . I need to reach
+            <GapTypewriter
+              name="reachCount"
+              value={formData.reachCount}
+              onChange={handleChange}
+              words={["50,000", "10,000", "5,000", "everyone"]}
+              className="w-40 md:w-60"
+              startDelay={2000}
+            />
+            people without turning it into a full-time job.
           </div>
 
           {/* Optional: Add a 'Find My Plan' button */}
-          <div className="mt-12 text-center lg:text-right">
+          <div className="mt-6 text-center lg:text-right">
             <button className="bg-white text-[var(--brand-color-1)] font-bold py-4 px-10 rounded-full hover:bg-opacity-90 transition shadow-lg">
               GET RECOMMENDED PLAN
             </button>
           </div>
         </div>
       </section>
-      <section className="container mx-auto px-4 py-10 md:py-18 lg:py-8 bg-[var(--brand-color-1)]">
-        <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-[#0F1F4C] via-[#133A7C] to-[#0A4ACB] p-[2px] shadow-2xl">
-          <div className="flex h-full flex-col gap-8 rounded-[46px] gradient-blue-grey p-6 md:flex-row md:p-8">
+      <section className="px-4 pb-10 md:px-8 bg-[var(--brand-color-1)]">
+        <div className="biz-bulk-card relative overflow-hidden rounded-[48px] bg-gradient-to-br from-[#0F1F4C] via-[#133A7C] to-[#0A4ACB] p-[2px] shadow-2xl">
+          <div className="biz-bulk-card__inner flex flex-col gap-8 rounded-[46px] gradient-blue-grey p-6 md:flex-row md:p-8">
             <div className="flex flex-1 flex-col justify-center gap-4 text-white">
               <div className="glitch-text">
-                <h1 className="text-5xl font-bold md:text-8xl">
-                  BULK SMS
+                <h1 className="text-5xl font-bold md:text-7xl">
+                  Bulk SMS!
                 </h1>
               </div>
-              <p className="text-base text-white">
+              <p className="landing-body text-white">
                 With this service, you can send bulk SMS campaigns
                 instantly to thousands of recipients with just a few
                 clicks. The platform ensures fast delivery, detailed
                 analytics, and personalised messaging, helping......
               </p>
+              {!isHiddenPage("/sms-marketing") && (
+                <Link href="/sms-marketing" className="biz-bulk-card__link">
+                  read more
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M13 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              )}
             </div>
-            <div className="relative flex flex-1 items-center justify-center">
+            <div className="biz-bulk-card__media flex-1">
               <div className="absolute -top-8 -right-6 h-48 w-48 rounded-full bg-[var(--brand-color-2)]/10 blur-2xl" />
               <Image
                 src={man}
                 alt="Smiling marketer"
                 width={360}
                 height={320}
-                className="relative h-auto w-full max-w-xs scale-[1.3] object-contain rounded-[46px]"
+                className="relative rounded-[46px]"
                 priority
               />
             </div>
@@ -193,12 +258,13 @@ const HeroSection: React.FC = () => {
                 Rebranding the future of your industry starts here.
               </h3>
             </div>
-            <p className="text-base md:text-lg text-white/70 leading-relaxed max-w-xl">
+            <p className="landing-body text-white/70 max-w-xl">
               Book a tailored BalloAds demo and see how our omnichannel marketing platform can help you
               unlock new revenue, accelerate growth and engage your audience in real time.
             </p>
             <Link
-              href="/book-demo"
+              href={isFeatureEnabled("bookDemo") ? "/book-demo?from=business" : "https://crm.balloads.com/demo"}
+              onClick={(e) => openBookDemo(e, "business")}
               className="inline-flex items-center gap-3 w-fit px-8 py-4 rounded-full bg-white text-[var(--dark-blue)] font-semibold text-lg shadow-lg hover:bg-[var(--brand-color-2)] transition-colors"
             >
               Book a free demo

@@ -1,6 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
 :root {
   --background: #ffffff;
+  /* Base colour of the page canvas. The site is dark on every route, so this
+     is what must sit behind everything — see the html/body rules below. */
+  --page-base: #05043a;
+  /* Default page background (flag defaultPageBg): the lighter blue at the
+     top of the home hero, i.e. the first stop of PageGradient (#153D87).
+     Pages that set their own background keep it. */
+  --page-default-bg: #153d87;
   --foreground: #171717;
   --brand-color-1: #020055;
   --brand-color-2: #0b4d8c;
@@ -25,7 +31,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-ubuntu), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Calibri, "Carlito", "Segoe UI", Arial, sans-serif;
   --font-mono: var(--font-ubuntu-mono), ui-monospace, monospace;
 }
 
@@ -36,9 +42,35 @@
   }
 }
 
+html {
+  background-color: var(--page-base);
+}
+
+/* Flag defaultPageBg: every page sits on the hero's light blue unless it sets
+   its own background. The home page keeps the dark canvas: its scroll
+   gradient (.page-gradient) runs down to black, and the canvas shows through
+   wherever a fast scroll has not repainted yet. */
+html[data-page-bg="hero"] {
+  background-color: var(--page-default-bg);
+}
+html[data-page-bg="hero"]:has(.page-gradient) {
+  background-color: var(--page-base);
+}
+
+/* Transparent — see the note in globals.css: an opaque body background covers
+   negative-z-index layers such as .page-gradient. */
 body {
-  background: var(--background);
+  background: transparent;
   color: var(--foreground);
+  font-family: Calibri, "Carlito", "Segoe UI", Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
 }
 

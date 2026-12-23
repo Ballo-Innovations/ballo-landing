@@ -150,3 +150,375 @@
   /* Large desktop styles */
 }
 
+
+/* =============================================================
+   Pricing as one rate table (flag: pricingRateTable).
+   File: app/pricing/PricingRateTable.tsx. Dark page in the same
+   vocabulary as /professional: Ubuntu, blue rules, white type.
+   ============================================================= */
+
+.prt {
+  min-height: 100vh;
+  padding: clamp(8rem, 13vw, 10.5rem) clamp(1rem, 5.5vw, 5rem) clamp(4rem, 7vw, 6rem);
+  background: linear-gradient(180deg, #070a5c 0%, #050747 28%, #020222 68%, #000 100%);
+  color: #fff;
+  font-family: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+}
+
+.prt__inner {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 3.8vw, 3.25rem);
+  max-width: 71rem;
+  margin: 0 auto;
+}
+
+.prt__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 54rem;
+}
+
+.prt__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 5.3vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: -1px 0 #ff3b30, 1px 0 #00a3ff;
+}
+
+.prt__lede {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.45;
+}
+
+.prt__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.prt__label {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.prt__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+.prt__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.125rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-family: inherit;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.prt__tab:hover {
+  border-bottom-color: rgba(90, 200, 250, 0.5);
+}
+
+.prt__tab.is-active {
+  font-weight: 700;
+  border-bottom-color: #5ac8fa;
+}
+
+.prt__volume {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.prt__input {
+  width: 13.75rem;
+  max-width: 100%;
+  height: 3.25rem;
+  padding: 0 1rem;
+  border: 2px solid #2f7bd8;
+  border-radius: 0.75rem;
+  background: rgba(4, 6, 60, 0.6);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Currency picker and volume side by side; they wrap under each other on
+   a narrow screen. */
+.prt__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.prt__select {
+  width: 15rem;
+  padding-right: 2.5rem;
+  font-size: 1.0625rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1.1rem;
+  cursor: pointer;
+}
+
+.prt__select option {
+  color: #000;
+  background: #fff;
+}
+
+/* Under the table while another currency is shown: what the figures mean. */
+.prt__fx {
+  max-width: 52rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #c9d0ec;
+}
+
+.prt__fx a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prt__tab:focus-visible,
+.prt__input:focus-visible,
+.prt__fx a:focus-visible,
+.prt-btn:focus-visible {
+  outline: 3px solid #6bdfff;
+  outline-offset: 3px;
+}
+
+/* ---- Table: channels across, volume bands down ---- */
+.prt__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.prt__table th,
+.prt__table td {
+  padding: clamp(0.7rem, 1.15vw, 1rem) clamp(0.4rem, 1.2vw, 1rem);
+  border-bottom: 1px solid rgba(35, 115, 175, 0.55);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.prt__table th:first-child {
+  width: 34%;
+  padding-left: 0;
+}
+
+.prt__table th:last-child,
+.prt__table td:last-child {
+  padding-right: 0;
+}
+
+.prt__table .prt__num {
+  text-align: right;
+}
+
+.prt__table thead th {
+  padding-top: 0;
+  padding-bottom: clamp(0.9rem, 1.6vw, 1.4rem);
+  border-bottom: 3px solid #2373af;
+  vertical-align: bottom;
+}
+
+.prt__corner {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.prt__channel {
+  display: block;
+  font-size: clamp(1.2rem, 2.95vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.prt__note {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+  font-weight: 500;
+}
+
+/* The visitor's own totals: the answer, so it comes first and largest. */
+.prt__table .prt__yours th,
+.prt__table .prt__yours td {
+  padding-block: clamp(1.1rem, 2.2vw, 1.875rem);
+  border-bottom: 3px solid #2373af;
+}
+
+.prt__yours th {
+  font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+}
+
+.prt__total {
+  font-size: clamp(1.15rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A band the visitor's volume is not in steps back; theirs stays white. */
+.prt__band th,
+.prt__band td {
+  font-size: clamp(0.9rem, 1.4vw, 1.1875rem);
+  font-weight: 500;
+  color: #aeb6d8;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.prt__band.is-active th,
+.prt__band.is-active td {
+  font-weight: 700;
+  color: #fff;
+  background: rgba(47, 123, 216, 0.22);
+}
+
+.prt__band.is-active th:first-child {
+  box-shadow: inset 3px 0 0 #5ac8fa;
+  padding-left: 0.75rem;
+}
+
+.prt__band:last-child th,
+.prt__band:last-child td {
+  border-bottom: 3px solid #2373af;
+}
+
+/* Phones: three price columns need the room, so the headings shrink and
+   their one-line notes go. */
+@media (max-width: 559px) {
+  .prt__table th:first-child {
+    width: 30%;
+  }
+
+  .prt__table th,
+  .prt__table td {
+    padding-inline: 0.25rem;
+  }
+
+  .prt__channel {
+    font-size: 1rem;
+  }
+
+  .prt__note {
+    display: none;
+  }
+
+  /* Converted totals run longer (MK131,054): small enough to stay on one
+     line, and wrapping only rather than running into the next column. */
+  .prt__total {
+    font-size: 0.875rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .prt__fields,
+  .prt__fields .prt__volume,
+  .prt__select {
+    width: 100%;
+  }
+
+  .prt__band.is-active th:first-child {
+    padding-left: 0.5rem;
+  }
+}
+
+/* ---- Foot ---- */
+.prt__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+}
+
+.prt__footnote {
+  flex: 1 1 20rem;
+  max-width: 39rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.prt__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.prt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0 1.125rem 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.prt-btn__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.prt-btn--primary {
+  background: linear-gradient(90deg, #0a0c58 0%, #343a84 45%, #a3acc9 100%);
+  color: #fff;
+}
+
+.prt-btn--primary:hover {
+  background: linear-gradient(90deg, #12157a 0%, #454ca0 45%, #bcc4dd 100%);
+}
+
+.prt-btn--light {
+  background: #fff;
+  color: #020055;
+}
+
+.prt-btn--light:hover {
+  background: #dbe6ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prt__tab,
+  .prt__band th,
+  .prt__band td,
+  .prt-btn {
+    transition: none;
+  }
+}

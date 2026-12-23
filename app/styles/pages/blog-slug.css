@@ -1,164 +1,547 @@
 /* ============================================
    Blog Post Detail Page Styles
-   File: app/blog/[slug]/page.tsx
+   File: app/blog/[slug]/BlogPostContent.tsx
+   Cards (.blog-card) and the page gradient (.blog-page) come from blog.css.
    ============================================ */
 
-/* Blog Post Page Container */
-.blog-post-page {
-  /* Add main page container styles here */
+.post-page {
+  padding-top: 6.5rem;
 }
 
-.blog-post-page__container {
-  /* Add page container styles here */
+/* Hero banner — near full-bleed photo with the title over it */
+.post-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(360px, 52vw, 690px);
+  /* Edges line up with the header bar: --blog-frame lives in blog.css. */
+  width: var(--blog-frame);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+.post-hero__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 5, 30, 0.05) 30%, rgba(5, 5, 30, 0.55) 62%, rgba(5, 5, 30, 0.88) 100%);
+}
+.post-hero__inner {
+  position: relative;
+  width: 100%;
+  padding: 0 clamp(1.25rem, 3.5vw, 3.25rem) 1.1rem;
+}
+.post-hero__title {
+  max-width: 48rem;
+  font-size: clamp(1.8rem, 4.6vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.post-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+.post-hero__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.post-tag {
+  --chip-h: 2rem;
+  font-size: 0.82rem;
+}
+.post-hero__date {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.72);
 }
 
-/* Blog Post Header */
-.blog-post-page__header {
-  /* Add header section styles here */
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.post-author__avatar {
+  position: relative;
+  display: inline-flex;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, var(--blue), var(--cyan-bright));
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.post-author__text {
+  display: flex;
+  flex-direction: column;
+}
+.post-author__name {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.post-author__role {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
 }
 
-.blog-post-page__back-link {
-  /* Add back to blog link styles here */
+/* Body + sidebar */
+.post-layout {
+  display: grid;
+  gap: 3rem;
+  width: var(--blog-frame);
+  margin: 0 auto;
+  padding: 3rem 0 0;
 }
-
-.blog-post-page__category {
-  /* Add category badge styles here */
-}
-
-.blog-post-page__title {
-  /* Add post title styles here */
-}
-
-.blog-post-page__meta {
-  /* Add meta information container styles here */
-}
-
-.blog-post-page__author {
-  /* Add author information styles here */
-}
-
-.blog-post-page__date {
-  /* Add publication date styles here */
-}
-
-.blog-post-page__read-time {
-  /* Add reading time styles here */
-}
-
-/* Blog Post Featured Image */
-.blog-post-page__featured-image {
-  /* Add featured image container styles here */
-}
-
-.blog-post-page__image {
-  /* Add featured image styles here */
-}
-
-/* Blog Post Content */
-.blog-post-page__content {
-  /* Add post content container styles here */
-}
-
-.blog-post-page__content h1,
-.blog-post-page__content h2,
-.blog-post-page__content h3 {
-  /* Add heading styles within content here */
-}
-
-.blog-post-page__content p {
-  /* Add paragraph styles within content here */
-}
-
-.blog-post-page__content a {
-  /* Add link styles within content here */
-}
-
-.blog-post-page__content img {
-  /* Add image styles within content here */
-}
-
-.blog-post-page__content blockquote {
-  /* Add blockquote styles within content here */
-}
-
-.blog-post-page__content code {
-  /* Add code styles within content here */
-}
-
-.blog-post-page__content pre {
-  /* Add pre/code block styles within content here */
-}
-
-.blog-post-page__content ul,
-.blog-post-page__content ol {
-  /* Add list styles within content here */
-}
-
-.blog-post-page__content li {
-  /* Add list item styles within content here */
-}
-
-/* Blog Post Footer */
-.blog-post-page__footer {
-  /* Add post footer section styles here */
-}
-
-.blog-post-page__tags {
-  /* Add tags container styles here */
-}
-
-.blog-post-page__tag {
-  /* Add individual tag styles here */
-}
-
-.blog-post-page__share {
-  /* Add social share container styles here */
-}
-
-.blog-post-page__share-button {
-  /* Add social share button styles here */
-}
-
-/* Related Posts */
-.blog-post-page__related {
-  /* Add related posts section styles here */
-}
-
-.blog-post-page__related-title {
-  /* Add related posts title styles here */
-}
-
-.blog-post-page__related-grid {
-  /* Add related posts grid styles here */
-}
-
-/* Author Bio */
-.blog-post-page__author-bio {
-  /* Add author bio section styles here */
-}
-
-.blog-post-page__author-avatar {
-  /* Add author avatar styles here */
-}
-
-.blog-post-page__author-name {
-  /* Add author name styles here */
-}
-
-.blog-post-page__author-description {
-  /* Add author description styles here */
-}
-
-/* Responsive Breakpoints */
-@media (min-width: 768px) {
-  /* Tablet styles */
-}
-
 @media (min-width: 1024px) {
-  /* Desktop styles */
+  .post-layout {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 3.5rem;
+    padding: 3.5rem 0 0;
+  }
+}
+.post-article {
+  min-width: 0;
+}
+/* Same body size as the home page's paragraphs (.landing-body). The prose
+   class sets its own 1rem, so this has to target it directly. */
+.post-article .prose {
+  font-size: var(--landing-body-size);
+  line-height: var(--landing-body-leading);
+}
+.post-article img {
+  width: 100%;
 }
 
-@media (min-width: 1280px) {
-  /* Large desktop styles */
+/* Article typography. The prose-* utilities in BlogBody need
+   @tailwindcss/typography, which this app doesn't load, so the body is
+   styled here instead. */
+.post-article .prose {
+  max-width: 46rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+.post-article .prose > * + * {
+  margin-top: 1.15em;
+}
+.post-article .prose > p:first-child {
+  font-size: 1.2em;
+  line-height: 1.6;
+  color: #fff;
+}
+.post-article .prose h2,
+.post-article .prose h3,
+.post-article .prose h4 {
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.post-article .prose h2 {
+  position: relative;
+  margin-top: 2.6em;
+  padding-top: 1.1em;
+  font-size: 1.65em;
+}
+.post-article .prose h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--brand-color-4),
+    var(--brand-color-3) 45%,
+    color-mix(in srgb, var(--brand-color-3) 15%, transparent)
+  );
+}
+.post-article .prose h3 {
+  margin-top: 2em;
+  font-size: 1.3em;
+  color: var(--brand-color-5);
+}
+.post-article .prose h4 {
+  margin-top: 1.6em;
+  font-size: 1.08em;
+}
+.post-article .prose h2 + *,
+.post-article .prose h3 + *,
+.post-article .prose h4 + * {
+  margin-top: 0.6em;
+}
+.post-article .prose strong {
+  color: #fff;
+  font-weight: 700;
+}
+.post-article .prose em {
+  color: rgba(255, 255, 255, 0.95);
+}
+.post-article .prose a {
+  color: var(--brand-color-4);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand-color-4) 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.post-article .prose a:hover {
+  text-decoration-color: var(--brand-color-4);
+}
+.post-article .prose ul,
+.post-article .prose ol {
+  padding-left: 0;
+  list-style: none;
+}
+.post-article .prose li {
+  position: relative;
+  padding-left: 2rem;
+}
+.post-article .prose li + li {
+  margin-top: 0.55em;
+}
+.post-article .prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.45rem;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--brand-color-4);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand-color-4) 60%, transparent);
+}
+.post-article .prose ol {
+  counter-reset: post-ol;
+}
+.post-article .prose ol > li {
+  counter-increment: post-ol;
+}
+.post-article .prose ol > li::before {
+  content: counter(post-ol);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--brand-color-1);
+  background: var(--brand-color-4);
+}
+.post-article .prose li > p {
+  margin: 0;
+}
+.post-article .prose blockquote {
+  margin: 1.8em 0;
+  padding: 1.1em 1.4em;
+  border-left: 3px solid var(--brand-color-4);
+  border-radius: 0 1rem 1rem 0;
+  background: linear-gradient(90deg, rgba(63, 219, 255, 0.1), rgba(34, 115, 175, 0.06));
+  color: rgba(255, 255, 255, 0.92);
+}
+.post-article .prose blockquote > * + * {
+  margin-top: 0.6em;
+}
+.post-article .prose code {
+  padding: 0.12em 0.4em;
+  border-radius: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: #fff;
+  background: rgba(189, 212, 220, 0.12);
+}
+.post-article .prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.2rem;
+  border-radius: 0.9rem;
+  background: rgba(0, 0, 20, 0.45);
+  border: 1px solid rgba(189, 212, 220, 0.12);
+}
+.post-article .prose pre code {
+  padding: 0;
+  background: none;
+}
+.post-article .prose hr {
+  margin: 2.5em 0;
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(189, 212, 220, 0.3), transparent);
+}
+.post-article .prose img {
+  border-radius: 1rem;
+}
+.post-article .prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.post-article .prose th,
+.post-article .prose td {
+  padding: 0.6em 0.8em;
+  text-align: left;
+  border-bottom: 1px solid rgba(189, 212, 220, 0.14);
+}
+.post-article .prose th {
+  color: #fff;
+  font-weight: 700;
 }
 
+/* Media in the article body: uploaded video/audio and third-party players
+   (sanitized in lib/contentFormat.ts). */
+.post-article video,
+.post-article audio,
+.post-article iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.75rem 0;
+  border: 0;
+  border-radius: 1rem;
+  color-scheme: dark;
+}
+.post-article video {
+  background: #000;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+}
+.post-article audio {
+  height: 3.25rem;
+  border-radius: 999px;
+}
+.post-article iframe[src*="youtube"],
+.post-article iframe[data-embed="vimeo"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.post-article iframe[data-embed="spotify"] {
+  height: 152px;
+  border-radius: 12px;
+}
+.post-article iframe[src*="/embed/show/"],
+.post-article iframe[src*="/embed/playlist/"],
+.post-article iframe[src*="/embed/album/"] {
+  height: 352px;
+}
+.post-article iframe[data-embed="soundcloud"] {
+  height: 166px;
+  border-radius: 0.75rem;
+}
+.post-article iframe[data-embed="tiktok"] {
+  width: min(100%, 340px);
+  height: 740px;
+  margin-inline: auto;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+.post-action {
+  position: relative;
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.post-action svg { width: 1.9rem; height: 1.9rem; }
+.post-action:hover { color: var(--cyan-bright); transform: translateY(-1px); }
+.post-action__note {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 0.3rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.post-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-top: 0.5rem;
+}
+/* The column follows the reader down the article. 8.5rem clears the
+   floating nav. */
+@media (min-width: 1024px) {
+  .post-aside {
+    position: sticky;
+    top: 8.5rem;
+    align-self: start;
+    padding-top: 0;
+  }
+}
+.post-aside__label {
+  margin-bottom: 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-color-4);
+}
+
+/* Related list: dark glass panel, one row per post */
+.post-related {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(160deg, rgba(34, 115, 175, 0.18), rgba(11, 16, 80, 0.55));
+  border: 1px solid rgba(63, 219, 255, 0.16);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+}
+.post-related__item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem;
+  border-radius: 0.9rem;
+  transition: background 0.2s ease;
+}
+.post-related__item + .post-related__item {
+  position: relative;
+}
+.post-related__item + .post-related__item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0.65rem;
+  right: 0.65rem;
+  height: 1px;
+  background: rgba(189, 212, 220, 0.1);
+}
+.post-related__item:hover {
+  background: rgba(63, 219, 255, 0.08);
+}
+.post-related__thumb {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, var(--brand-color-3), var(--brand-color-1));
+}
+.post-related__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.post-related__name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.2s ease;
+}
+.post-related__item:hover .post-related__name {
+  color: var(--brand-color-4);
+}
+.post-related__by {
+  font-size: 0.72rem;
+  color: rgba(189, 212, 220, 0.75);
+}
+.post-related__arrow {
+  color: rgba(255, 255, 255, 0.55);
+}
+.post-related__item:hover .post-related__arrow {
+  color: var(--brand-color-4);
+  transform: translateX(3px);
+}
+.post-related__all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0.15rem 0.15rem;
+  padding: 0.7rem;
+  border-radius: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-color-4);
+  background: rgba(63, 219, 255, 0.07);
+  transition: background 0.2s ease;
+}
+.post-related__all:hover {
+  background: rgba(63, 219, 255, 0.14);
+}
+.post-related__all:hover .blog-arrow-circle {
+  transform: translateX(3px);
+}
+/* Wider and shorter than the grid cards so the whole column fits the
+   screen while it sticks. */
+.post-aside__card {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+/* Bottom grid */
+.post-more {
+  position: relative;
+  width: var(--blog-frame);
+  margin: 0 auto;
+  padding: 5rem 0 0;
+}
+.post-section-title {
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-weight: 700;
+}
+.post-more__rings {
+  position: absolute;
+  left: 50%;
+  bottom: -9rem;
+  width: min(820px, 120vw);
+  transform: translateX(-55%) rotate(180deg);
+  opacity: 0.4;
+  pointer-events: none;
+}
+.post-more__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.75rem;
+  margin-top: 1.75rem;
+}
+@media (min-width: 900px) {
+  .post-more__grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.post-ctas {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem 3rem;
+  padding: 3.5rem 1.25rem 6rem;
+}
+
+@media print {
+  .post-aside,
+  .post-more,
+  .post-ctas,
+  .post-actions { display: none; }
+}
