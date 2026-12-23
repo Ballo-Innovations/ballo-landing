@@ -236,6 +236,10 @@
 .hero-store-badges[data-shown] .hero-store-badges__item {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  /* Clickable once they are on screen: each opens the coming-soon popup. Only
+     while shown, so a badge faded out on the way back up is not an invisible
+     click target over the hero. */
+  pointer-events: auto;
 }
 
 /* Staggered both ways: the second follows the first in, and leaves first. */
@@ -252,10 +256,10 @@
   }
 }
 
-/* Never a hover target here — they are scenery on a pinned stage, and the
-   lift the real badges do on hover would fight the stagger they arrive on. */
+/* Clickable (they open the coming-soon popup) but not tab stops; see
+   `StoreBadge`'s `decorative`. The hover lift is on the button and the arrival
+   stagger on its wrapper, so the two don't fight. */
 .hero-store-badges .store-btn--static {
-  cursor: default;
   /* Fills the column's fixed width; the text stays left-aligned against the
      icon rather than centring in whatever room is left over. */
   width: 100%;
