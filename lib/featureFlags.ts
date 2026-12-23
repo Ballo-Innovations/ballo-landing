@@ -29,7 +29,8 @@ export type FeatureName =
   | "howItWorksDesign"
   | "pricingRateTable"
   | "pricingCurrencies"
-  | "brutusStage";
+  | "brutusStage"
+  | "mobileHome";
 
 const STORAGE_KEY = "balloads.feature-overrides";
 
@@ -129,6 +130,10 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   // browser and never reaches the business, so it stays off until it posts to
   // the backend's public subscribe route.
   subscriptionPages: process.env.NEXT_PUBLIC_FEATURE_SUBSCRIPTION_PAGES,
+  // Phones (under 768px) get a plain stacked home page with swipe rows instead
+  // of the pinned scroll story (George picked option B, 2026-12-23). Read on
+  // the server only, so no localStorage override applies.
+  mobileHome: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HOME,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
