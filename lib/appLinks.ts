@@ -20,7 +20,7 @@ export const APP_LINKS = {
   /** Create a developer portal account. */
   developerSignUp: `${DEVELOPER_PORTAL_URL}/register`,
   /** API documentation, reached through the developer portal. */
-  // Production API docs (Firebase site ballo-ads-docs-live).
+  /** Production API documentation. Override with NEXT_PUBLIC_API_DOCS_URL. */
   developerDocs: trimSlash(
     process.env.NEXT_PUBLIC_API_DOCS_URL || "https://docs.balloads.com",
   ),
