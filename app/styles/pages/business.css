@@ -107,8 +107,11 @@
   border-bottom-color: #fff;
 }
 
+/* The padding gives each blank a tap target of about 40px on phones; the
+   matching negative margin keeps the text and the underline where they were. */
 .bizd-blank input {
-  padding: 0 0.15em;
+  padding: 8px 0.15em;
+  margin: -8px 0;
   font: inherit;
 }
 
