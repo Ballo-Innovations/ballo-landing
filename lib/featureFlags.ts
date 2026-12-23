@@ -30,7 +30,8 @@ export type FeatureName =
   | "pricingRateTable"
   | "pricingCurrencies"
   | "brutusStage"
-  | "mobileHome";
+  | "mobileHome"
+  | "tabletHome";
 
 const STORAGE_KEY = "balloads.feature-overrides";
 
@@ -134,6 +135,9 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   // of the pinned scroll story (George picked option B, 2026-12-23). Read on
   // the server only, so no localStorage override applies.
   mobileHome: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HOME,
+  // With mobileHome: tablets (768-1199px) get the stacked home page too
+  // (George, 2026-12-23). Server-only, like mobileHome.
+  tabletHome: process.env.NEXT_PUBLIC_FEATURE_TABLET_HOME,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
