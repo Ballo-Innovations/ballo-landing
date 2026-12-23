@@ -181,7 +181,8 @@ export default async function HowItWorksPage() {
               Get Started
               <CircleArrow />
             </SignUpLink>
-            <Link href="/guides" className="hiw-btn hiw-btn--secondary">
+            {/* Plays the launch video further down this page. */}
+            <Link href="#demo-video" className="hiw-btn hiw-btn--secondary">
               Watch Demo
               <CircleArrow />
             </Link>
@@ -200,7 +201,7 @@ export default async function HowItWorksPage() {
       </section>
 
       {/* ---- Video spotlight ---- */}
-      <section className="hiw-spotlight px-4 pb-14 md:px-8 md:pb-20">
+      <section id="demo-video" className="hiw-spotlight px-4 pb-14 md:px-8 md:pb-20">
         <div className="container mx-auto flex max-w-5xl flex-col gap-7">
           <div className="hiw-spotlight__head">
             <p className="hiw-spotlight__copy">

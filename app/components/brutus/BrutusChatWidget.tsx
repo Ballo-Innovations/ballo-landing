@@ -93,6 +93,14 @@ export function BrutusChatWidget() {
     };
   }, [enabled]);
 
+  // Other pages (the contact page) open the panel with this event.
+  useEffect(() => {
+    if (!enabled) return;
+    const open = () => setIsOpen(true);
+    window.addEventListener("open-site-assistant", open);
+    return () => window.removeEventListener("open-site-assistant", open);
+  }, [enabled]);
+
   // Keep the newest turn in view. `scrollTop` on the thread only, never the
   // page, so opening the widget cannot pull the visitor out of a section.
   useEffect(() => {

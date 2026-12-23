@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import WaitlistModal from "./WaitlistModal";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { WaitlistModal } from "./WaitlistModal";
 
 /**
  * WaitlistProvider — mounts the single shared WaitlistModal and exposes
@@ -19,10 +19,10 @@ type WaitlistContextValue = {
 const WaitlistContext = createContext<WaitlistContextValue | null>(null);
 
 export function WaitlistProvider({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const openWaitlist = useCallback(() => setIsOpen(true), []);
-  const closeWaitlist = useCallback(() => setIsOpen(false), []);
+  // The modal owns its open state and listens for these window events, the
+  // same contract the rest of the site (and Brutus' hand-off) already uses.
+  const openWaitlist = useCallback(() => window.dispatchEvent(new Event("open-waitlist")), []);
+  const closeWaitlist = useCallback(() => window.dispatchEvent(new Event("close-waitlist")), []);
 
   const value = useMemo(
     () => ({ openWaitlist, closeWaitlist }),
@@ -32,7 +32,7 @@ export function WaitlistProvider({ children }: { children: React.ReactNode }) {
   return (
     <WaitlistContext.Provider value={value}>
       {children}
-      <WaitlistModal isOpen={isOpen} onClose={closeWaitlist} />
+      <WaitlistModal />
     </WaitlistContext.Provider>
   );
 }

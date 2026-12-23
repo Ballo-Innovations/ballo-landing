@@ -7,7 +7,7 @@ import { LEGAL_GROUPS, getLegalDocuments } from "@/lib/legalApi";
 import { formatLegalAudience, formatLegalDate } from "@/lib/legal/format";
 
 export const metadata: Metadata = {
-  title: "Legal | BalloAds",
+  title: "Legal",
   description: "The terms, policies and data protection documents that govern BalloAds.",
 };
 

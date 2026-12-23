@@ -22,9 +22,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { step: slug } = await params;
   const raw = await getProcessStepBySlug(slug);
-  if (!raw) return { title: "How It Works | BalloAds" };
+  if (!raw) return { title: "How It Works" };
   return {
-    title: `${raw.title} | How It Works | BalloAds`,
+    title: `${raw.title} | How It Works`,
     description: raw.description,
   };
 }

@@ -39,7 +39,7 @@ export function toHowItWorksStep(raw: ProcessStep): HowItWorksStep {
     note: raw.note ?? raw.description,
     Icon: resolveIcon(raw.iconName, HelpCircle),
     screen: raw.screenImageUrl,
-    screenAlt: `${raw.title} — BalloAds app screen`,
+    screenAlt: `${raw.title}: BalloAds app screen`,
     detail: {
       intro: raw.detailIntro ?? raw.description,
       sections: raw.detailSections.map((section) => ({ heading: section.title, body: section.body })),

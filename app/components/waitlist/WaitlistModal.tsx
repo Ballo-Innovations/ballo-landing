@@ -1,44 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import { PrivacyPolicyLink } from "@/app/components/ui/PrivacyPolicyLink";
 import "@/app/styles/components/waitlist.css";
 
-/** Multicolour Google "G". */
-const GoogleIcon = (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-    <path fill="#4285F4" d="M23.06 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h6.2a5.3 5.3 0 0 1-2.3 3.48v2.89h3.72c2.18-2 3.44-4.96 3.44-8.38z" />
-    <path fill="#34A853" d="M12 24c3.1 0 5.7-1.03 7.6-2.78l-3.72-2.89c-1.03.69-2.35 1.1-3.88 1.1-2.98 0-5.5-2.01-6.4-4.72H1.76v2.98A11.5 11.5 0 0 0 12 24z" />
-    <path fill="#FBBC05" d="M5.6 14.71a6.9 6.9 0 0 1 0-4.42V7.31H1.76a11.5 11.5 0 0 0 0 9.38l3.84-2.98z" />
-    <path fill="#EA4335" d="M12 4.75c1.68 0 3.19.58 4.38 1.72l3.28-3.28C17.7 1.2 15.1 0 12 0 7.42 0 3.46 2.62 1.76 6.62l3.84 2.98C6.5 6.76 9.02 4.75 12 4.75z" />
-  </svg>
-);
-
-/** X (Twitter) logo. */
-const XIcon = (
-  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-    <path d="M18.9 1.5h3.5l-7.63 8.72L23.75 22.5h-7.03l-5.5-7.2-6.3 7.2H1.4l8.16-9.33L.75 1.5h7.2l4.98 6.58L18.9 1.5zm-1.23 18.9h1.94L6.4 3.5H4.32l13.35 16.9z" />
-  </svg>
-);
-
-/**
- * WaitlistModal — the single, reusable "Join the Waitlist" modal.
- *
- * Liquid-glass card (see styles/components/waitlist.css) re-themed to the brand
- * blues/cyan. Email, Name and Phone are all collected because the waitlist
- * backend requires all three, then submitted by the "Join the Waitlist" button. The
- * "Continue with Google/X" buttons are disabled scaffolds (no auth backend yet).
- * Focus management, Esc-to-close, aria-modal semantics and inline status are
- * preserved from the previous implementation.
- *
- * ── Backend integration boundary ──────────────────────────────────────────────
- *  Endpoint : POST /api/waitlist  (already implemented — proxies to backend /v1/waitlist)
- *  Inputs   : { name: string; email: string; phone: string }
- *  Outputs  : 201 { message, data:{ id, name, email } } | 4xx/5xx { error }
- *  Depends  : backend waitlist service (lands Week 3). UI degrades gracefully on error.
- * ──────────────────────────────────────────────────────────────────────────────
- */
+const showPrivacyLink = isFeatureEnabled("legalPages");
 
 type Status =
   | { type: "idle" }
@@ -46,35 +14,120 @@ type Status =
   | { type: "success"; message: string };
 
 const ANIM_MS = 300;
+const TOTAL_STEPS = 6;
 
-export default function WaitlistModal({
-  isOpen,
-  onClose,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-}) {
+const STEP_LABELS = [
+  "Join the waitlist",
+  "About your business",
+  "What you do",
+  "Your biggest headaches",
+  "Your audience",
+  "Your playbook",
+];
+
+const INDUSTRIES = [
+  "Retail or e-commerce",
+  "Health or clinic",
+  "School or training",
+  "Church or NGO",
+  "Finance or lending",
+  "Events or hospitality",
+  "Logistics or delivery",
+  "Something else",
+];
+
+/** Example "what you actually do" line per industry, shown as the placeholder. */
+const ACTIVITY_EXAMPLES: Record<string, string> = {
+  "Retail or e-commerce": "sell phone accessories online and deliver across Lusaka",
+  "Health or clinic": "run a dental clinic with walk-ins and booked appointments",
+  "School or training": "run weekend coding classes for teenagers",
+  "Church or NGO": "coordinate weekly services and community outreach",
+  "Finance or lending": "offer short-term loans to salaried workers",
+  "Events or hospitality": "host weddings and corporate events at our venue",
+  "Logistics or delivery": "deliver farm produce to homes every Saturday",
+  "Something else": "describe what you do in one line",
+};
+
+const PAIN_OTHER = "other";
+
+const PAINS = [
+  { v: "customers going quiet after they enquire", label: "Customers go quiet after they enquire" },
+  { v: "no-shows and missed appointments", label: "No-shows and missed appointments" },
+  { v: "sending every message by hand", label: "Sending every message by hand" },
+  { v: "chasing late payments", label: "Chasing late payments" },
+  { v: "launching to an audience that never hears about it", label: "Launches nobody hears about" },
+  { v: PAIN_OTHER, label: "Something else" },
+];
+
+const SIZES = [
+  { v: "under 500", label: "Under 500" },
+  { v: "500 to 5,000", label: "500 – 5k" },
+  { v: "5,000 to 50,000", label: "5k – 50k" },
+  { v: "over 50,000", label: "50k+" },
+];
+
+/** "a", "a and b", "a, b and c" */
+function joinNatural(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+function isValidEmail(value: string): boolean {
+  return /.+@.+\..+/.test(value.trim());
+}
+
+function isValidPhone(value: string): boolean {
+  return value.replace(/\D/g, "").length >= 9;
+}
+
+export function WaitlistModal() {
+  const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>({ type: "idle" });
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
+  const [step, setStep] = useState(1);
+  const [hint, setHint] = useState("");
+  const [invalidField, setInvalidField] = useState<string | null>(null);
+
+  // Stage 1 — contact details, submitted on their own.
+  const [name, setName] = useState("");
+  const [mail, setMail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [joined, setJoined] = useState(false);
+
+  // Stage 2 — the playbook questions.
+  const [biz, setBiz] = useState("");
+  const [loc, setLoc] = useState("");
+  const [ind, setInd] = useState(INDUSTRIES[0]);
+  const [dow, setDow] = useState("");
+  const [pains, setPains] = useState<string[]>([]);
+  const [painOther, setPainOther] = useState("");
+  const [size, setSize] = useState("");
+  const [more, setMore] = useState("");
 
   const dialogRef = useRef<HTMLDivElement>(null);
-  const firstFieldRef = useRef<HTMLInputElement>(null);
   const lastActiveRef = useRef<HTMLElement | null>(null);
 
-  // Mount + enter/exit animation, scroll-lock, and focus capture/restore.
+  const openModal = useCallback(() => setIsOpen(true), []);
+  const closeModal = useCallback(() => setIsOpen(false), []);
+
+  useEffect(() => {
+    window.addEventListener("open-waitlist", openModal);
+    window.addEventListener("close-waitlist", closeModal);
+    return () => {
+      window.removeEventListener("open-waitlist", openModal);
+      window.removeEventListener("close-waitlist", closeModal);
+    };
+  }, [openModal, closeModal]);
+
   useEffect(() => {
     if (isOpen) {
       lastActiveRef.current = document.activeElement as HTMLElement | null;
       setMounted(true);
       document.body.style.overflow = "hidden";
       const raf = requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          setAnimateIn(true);
-          firstFieldRef.current?.focus();
-        })
+        requestAnimationFrame(() => setAnimateIn(true))
       );
       return () => cancelAnimationFrame(raf);
     }
@@ -83,27 +136,30 @@ export default function WaitlistModal({
       const t = setTimeout(() => {
         setMounted(false);
         document.body.style.overflow = "";
-        // Reset transient state for next open.
         setStatus({ type: "idle" });
-        setFormData({ name: "", email: "", phone: "" });
+        setStep(1);
+        setHint("");
+        setInvalidField(null);
+        setName(""); setMail(""); setPhone(""); setJoined(false);
+        setBiz(""); setLoc(""); setInd(INDUSTRIES[0]); setDow("");
+        setPains([]); setPainOther(""); setSize(""); setMore("");
         lastActiveRef.current?.focus?.();
       }, ANIM_MS);
       return () => clearTimeout(t);
     }
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Esc to close + simple focus trap within the dialog.
   useEffect(() => {
     if (!mounted) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        closeModal();
         return;
       }
       if (e.key === "Tab" && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (focusable.length === 0) return;
         const first = focusable[0];
@@ -119,52 +175,162 @@ export default function WaitlistModal({
     };
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [mounted, onClose]);
+  }, [mounted, closeModal]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const painSummary = (): string =>
+    joinNatural(
+      pains.map((p) => (p === PAIN_OTHER ? painOther.trim() : p)).filter(Boolean)
+    );
+
+  const togglePain = (v: string) => {
+    setPains((prev) => (prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]));
+    clearHint();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** Show the hint, and if it is about one field, highlight and focus that field. */
+  const fail = (message: string, fieldId?: string): false => {
+    setHint(message);
+    setInvalidField(fieldId ?? null);
+    if (fieldId) document.getElementById(fieldId)?.focus();
+    return false;
+  };
+
+  const clearHint = () => {
+    setHint("");
+    setInvalidField(null);
+  };
+
+  const validate = (): boolean => {
+    if (step === 1) {
+      if (!name.trim()) return fail("Tell us your name.", "wl-name");
+      if (!isValidEmail(mail)) return fail("Enter an email we can reach you on.", "wl-mail");
+      if (!isValidPhone(phone)) return fail("Enter a phone number we can reach you on.", "wl-phone");
+      return true;
+    }
+    if (step === 2) {
+      if (!biz.trim()) return fail("Add your business name to continue.", "wl-biz");
+      if (!loc.trim()) return fail("Add where you operate to continue.", "wl-loc");
+    }
+    if (step === 3 && !dow.trim()) {
+      return fail("Tell us in a few words what you do.", "wl-dow");
+    }
+    if (step === 4) {
+      if (pains.length === 0) return fail("Pick at least one.");
+      if (pains.includes(PAIN_OTHER) && !painOther.trim()) {
+        return fail("Tell us what else is costing you.", "wl-pain-other");
+      }
+    }
+    if (step === 5 && !size) {
+      return fail("Choose an audience size.");
+    }
+    return true;
+  };
+
+  const postWaitlist = async (payload: Record<string, unknown>) => {
+    const response = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to join waitlist");
+    }
+    return data;
+  };
+
+  const errorMessage = (error: unknown) =>
+    error instanceof Error ? error.message : "Something went wrong. Please try again.";
+
+  /** Stage 1: register the contact straight away. */
+  const join = async () => {
+    if (!validate()) return;
+    clearHint();
+    if (joined) {
+      setStep(2);
+      return;
+    }
     setIsSubmitting(true);
     setStatus({ type: "idle" });
-
     try {
-      const response = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to join waitlist");
-      }
-      setFormData({ name: "", email: "", phone: "" });
-      setStatus({
-        type: "success",
-        message: "Thank you for joining the waitlist! We'll be in touch soon.",
-      });
+      await postWaitlist({ name: name.trim(), email: mail.trim(), phone: phone.trim() });
+      setJoined(true);
+      setStep(2);
     } catch (error) {
-      setStatus({
-        type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to join waitlist. Please try again.",
-      });
+      setStatus({ type: "error", message: errorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  /** Stage 2: send the playbook answers. */
+  const sendPlaybook = async () => {
+    setIsSubmitting(true);
+    setStatus({ type: "idle" });
+    try {
+      await postWaitlist({
+        name: name.trim(),
+        email: mail.trim(),
+        phone: phone.trim(),
+        businessName: biz.trim(),
+        location: loc.trim(),
+        industry: ind,
+        activity: dow.trim(),
+        biggestProblem: painSummary(),
+        audienceSize: size,
+        extraContext: more.trim() || undefined,
+      });
+      setStatus({
+        type: "success",
+        message: `Your playbook is on its way to ${mail.trim()}. You're also first in line for launch.`,
+      });
+    } catch (error) {
+      setStatus({ type: "error", message: errorMessage(error) });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const next = async () => {
+    if (step === 1) {
+      await join();
+      return;
+    }
+    if (!validate()) return;
+    clearHint();
+    setStatus({ type: "idle" });
+    if (step < TOTAL_STEPS) {
+      setStep(step + 1);
+      return;
+    }
+    await sendPlaybook();
+  };
+
+  const back = () => {
+    // Step 2 cannot go back to the contact step once it has been submitted.
+    if (step > 2 || (step === 2 && !joined)) {
+      setStep(step - 1);
+      clearHint();
+      setStatus({ type: "idle" });
+    }
+  };
+
   if (!mounted) return null;
+
+  const pct = Math.round((step / TOTAL_STEPS) * 100);
+  const canGoBack = step > 2;
+  const primaryLabel = isSubmitting
+    ? "Sending…"
+    : step === 1
+      ? "Join the waitlist"
+      : step === TOTAL_STEPS
+        ? "Send my playbook"
+        : "Continue";
 
   return (
     <div className="fixed inset-0 z-[9999]">
       <div
-        onClick={onClose}
+        onClick={closeModal}
         className={`wl-backdrop transition-opacity duration-300 ease-out ${
           animateIn ? "opacity-100" : "opacity-0"
         }`}
@@ -183,135 +349,229 @@ export default function WaitlistModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="waitlist-title"
-          aria-describedby="waitlist-desc"
           className="wl-card pointer-events-auto"
+          data-lenis-prevent
         >
           <div className="wl-card__aurora" aria-hidden="true" />
-          <button onClick={onClose} className="wl-close" aria-label="Close waitlist form">
+          <button onClick={closeModal} className="wl-close" aria-label="Close waitlist form">
             ×
           </button>
 
           <div className="wl-card__inner">
-            <h2 id="waitlist-title" className="wl-title">
-              Join the Waitlist
-            </h2>
-            <p id="waitlist-desc" className="wl-subtitle">
-              Be the first to know when we launch.
-            </p>
-
             {status.type === "success" ? (
-              <div role="status" className="wl-success">
-                <span className="wl-success__check" aria-hidden="true">
-                  <Check size={22} strokeWidth={3} />
-                </span>
-                {status.message}
-              </div>
+              <>
+                <h2 id="waitlist-title" className="wl-title">You&apos;re in</h2>
+                <div role="status" className="wl-success">
+                  <span className="wl-success__check" aria-hidden="true">
+                    <Check size={22} strokeWidth={3} />
+                  </span>
+                  {status.message}
+                </div>
+                <button type="button" onClick={closeModal} className="wl-submit wl-submit--done">
+                  Done
+                </button>
+              </>
             ) : (
               <>
-                <form onSubmit={handleSubmit} className="wl-form">
-                  <div className="wl-field">
-                    <div className="wl-field__body">
-                      <label htmlFor="waitlist-email" className="wl-field__label">
-                        Email
-                      </label>
-                      <input
-                        ref={firstFieldRef}
-                        type="email"
-                        id="waitlist-email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        autoComplete="email"
-                        className="wl-field__input"
-                        placeholder="you@company.com"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="wl-field">
-                    <div className="wl-field__body">
-                      <label htmlFor="waitlist-name" className="wl-field__label">
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        id="waitlist-name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        autoComplete="name"
-                        className="wl-field__input"
-                        placeholder="Your name"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="wl-field">
-                    <div className="wl-field__body">
-                      <label htmlFor="waitlist-phone" className="wl-field__label">
-                        Phone
-                      </label>
-                      <input
-                        type="tel"
-                        id="waitlist-phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        required
-                        autoComplete="tel"
-                        className="wl-field__input"
-                        placeholder="+260 …"
-                      />
-                    </div>
-                  </div>
-
-                  {status.type === "error" && (
-                    <p role="alert" className="wl-error">
-                      {status.message}
-                    </p>
-                  )}
-
-                  <button type="submit" className="wl-submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Joining…" : "Join the Waitlist"}
-                    {!isSubmitting && <ArrowRight size={18} aria-hidden="true" />}
-                  </button>
-                </form>
-
-                <div className="wl-or">OR</div>
-
-                <div className="wl-socials">
-                  <button
-                    type="button"
-                    className="wl-social"
-                    disabled
-                    aria-disabled="true"
-                    title="Social sign-in is coming soon"
-                  >
-                    <span className="wl-social__icon">{GoogleIcon}</span>
-                    Continue with Google
-                    <span className="wl-social__soon">Soon</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="wl-social"
-                    disabled
-                    aria-disabled="true"
-                    title="Social sign-in is coming soon"
-                  >
-                    <span className="wl-social__icon">{XIcon}</span>
-                    Continue with X
-                    <span className="wl-social__soon">Soon</span>
-                  </button>
+                <div className="wl-steps__meta">
+                  <span>Step {step} of {TOTAL_STEPS}</span>
+                  <span>{STEP_LABELS[step - 1]}</span>
+                </div>
+                <div className="wl-steps__track" aria-hidden="true">
+                  <div className="wl-steps__bar" style={{ width: `${pct}%` }} />
                 </div>
 
-                <p className="wl-footer">
-                  Have questions?{" "}
-                  <Link href="/live-chat" onClick={onClose}>
-                    Talk to us
-                  </Link>
-                </p>
+                <form
+                  noValidate
+                  onSubmit={(e) => { e.preventDefault(); if (!isSubmitting) next(); }}
+                  onChange={() => { if (hint) clearHint(); }}
+                >
+
+                {step === 1 && (
+                  <div>
+                    <h2 id="waitlist-title" className="wl-step__q">Join the BalloAds waitlist</h2>
+                    <p className="wl-step__sub">Get first access at launch. Then, if you like, answer five quick questions and we&apos;ll email you a playbook written for your business.</p>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-name" className="wl-field__label">Your name</label>
+                        <input id="wl-name" aria-invalid={invalidField === "wl-name"} type="text" className="wl-field__input" placeholder="Mutale Banda"
+                          value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
+                      </div>
+                    </div>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-mail" className="wl-field__label">Email</label>
+                        <input id="wl-mail" aria-invalid={invalidField === "wl-mail"} type="email" className="wl-field__input" placeholder="name@company.com"
+                          value={mail} onChange={(e) => setMail(e.target.value)} autoComplete="email" />
+                      </div>
+                    </div>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-phone" className="wl-field__label">Phone</label>
+                        <input id="wl-phone" aria-invalid={invalidField === "wl-phone"} type="tel" className="wl-field__input" placeholder="+260 97 000 0000"
+                          value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div>
+                    {joined && (
+                      <div className="wl-banner" role="status">
+                        <span className="wl-banner__check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                        You&apos;re on the list, {name.trim().split(" ")[0] || "friend"}. Answer five quick questions and we&apos;ll build a marketing playbook tailored to your business.
+                      </div>
+                    )}
+                    <h2 id="waitlist-title" className="wl-step__q">Who are we writing this for?</h2>
+                    <p className="wl-step__sub">Your business name and city go on the cover, and shape the examples inside.</p>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-biz" className="wl-field__label">Business name</label>
+                        <input id="wl-biz" aria-invalid={invalidField === "wl-biz"} type="text" className="wl-field__input" placeholder="Kabwata Fresh Foods"
+                          value={biz} onChange={(e) => setBiz(e.target.value)} autoComplete="organization" autoFocus />
+                      </div>
+                    </div>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-loc" className="wl-field__label">Where you operate</label>
+                        <input id="wl-loc" aria-invalid={invalidField === "wl-loc"} type="text" className="wl-field__input" placeholder="Lusaka, Zambia"
+                          value={loc} onChange={(e) => setLoc(e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div>
+                    <h2 id="waitlist-title" className="wl-step__q">What line of work are you in?</h2>
+                    <p className="wl-step__sub">Be specific - this is what makes the playbook yours and not a template.</p>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-ind" className="wl-field__label">Industry</label>
+                        <select id="wl-ind" className="wl-field__input wl-field__select" value={ind}
+                          onChange={(e) => setInd(e.target.value)}>
+                          {INDUSTRIES.map((x) => <option key={x} value={x}>{x}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-dow" className="wl-field__label">What you actually do</label>
+                        <textarea id="wl-dow" rows={2} aria-invalid={invalidField === "wl-dow"}
+                          className="wl-field__input wl-field__textarea wl-field__textarea--fixed"
+                          placeholder={ACTIVITY_EXAMPLES[ind] ?? ACTIVITY_EXAMPLES["Something else"]}
+                          value={dow} onChange={(e) => setDow(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                              e.preventDefault();
+                              e.currentTarget.form?.requestSubmit();
+                            }
+                          }} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div>
+                    <h2 id="waitlist-title" className="wl-step__q">What is costing you the most right now?</h2>
+                    <p className="wl-step__sub">Pick everything that stings. Your playbook opens with a fix for the first one you choose.</p>
+                    <div className="wl-choice-list" role="group" aria-label="Your biggest headaches">
+                      {PAINS.map((p) => {
+                        const active = pains.includes(p.v);
+                        return (
+                          <button key={p.v} type="button" role="checkbox" aria-checked={active}
+                            className={`wl-choice wl-choice--multi ${active ? "wl-choice--active" : ""}`}
+                            onClick={() => togglePain(p.v)}>
+                            <span>{p.label}</span>
+                            <span className="wl-choice__box" aria-hidden="true">
+                              {active && <Check size={13} strokeWidth={3} />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {pains.includes(PAIN_OTHER) && (
+                      <div className="wl-field">
+                        <div className="wl-field__body">
+                          <label htmlFor="wl-pain-other" className="wl-field__label">What else is costing you?</label>
+                          <input id="wl-pain-other" aria-invalid={invalidField === "wl-pain-other"} type="text" className="wl-field__input"
+                            placeholder="stock sitting unsold after promotions"
+                            value={painOther} onChange={(e) => setPainOther(e.target.value)} autoFocus />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {step === 5 && (
+                  <div>
+                    <h2 id="waitlist-title" className="wl-step__q">How many customers do you have?</h2>
+                    <p className="wl-step__sub">Rough is fine. It sets the send volumes and pacing we recommend.</p>
+                    <div className="wl-choice-row" role="radiogroup" aria-label="Audience size">
+                      {SIZES.map((s) => (
+                        <button key={s.v} type="button" role="radio" aria-checked={size === s.v}
+                          className={`wl-choice wl-choice--chip ${size === s.v ? "wl-choice--active" : ""}`}
+                          onClick={() => { setSize(s.v); clearHint(); }}>
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="wl-field">
+                      <div className="wl-field__body">
+                        <label htmlFor="wl-more" className="wl-field__label">Anything else we should know? (optional)</label>
+                        <textarea id="wl-more" rows={3} className="wl-field__input wl-field__textarea"
+                          placeholder="Three years old, mostly word of mouth, everything sent from one phone."
+                          value={more} onChange={(e) => setMore(e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {step === 6 && (
+                  <div>
+                    <h2 id="waitlist-title" className="wl-step__q">Ready to send your playbook?</h2>
+                    <p className="wl-step__sub">Here&apos;s what we&apos;ll write it around. Go back to change anything.</p>
+                    <dl className="wl-recap">
+                      <div><dt>Business</dt><dd>{biz} in {loc}</dd></div>
+                      <div><dt>What you do</dt><dd>{dow}</dd></div>
+                      <div><dt>Fixing first</dt><dd>{painSummary()}</dd></div>
+                      <div><dt>Reaching</dt><dd>{size} people</dd></div>
+                      <div><dt>Sending to</dt><dd>{mail.trim()}</dd></div>
+                    </dl>
+                  </div>
+                )}
+
+                {status.type === "error" && (
+                  <p role="alert" className="wl-error">{status.message}</p>
+                )}
+                {hint && <p role="alert" className="wl-hint">{hint}</p>}
+
+                <div className="wl-steps__nav">
+                  {canGoBack ? (
+                    <button type="button" onClick={back} className="wl-step-btn">
+                      <ArrowLeft size={16} aria-hidden="true" /> Back
+                    </button>
+                  ) : step === 2 && joined ? (
+                    <button type="button" onClick={closeModal} className="wl-step-btn wl-step-btn--quiet">
+                      Maybe later
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button type="submit" disabled={isSubmitting} className="wl-submit wl-submit--step">
+                    {primaryLabel}
+                    {!isSubmitting && <ArrowRight size={18} aria-hidden="true" />}
+                  </button>
+                </div>
+                {step === 1 && showPrivacyLink && (
+                  <p className="wl-fineprint">
+                    See how we use your details in our{" "}
+                    <PrivacyPolicyLink className="wl-fineprint__link" />.
+                  </p>
+                )}
+                </form>
               </>
             )}
           </div>

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const doc = n ? await getLegalVersion(slug, n) : null;
   if (!doc) return {};
   // Superseded text should not compete with the current version in search.
-  return { title: `${doc.title} (version ${doc.version}) | BalloAds`, robots: { index: false } };
+  return { title: `${doc.title} (version ${doc.version})`, robots: { index: false } };
 }
 
 export default async function LegalVersionPage({ params }: { params: Params }) {

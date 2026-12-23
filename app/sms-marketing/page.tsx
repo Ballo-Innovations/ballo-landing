@@ -4,9 +4,9 @@ import { getMarketingChannel } from "@/lib/marketingChannelsApi";
 import heroImage from "@/public/BalloAds Assets 2/24.png";
 
 export const metadata: Metadata = {
-  title: "SMS Marketing | BalloAds",
+  title: "SMS Marketing",
   description:
-    "Reach customers instantly with BalloAds bulk SMS — audience targeting, reliable delivery and campaign analytics in one place.",
+    "Reach customers instantly with BalloAds bulk SMS, with audience targeting, reliable delivery and campaign analytics in one place.",
 };
 
 const FALLBACK_HEADLINE = "Targeted bulk messaging solutions";

@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    return [
+      // The FAQ moved into /resources (Landing #65); keep old links working.
+      { source: "/faq", destination: "/resources", permanent: true },
+      // Unlinked Send SMS page from the old site; API docs now live in the
+      // developer portal (lib/appLinks.ts developerDocs).
+      {
+        source: "/resources/api",
+        destination: `${(process.env.NEXT_PUBLIC_DEVELOPER_PORTAL_URL || "https://developer.balloads.com").replace(/\/+$/, "")}/docs`,
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

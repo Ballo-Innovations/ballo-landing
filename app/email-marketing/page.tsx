@@ -4,9 +4,9 @@ import { getMarketingChannel } from "@/lib/marketingChannelsApi";
 import heroImage from "@/public/BalloAds Assets 2/23.png";
 
 export const metadata: Metadata = {
-  title: "Email Marketing | BalloAds",
+  title: "Email Marketing",
   description:
-    "Design, send and track email campaigns with BalloAds — a visual builder, audience segments and performance analytics in one place.",
+    "Design, send and track email campaigns with BalloAds: a visual builder, audience segments and performance analytics in one place.",
 };
 
 const FALLBACK_HEADLINE = "Email marketing at your fingertips";
@@ -17,7 +17,7 @@ const FALLBACK_FEATURES = [
   {
     title: "Campaign builder",
     description:
-      "Compose on-brand emails quickly with a visual builder — no code required.",
+      "Compose on-brand emails quickly with a visual builder, no code required.",
   },
   {
     title: "Audience segments",

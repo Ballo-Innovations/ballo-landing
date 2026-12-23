@@ -4,6 +4,8 @@
 // flag is on; app/business/page.tsx keeps the earlier layout for when it is off.
 // Styles: app/styles/pages/business.css (`.bizd-*`).
 
+import { openBookDemo } from "@/lib/demoBooking/open";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -126,7 +128,8 @@ export const BusinessDesign: React.FC<{
               <span>future of your </span>
               <span>industry starts here.</span>
             </h2>
-            <Link href="https://crm.balloads.com/demo" className="bizd-cta__button">
+            <Link href={isFeatureEnabled("bookDemo") ? "/book-demo?from=business" : "https://crm.balloads.com/demo"}
+              onClick={(e) => openBookDemo(e, "business")} className="bizd-cta__button">
               Book a free demo
               <CircleArrow className="bizd-cta__button-icon" />
             </Link>

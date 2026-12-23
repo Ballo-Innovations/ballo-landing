@@ -14,6 +14,8 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import logo_1 from "@/public/BalloAds Logo New/BalloAds-logo.png";
 import logo_2 from "@/public/BalloAds Logo New/BalloAds-logo-full.png";
 import { APP_LINKS } from "@/lib/appLinks";
+import { openBookDemo } from "@/lib/demoBooking/open";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 
 // Strategy 2 — "Chromium-optimized SVG compositor" (the production technique
 // for a global sticky nav over live scrolling DOM). This <filter> is applied
@@ -162,6 +164,9 @@ const Header = () => {
   const [hasScrolled, setHasScrolled] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Read after mount so the server and first client render agree.
+  const [showBookDemo, setShowBookDemo] = useState(false);
+  useEffect(() => setShowBookDemo(isFeatureEnabled("bookDemo")), []);
   const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
   const [navHighlight, setNavHighlight] = useState({ x: 0, width: 0, opacity: 0 });
   // Optimistic target of an in-flight navigation: lets the active pill move the
@@ -285,7 +290,7 @@ const Header = () => {
 
       {/* The bar stays pinned at all times — no hide-on-scroll-down. */}
       <motion.div
-        className={`header__bar ${hasScrolled ? "header__bar--scrolled" : ""}`}
+        className={`header__bar ${hasScrolled ? "header__bar--scrolled" : ""} ${showBookDemo ? "header__bar--demo" : ""}`}
         style={{ x: "-50%", zIndex: 100 }}
       >
         {/* Pill 1 — Logo */}
@@ -422,6 +427,17 @@ const Header = () => {
         {/* Pill 3 — Auth: a single "Sign in" menu that fans out to the business
             app and the developer portal. */}
         <div className="header__auth">
+          {showBookDemo && (
+            <Link
+              href="/book-demo?from=header"
+              className="header__auth-signin header__auth-demo"
+              aria-current={pathname === "/book-demo" ? "page" : undefined}
+              aria-haspopup={pathname.startsWith("/book-demo") ? undefined : "dialog"}
+              onClick={(e) => openBookDemo(e, "header")}
+            >
+              Book a demo
+            </Link>
+          )}
           <div
             className="header__auth-menu"
             onMouseEnter={() => openMenu(AUTH_MENU)}
@@ -452,6 +468,19 @@ const Header = () => {
                   onMouseEnter={() => openMenu(AUTH_MENU)}
                   onMouseLeave={scheduleClose}
                 >
+                  {showBookDemo && (
+                    <Link
+                      href="/book-demo?from=header"
+                      className="header__dropdown-link header__dropdown-link--stacked header__dropdown-link--demo"
+                      onClick={(e) => {
+                        setOpenGroup(null);
+                        openBookDemo(e, "header");
+                      }}
+                    >
+                      <span className="header__dropdown-title">Book a demo</span>
+                      <span className="header__dropdown-desc">A 30-minute walkthrough with our team</span>
+                    </Link>
+                  )}
                   {SIGN_IN_TARGETS.map((target) => (
                     <a
                       key={target.name}
@@ -546,6 +575,18 @@ const Header = () => {
             })}
 
             <div className="header__mobile-auth">
+              {showBookDemo && (
+                <Link
+                  href="/book-demo?from=header"
+                  className="header__mobile-demo"
+                  onClick={(e) => {
+                    setMobileOpen(false);
+                    openBookDemo(e, "header");
+                  }}
+                >
+                  Book a demo
+                </Link>
+              )}
               <div className="header__mobile-signin-row">
                 {SIGN_IN_TARGETS.map((target) => (
                   <a key={target.name} href={target.href} className="header__mobile-signin">

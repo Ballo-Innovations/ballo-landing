@@ -51,10 +51,13 @@ export default function BlogPostContent({
   post,
   relatedPosts,
   morePosts,
+  showSubscribe = false,
 }: {
   post: BlogPost;
   relatedPosts: BlogPost[];
   morePosts: BlogPost[];
+  /** Server-resolved subscriptionPages flag, so the link never points at a hidden page. */
+  showSubscribe?: boolean;
 }) {
   const publishedDate = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
@@ -176,9 +179,15 @@ export default function BlogPostContent({
 
       <div className="post-ctas">
         <SignUpLink className="btn-primary">Get Started</SignUpLink>
-        <Link href="/subscription" className="btn-secondary">
-          Subscribe
-        </Link>
+        {showSubscribe ? (
+          <Link href="/subscription" className="btn-secondary">
+            Subscribe
+          </Link>
+        ) : (
+          <Link href="/blog" className="btn-secondary">
+            More articles
+          </Link>
+        )}
       </div>
     </main>
   );
