@@ -243,3 +243,32 @@
     justify-content: flex-start;
   }
 }
+
+/* Phones and tablets: every footer link and social icon gets a tap target of
+   at least 40px. Links grow to 40px rows (the old 12px gap is folded into the
+   row); icons keep their 22px artwork inside a 40px hit area, with negative
+   margins so the row does not move. Scoped under footer.footer so the legacy
+   global footer.css can never win on chunk order. */
+@media (max-width: 1024px) {
+  footer.footer .footer__link-list li {
+    margin-bottom: 0;
+  }
+
+  footer.footer .footer__link-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  footer.footer .footer__socials-grid {
+    gap: 0;
+    margin: -9px 0 -9px -9px;
+  }
+
+  footer.footer .footer__social-icon {
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+  }
+}

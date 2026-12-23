@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Christmas theme for the home route, switched on from the CMS (site setting
+ * Christmas theme for the marketing site, switched on from the CMS (site setting
  * `christmas_theme`, see lib/christmasTheme.ts). Everything festive lives in
  * this folder: the component draws its own layers over the header and sets
  * <html data-xmas="on">, and christmas.css styles only under that attribute.
@@ -14,8 +14,9 @@
  *    the way back to the top;
  *  - once the snow is full a Santa hat drops onto the logo, and lifts off
  *    again when the snow starts to go;
- *  - the hero carousel swaps to its Christmas photos (HomeClient, through
- *    useChristmasActive).
+ *  - on the home page the hero carousel also swaps to its Christmas photos
+ *    (HomeClient, through useChristmasActive).
+ * The nav decoration is on every page; the photos are home only.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -63,7 +64,7 @@ type Box = { left: number; top: number; width: number; height: number };
  * Viewport rects of page elements, kept current through scroll, resize and
  * size changes. The header is fixed, so these mostly stand still.
  */
-function useRects(selectors: string[], enabled: boolean): (Box | null)[] {
+function useRects(selectors: string[], enabled: boolean, resetKey: string): (Box | null)[] {
   const key = selectors.join("|");
   const [rects, setRects] = useState<(Box | null)[]>(() => selectors.map(() => null));
 
@@ -114,7 +115,7 @@ function useRects(selectors: string[], enabled: boolean): (Box | null)[] {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [key, enabled]);
+  }, [key, enabled, resetKey]);
 
   return rects;
 }
@@ -317,7 +318,7 @@ function SantaHat({ box, on }: { box: Box; on: boolean }) {
  * Publishes the settled-snow amount as --xmas-snow on <html> and returns true
  * once the snow is fully built, which is the Santa hat's cue to drop.
  */
-function useSnowBuild(enabled: boolean): boolean {
+function useSnowBuild(enabled: boolean, resetKey: string): boolean {
   const [full, setFull] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
@@ -348,7 +349,7 @@ function useSnowBuild(enabled: boolean): boolean {
       window.removeEventListener("resize", schedule);
       root.style.removeProperty("--xmas-snow");
     };
-  }, [enabled]);
+  }, [enabled, resetKey]);
   return full;
 }
 
@@ -380,13 +381,12 @@ export function ChristmasTheme({ cmsOn }: { cmsOn: boolean }) {
     setActive(resolveChristmas(cmsOn, readReviewChoice()));
   }, [cmsOn]);
 
-  const on = active && pathname === "/";
+  const on = active;
 
   useEffect(() => {
     const root = document.documentElement;
     if (on) root.dataset.xmas = "on";
-    else if (pathname === "/") root.dataset.xmas = "off";
-    else delete root.dataset.xmas;
+    else root.dataset.xmas = "off";
     window.dispatchEvent(new Event(XMAS_EVENT));
     return () => {
       delete root.dataset.xmas;
@@ -394,11 +394,13 @@ export function ChristmasTheme({ cmsOn }: { cmsOn: boolean }) {
     };
   }, [on, pathname]);
 
-  const snowFull = useSnowBuild(on);
+  // Pages change under the fixed header, so measure again after navigation.
+  const snowFull = useSnowBuild(on, pathname);
   const hatOn = useHatCue(snowFull);
   const [logoPill, navPill, authPill, logoMark, header] = useRects(
     [".header__pill--logo", ".header__pill--nav", ".header__auth-signin", ".header__logo-mark", ".header__bar"],
     on,
+    pathname,
   );
 
   if (!on) return null;

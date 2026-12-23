@@ -454,20 +454,29 @@ export default function HomeClient({
 
                   {/* Pagination Dots — above the CTAs */}
                   <div
-                    className="flex items-center justify-center md:justify-start gap-3"
+                    className="flex items-center justify-center md:justify-start -mx-[10px]"
                     data-hero-exit
                   >
                     {features.map((_, index) => (
                       <button
                         key={index}
                         onClick={() => goToSlide(index)}
-                        className={`w-3 h-3 rounded-full border border-white/85 transition-all ${
-                          index === currentSlide
-                            ? "bg-white"
-                            : "bg-transparent hover:bg-white/25"
-                        }`}
+                        // 32px tap target around the 12px dot (dots now sit 32px
+                        // apart instead of 24px); the row's negative margin keeps
+                        // the first dot lined up with the headline.
+                        className="group grid h-8 w-8 place-items-center rounded-full"
                         aria-label={`Go to slide ${index + 1}`}
-                      />
+                        aria-current={index === currentSlide ? "true" : undefined}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`block h-3 w-3 rounded-full border border-white/85 transition-all ${
+                            index === currentSlide
+                              ? "bg-white"
+                              : "bg-transparent group-hover:bg-white/25"
+                          }`}
+                        />
+                      </button>
                     ))}
                   </div>
 

@@ -107,6 +107,7 @@ html[data-page-bg="hero"] .blog-page {
 .blog-search__icon svg { width: 0.95rem; height: 0.95rem; }
 .blog-search input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   border: 0;
   background: transparent;
