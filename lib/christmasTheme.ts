@@ -38,11 +38,13 @@ export function snowBuildDistance(viewportHeight: number): number {
 
 /**
  * How much snow has settled on the nav: 0 at the top of the page, 1 after a
- * few scrolls (about a quarter screen, or the bottom of a short page). Scrolling back
+ * few scrolls (about a quarter screen, or the bottom of a short page); full
+ * straight away on a page too short to scroll. Scrolling back
  * to the top takes it away again.
  */
 export function snowBuildFor(scrollY: number, maxScroll: number, viewportHeight: number): number {
-  if (!(maxScroll > 0)) return 0;
+  // A page too short to scroll has nowhere to build up, so it gets full snow.
+  if (!(maxScroll > 0)) return 1;
   const distance = Math.min(maxScroll, snowBuildDistance(viewportHeight));
   return Math.max(0, Math.min(1, scrollY / distance));
 }
