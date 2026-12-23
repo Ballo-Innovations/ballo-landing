@@ -7,6 +7,7 @@ import { Play } from "lucide-react";
 
 import { bringForward, flightFrames, sameBox, slideOffset, type Box } from "@/lib/guidesCarousel";
 import { guides, type Guide } from "./guidesContent";
+import { isHiddenPage } from "@/lib/hiddenPages";
 
 /** How long a guide holds the big card before the tour moves on. */
 const TOUR_MS = 5000;
@@ -265,9 +266,11 @@ export default function GuidesCarousel() {
           <h1 className="guides-big__headline" key={active.id}>
             {active.headline}
           </h1>
-          <Link href={active.href} className="guides-big__cta">
-            <WatchDemo />
-          </Link>
+          {!isHiddenPage(active.href) && (
+            <Link href={active.href} className="guides-big__cta">
+              <WatchDemo />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -316,10 +319,12 @@ export default function GuidesCarousel() {
             >
               <span className="sr-only">Show {guide.label}</span>
             </button>
-            <Link href={guide.href} className="guides-tile__cta">
-              <WatchDemo className="guides-watch--tile" />
-              <span className="sr-only">: {guide.label}</span>
-            </Link>
+            {!isHiddenPage(guide.href) && (
+              <Link href={guide.href} className="guides-tile__cta">
+                <WatchDemo className="guides-watch--tile" />
+                <span className="sr-only">: {guide.label}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>
