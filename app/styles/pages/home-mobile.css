@@ -399,6 +399,60 @@
   padding-block: 3rem 4rem;
 }
 
+/* ---- What we're about: pinned zoom (option 9) ----
+   A tall track with a sticky stage; HomeMobile's AboutZoom scales the heading
+   down and fades the paragraph in from the scroll position. */
+.hm-zoom {
+  position: relative;
+  height: calc(100svh + 700px);
+}
+.hm-zoom__stage {
+  position: sticky;
+  top: 4.5rem; /* under the floating header island */
+  height: calc(100svh - 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+.hm-zoom__title {
+  margin: 0;
+  font-size: 3.25rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.hm-zoom__title span {
+  background: linear-gradient(180deg, #fff 55%, color-mix(in oklch, #020055, white 28%) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 3px;
+}
+.hm-zoom__rule {
+  width: 0;
+  height: 1px;
+  margin: 1.6rem auto 0;
+  background: linear-gradient(90deg, transparent, rgba(63, 219, 255, 0.6), transparent);
+}
+.hm-zoom__body {
+  margin: 1.4rem auto 0;
+  max-width: 34rem;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84);
+  text-wrap: pretty;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hm-swipe {
     scroll-behavior: auto;
@@ -472,6 +526,12 @@
   }
   .hm-h2--sm {
     font-size: 2.1rem;
+  }
+  .hm-zoom__title {
+    font-size: 4.5rem;
+  }
+  .hm-zoom__body {
+    font-size: 1.2rem;
   }
   .hm-body,
   .hm-lede {
