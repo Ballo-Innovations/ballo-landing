@@ -45,12 +45,13 @@ const STORES = {
 export function StoreBadge({
   store,
   /**
-   * Render as a span rather than a button.
+   * For the badges on the hero's phone, which live inside an `aria-hidden`,
+   * `pointer-events: none` stage that moves on a scroll track.
    *
-   * For the copy on the hero's phone, which lives inside an `aria-hidden`,
-   * `pointer-events: none` stage: a real button there is unclickable but still
-   * a tab stop, so keyboard focus would land on a badge nobody can see moving
-   * past on a scroll track. The interactive one opens the coming-soon popup.
+   * They still open the coming-soon popup on click, but stay out of the tab
+   * order and the accessibility tree: keyboard and screen-reader users already
+   * get the same two buttons in the hero copy and the final CTA, and a tab stop
+   * on a badge that slides past while pinned would be one nobody can see.
    */
   decorative = false,
 }: {
@@ -59,39 +60,32 @@ export function StoreBadge({
 }) {
   const { Icon, lead, name } = STORES[store];
 
-  if (decorative) {
-    return (
-      <span className="store-btn store-btn--static" aria-hidden="true">
-        <Icon />
-        <span className="store-btn__text">
-          <span className="s1">{lead}</span>
-          <span className="s2">{name}</span>
-        </span>
-      </span>
-    );
-  }
-
   // The apps aren't in the stores yet: the badge opens a "coming soon" popup.
-  return <InteractiveBadge Icon={Icon} lead={lead} name={name} />;
+  return <InteractiveBadge Icon={Icon} lead={lead} name={name} scenery={decorative} />;
 }
 
 function InteractiveBadge({
   Icon,
   lead,
   name,
+  scenery,
 }: {
   Icon: () => React.JSX.Element;
   lead: string;
   name: string;
+  /** Clickable, but not a tab stop and not announced (see `decorative`). */
+  scenery: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
-        className="store-btn"
-        aria-haspopup="dialog"
-        aria-expanded={open}
+        className={scenery ? "store-btn store-btn--static" : "store-btn"}
+        aria-haspopup={scenery ? undefined : "dialog"}
+        aria-expanded={scenery ? undefined : open}
+        tabIndex={scenery ? -1 : undefined}
+        aria-hidden={scenery ? true : undefined}
         onClick={() => setOpen(true)}
       >
         <Icon />

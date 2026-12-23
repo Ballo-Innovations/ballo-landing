@@ -8,9 +8,14 @@
 // closes it on Escape and puts it above everything else. Focus goes back to
 // the badge on close.
 //
+// Rendered into document.body, not where the badge is: the badges on the hero's
+// phone sit in an `aria-hidden`, `pointer-events: none`, 3D-transformed stage,
+// and a dialog inside it would inherit all three.
+//
 // Styles: app/styles/components/store-coming-soon.css (`.coming-soon*`).
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { APP_LINKS } from "@/lib/appLinks";
@@ -28,6 +33,10 @@ export default function ComingSoonDialog({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // document.body only exists in the browser; the closed dialog shows nothing,
+  // so there is nothing for the server to render.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -38,9 +47,11 @@ export default function ComingSoonDialog({
       dialog.querySelector<HTMLElement>(".coming-soon__cta")?.focus();
     }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, mounted]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <dialog
       ref={ref}
       className="coming-soon"
@@ -89,6 +100,7 @@ export default function ComingSoonDialog({
           </div>
         </div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
