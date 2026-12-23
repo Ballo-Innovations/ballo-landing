@@ -1,0 +1,452 @@
+/* The home page on phones, flag mobileHome (option B, 2026-12-23).
+   Component: app/components/home-mobile/HomeMobile.tsx. Under 768px only;
+   the desktop and tablet page is untouched. */
+
+/* ---- Page ---- */
+.hm {
+  --hm-pad: 1.25rem;
+  min-height: 100vh;
+  padding-top: 6.25rem; /* clears the floating header island */
+  overflow-x: clip;
+  font-family: var(--font-ubuntu), sans-serif;
+}
+.hm > * {
+  position: relative; /* above PageGradient's fixed layer */
+}
+.hm-pad {
+  padding-inline: var(--hm-pad);
+}
+.hm-section {
+  padding-block: 2.75rem;
+}
+
+.hm-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9fe9ff;
+}
+.hm-h2 {
+  margin: 0 0 1rem;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #fff;
+  text-wrap: balance;
+}
+.hm-h2--sm {
+  font-size: 1.5rem;
+}
+.hm-body,
+.hm-lede {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hm-hint {
+  margin: -0.35rem 0 1.1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.hm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.hm-actions > * {
+  flex: 1 1 9rem;
+  justify-content: center;
+}
+
+/* ---- Hero ---- */
+.hm-hero {
+  padding-inline: var(--hm-pad);
+  text-align: center;
+}
+.hm-hero__title {
+  margin: 0 auto 1rem;
+  max-width: 21rem;
+  font-size: clamp(1.95rem, 8.6vw, 2.3rem);
+  line-height: 1.12;
+  font-weight: 700;
+  color: #fff;
+  text-wrap: balance;
+}
+.hm-hero .hm-lede {
+  max-width: 20rem;
+  margin-inline: auto;
+}
+.hm-hero .hm-actions {
+  justify-content: center;
+}
+.hm-hero__art {
+  position: relative;
+  width: min(80vw, 20rem);
+  aspect-ratio: 1;
+  margin: 2.25rem auto 0;
+}
+.hm-hero__rings {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(63, 219, 255, 0.35);
+  box-shadow:
+    0 0 0 1.4rem rgba(63, 219, 255, 0.06),
+    0 0 0 2.8rem rgba(63, 219, 255, 0.03);
+}
+.hm-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* ---- Swipe rows ---- */
+.hm-swipe {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--hm-pad);
+  padding: 0.25rem var(--hm-pad) 0.5rem;
+  scrollbar-width: none;
+}
+.hm-swipe::-webkit-scrollbar {
+  display: none;
+}
+.hm-swipe > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.hm-swipe:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+
+.hm-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0.6rem 0 0;
+}
+/* 32px hit area around an 8px dot. */
+.hm-dot {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.hm-dot::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.2s, width 0.2s;
+}
+.hm-dot.is-active::before {
+  width: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--cyan);
+}
+.hm-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.hm-counter__btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: none;
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hm-counter__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hm-counter__btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.hm-counter__text {
+  min-width: 4.5rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.hm-dot:focus-visible {
+  outline: 2px solid var(--cyan);
+  border-radius: 0.375rem;
+}
+
+/* ---- Why choose cards ---- */
+.hm-why {
+  width: min(78vw, 18.5rem);
+  padding: 1.1rem 1.1rem 1.35rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hm-why__stage {
+  display: grid;
+  place-items: center;
+  height: 15rem;
+  margin-bottom: 1rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #1d4796 0%, #0a1660 100%);
+  overflow: hidden;
+}
+.hm-why__screen {
+  width: auto;
+  height: 92%;
+  margin-top: 8%;
+  border-radius: 1.1rem 1.1rem 0 0;
+  object-fit: cover;
+  object-position: top;
+  align-self: end;
+}
+.hm-why__num {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--cyan);
+}
+.hm-why__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #fff;
+}
+.hm-why__body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ---- Who can use ---- */
+.hm-who {
+  position: relative;
+  width: 13rem;
+  margin: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #0a1660;
+}
+.hm-who__img {
+  display: block;
+  width: 100%;
+  height: 9.5rem;
+  object-fit: cover;
+}
+.hm-who figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem 1rem;
+}
+.hm-who__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+.hm-who__desc {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---- Brutus ---- */
+.hm-brutus {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hm-brutus__film {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #0a1660;
+}
+.hm-brutus__copy {
+  padding: 1.35rem 1.2rem 1.5rem;
+}
+
+/* ---- Testimonials ---- */
+.hm-quote {
+  width: min(82vw, 20rem);
+  margin: 0;
+  padding: 1.35rem 1.25rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+}
+.hm-quote p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+.hm-quote footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.hm-quote__name {
+  font-weight: 700;
+  color: #fff;
+}
+.hm-quote__role {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ---- Trusted by / backed by ---- */
+.hm-logos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 4.25rem;
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+/* Absolutely placed so a wide logo file can never size the cell. */
+.hm-logo__img {
+  position: absolute;
+  inset: 0.6rem;
+  width: calc(100% - 1.2rem);
+  height: calc(100% - 1.2rem);
+  object-fit: contain;
+}
+.hm-logo__img--invert {
+  filter: brightness(0) invert(1);
+}
+.hm-logo__word {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hm-backers {
+  margin-top: 2rem;
+}
+.hm-backers__label {
+  margin: 0 0 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.hm-backers__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-backer__img {
+  width: auto;
+  height: 1.9rem;
+  object-fit: contain;
+}
+
+/* The closing CTA keeps its own styles; on this page it just needs room. */
+.hm .cta-mq {
+  padding-block: 3rem 4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-swipe {
+    scroll-behavior: auto;
+  }
+  .hm-dot::before {
+    transition: none;
+  }
+}
+
+/* ---- Compact footer on phones (same flag; layout.tsx sets the attribute) ---- */
+@media (max-width: 767.98px) {
+  /* Nothing may widen the page on a phone: iOS Safari zooms the whole page
+     out to fit anything parked past the right edge. `clip`, not `hidden`, so
+     no scroll container is created and sticky elements keep working. */
+  html[data-mobile-home],
+  html[data-mobile-home] body {
+    overflow-x: clip;
+  }
+  html[data-mobile-home] .footer {
+    padding: 2.5rem 0 6rem; /* bottom room for the Ask Brutus button */
+  }
+  html[data-mobile-home] .footer__logo-img {
+    height: 96px;
+  }
+  html[data-mobile-home] .footer__columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem 1.25rem;
+  }
+  html[data-mobile-home] .footer__column:last-child {
+    grid-column: 1 / -1;
+  }
+  html[data-mobile-home] .footer__column-title {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  html[data-mobile-home] .footer__link-list li {
+    margin-bottom: 0;
+  }
+  html[data-mobile-home] .footer__link-list a {
+    display: inline-block;
+    padding-block: 0.4rem; /* 32px+ tap targets */
+    font-size: 0.95rem;
+  }
+  html[data-mobile-home] .footer__contact-item {
+    margin-bottom: 0;
+  }
+  html[data-mobile-home] .footer__social-icon {
+    padding: 0.6rem;
+    margin: -0.6rem;
+  }
+}
