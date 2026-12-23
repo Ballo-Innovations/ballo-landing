@@ -7,6 +7,7 @@ import type { HomeTestimonialItem } from "@/app/HomeClient";
 import { FadeUpReveal } from "../ui/FadeUpReveal";
 import { useAnimateWhenVisible } from "../ui/useAnimateWhenVisible";
 import { SectionTitle } from "../ui/SectionTitle";
+import { cardQuote } from "@/lib/testimonialSummaries";
 
 /**
  * The 21st.dev "3D testimonials": vertical marquee columns on a tilted
@@ -72,7 +73,7 @@ function Card({
         aria-label={`Read ${t.name}'s testimonial in full`}
         onClick={(e) => onOpen(index, e.currentTarget)}
       />
-      <blockquote className="t3d-card__quote">“{t.quote}”</blockquote>
+      <blockquote className="t3d-card__quote">“{cardQuote(t.name, t.quote)}”</blockquote>
       <figcaption className="t3d-card__who">
         <span className="t3d-card__avatar" aria-hidden="true">
           {initials(t.name)}
