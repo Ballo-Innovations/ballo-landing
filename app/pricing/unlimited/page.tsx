@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getPricingPlans } from "@/lib/pricingApi";
 import { getProcessSteps } from "@/lib/processStepsApi";
 import { getAllLadders, getLadder } from "@/lib/pricingLadderApi";
@@ -21,6 +22,10 @@ export default async function PricingUnlimitedPage() {
     getAllLadders(),
     getFxRates(),
   ]);
+
+  // No expiry is hidden in the backoffice: send visitors to the plans that are
+  // on sale. An empty list means the API could not be read, so stay put.
+  if (durations.length > 0 && !durations.includes(0)) redirect("/pricing");
 
   const stepsFlow = rawSteps.map((step) => ({
     slug: step.slug,
