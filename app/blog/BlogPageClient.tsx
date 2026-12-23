@@ -179,6 +179,7 @@ export default function BlogPageClient({
                 slides={coverflowSlides}
                 label="Featured articles"
                 cardWidth="var(--blog-cf-card)"
+                imageSizes="(max-width: 767px) 80vw, (max-width: 1023px) 36vw, 23vw"
                 cardAspect={1.4}
                 showOverlay
                 overlayAlways

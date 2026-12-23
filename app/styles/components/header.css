@@ -649,7 +649,9 @@
   position: fixed;
   top: 6.1rem;
   left: 50%;
-  /* Horizontal centering (translateX -50%) is applied by framer-motion. */
+  /* Centred with `translate`, which composes with the y slide framer-motion
+     puts on `transform`. From 641px it hangs under the menu button instead. */
+  translate: -50% 0;
   z-index: 99;
   isolation: isolate;
   display: flex;
@@ -813,13 +815,35 @@
     display: inline-flex;
   }
 
+  /* With the links folded away the nav pill is just the menu button, and the
+     auth column is empty, so the button would sit alone in the middle of the
+     bar. Two columns instead: logo left, menu button at the right edge. */
+  .header__bar {
+    grid-template-columns: 1fr auto;
+  }
+
   .header__pill--nav {
+    justify-self: end;
     padding: 0.35rem;
   }
 
   /* Auth lives in the hamburger sheet on mobile, so hide it in the bar. */
   .header__auth-menu {
     display: none;
+  }
+
+  .header__auth {
+    display: none;
+  }
+}
+
+/* Tablets: the menu button sits at the bar's right edge (0.75rem in), so the
+   sheet drops from there rather than from the middle of the screen. */
+@media (min-width: 641px) and (max-width: 1200px) {
+  .header__mobile-sheet {
+    left: auto;
+    right: 0.75rem;
+    translate: none;
   }
 }
 
