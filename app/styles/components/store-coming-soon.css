@@ -35,8 +35,9 @@
   position: relative;
   min-height: 380px;
   padding: 48px;
-  background: #020055;
-  border: 1px solid #2b2f86;
+  /* Site blue: the top of the home hero (--page-default-bg). */
+  background: #153d87;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 28px;
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
 }
@@ -62,7 +63,7 @@
   height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
-  background: #020055;
+  background: #153d87;
   color: #fff;
   cursor: pointer;
 }
@@ -118,7 +119,7 @@
   padding: 0 26px;
   border-radius: 999px;
   background: #fff;
-  color: #020055;
+  color: #153d87;
   font-weight: 700;
   font-size: 16px;
   text-decoration: none;
