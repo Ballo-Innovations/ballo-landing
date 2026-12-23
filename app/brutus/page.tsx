@@ -17,6 +17,7 @@ import { isFeatureEnabled } from "@/lib/featureFlags";
 
 import waGlow from "@/public/Assets/2.png";
 import { APP_LINKS } from "@/lib/appLinks";
+import { isHiddenPage } from "@/lib/hiddenPages";
 
 // Full-bleed hero background video (lives in the asset library; path encoded
 // for the spaces in the folder/filename).
@@ -99,10 +100,12 @@ export default function BrutusPage() {
               With WhatsApp Integration powered by Brutus, your messages go far beyond basic
               delivery.
             </p>
-            <Link href="/whatsapp-marketing" className="brutus-wa-card__link">
-              Read more
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {!isHiddenPage("/whatsapp-marketing") && (
+              <Link href="/whatsapp-marketing" className="brutus-wa-card__link">
+                Read more
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
           </FadeUpReveal>
 
           {/* Phone + glow shape, right-aligned */}

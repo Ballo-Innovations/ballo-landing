@@ -12,6 +12,7 @@ import Link from "next/link";
 import person from "@/public/Assets/15.png";
 import man from "@/public/BalloAds Assets 2/18.png";
 import { GapTypewriter } from "./GapTypewriter";
+import { isHiddenPage } from "@/lib/hiddenPages";
 
 export type BusinessBlanks = {
   businessType: string;
@@ -103,10 +104,12 @@ export const BusinessDesign: React.FC<{
               recipients with just a few clicks. The platform ensures fast delivery, detailed
               analytics, and personalised messaging, helping......
             </p>
-            <Link href="/sms-marketing" className="bizd-bulk__link">
-              <span>read more</span>
-              <CircleArrow className="bizd-bulk__link-icon" />
-            </Link>
+            {!isHiddenPage("/sms-marketing") && (
+              <Link href="/sms-marketing" className="bizd-bulk__link">
+                <span>read more</span>
+                <CircleArrow className="bizd-bulk__link-icon" />
+              </Link>
+            )}
           </div>
           <div className="bizd-bulk__media">
             <Image

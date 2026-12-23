@@ -60,6 +60,7 @@ import { JourneyPhone } from "./components/ui/JourneyPhone";
 // client-logo images now live in page.tsx alongside FALLBACK_PARTNER_LOGOS.
 import logoBayport from "@/public/Client Logos/bayport color.png";
 import { APP_LINKS } from "@/lib/appLinks";
+import { isHiddenPage } from "@/lib/hiddenPages";
 
 /** The scrolling pills under "Why Choose BalloAds?" — archived, see ADR 0001. */
 const SHOW_WHY_CHIPS = false;
@@ -477,12 +478,14 @@ export default function HomeClient({
                     <a href={APP_LINKS.signUp} className="btn-primary group">
                       Sign Up
                     </a>
-                    <Link
-                      href={features[currentSlide].href}
-                      className="btn-secondary group"
-                    >
-                      Learn More
-                    </Link>
+                    {!isHiddenPage(features[currentSlide].href) && (
+                      <Link
+                        href={features[currentSlide].href}
+                        className="btn-secondary group"
+                      >
+                        Learn More
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

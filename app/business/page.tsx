@@ -13,6 +13,7 @@ import { GapTypewriter } from "./GapTypewriter";
 import { BusinessDesign } from "./BusinessDesign";
 import { isFeatureEnabled, resolveFlag } from "@/lib/featureFlags";
 import { openBookDemo } from "@/lib/demoBooking/open";
+import { isHiddenPage } from "@/lib/hiddenPages";
 
 // The value the server and the first client render agree on. A `?features=`
 // override is applied after mount, like every other flag on the site.
@@ -214,22 +215,24 @@ const HeroSection: React.FC = () => {
                 clicks. The platform ensures fast delivery, detailed
                 analytics, and personalised messaging, helping......
               </p>
-              <Link href="/sms-marketing" className="biz-bulk-card__link">
-                read more
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M13 5l7 7-7 7" />
-                </svg>
-              </Link>
+              {!isHiddenPage("/sms-marketing") && (
+                <Link href="/sms-marketing" className="biz-bulk-card__link">
+                  read more
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M13 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              )}
             </div>
             <div className="biz-bulk-card__media flex-1">
               <div className="absolute -top-8 -right-6 h-48 w-48 rounded-full bg-[var(--brand-color-2)]/10 blur-2xl" />
