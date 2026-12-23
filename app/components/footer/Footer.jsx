@@ -63,7 +63,7 @@ const Footer = ({
             <div className="footer__column">
               <h3 className="footer__column-title">Help & Support</h3>
               <ul className="footer__link-list">
-                <li><Link href="/knowledge-base">Knowledge Base</Link></li>
+                {/* Knowledge Base hidden until the page is finished. */}
                 <li><Link href="/live-chat">Live Chat</Link></li>
                 {isFeatureEnabled("legalPages") ? (
                   <>
@@ -75,7 +75,7 @@ const Footer = ({
                   <li><Link href="/privacy-policy">Privacy Policy</Link></li>
                 )}
                 <li><Link href="/resources">Resources</Link></li>
-                <li><Link href="/whats-new">What&apos;s New</Link></li>
+                {/* What's New hidden until the page is finished. */}
               </ul>
             </div>
 

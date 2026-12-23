@@ -106,19 +106,21 @@ type NavEntry = NavLink | NavGroup;
 
 const isGroup = (entry: NavEntry): entry is NavGroup => "children" in entry;
 
+/** Another site (the developer portal's docs): opens in a new tab. */
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const externalProps = (href: string) =>
+  isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
 const NAV: NavEntry[] = [
   { name: "Home", href: "/" },
   { name: "Features", href: "/features" },
   { name: "How It Works", href: "/how-it-works" },
   { name: "Pricing", href: "/pricing" },
-  {
-    name: "Channels",
-    children: [
-      { name: "SMS Marketing", href: "/sms-marketing" },
-      { name: "Email Marketing", href: "/email-marketing" },
-      { name: "WhatsApp Marketing", href: "/whatsapp-marketing" },
-    ],
-  },
+  // Hidden until their pages are finished (George, 2026-12-23):
+  //   Channels > SMS Marketing (/sms-marketing), Email Marketing
+  //   (/email-marketing), WhatsApp Marketing (/whatsapp-marketing);
+  //   Resources > Knowledge Base (/knowledge-base), What's New (/whats-new).
+  // The pages still exist at those addresses; put the entries back here.
   {
     name: "Solutions",
     children: [
@@ -129,10 +131,8 @@ const NAV: NavEntry[] = [
   {
     name: "Resources",
     children: [
-      { name: "Knowledge Base", href: "/knowledge-base" },
       { name: "Blog", href: "/blog" },
-      { name: "API Docs", href: "/api" },
-      { name: "What's New", href: "/whats-new" },
+      { name: "API Docs", href: APP_LINKS.developerDocs },
       { name: "Brutus AI", href: "/brutus" },
     ],
   },
@@ -249,6 +249,7 @@ const Header = () => {
 
   // Start the predictive move + loading bar the moment a nav link is clicked.
   const handleNavClick = (href: string) => {
+    if (isExternal(href)) return;
     if (href !== pathname) setPendingPath(href);
   };
 
@@ -389,6 +390,7 @@ const Header = () => {
                           <Link
                             key={child.href}
                             href={child.href}
+                            {...externalProps(child.href)}
                             onClick={() => handleNavClick(child.href)}
                             className={`header__dropdown-link ${
                               isActive(child.href) ? "header__dropdown-link--active" : ""
@@ -527,6 +529,7 @@ const Header = () => {
                           <Link
                             key={child.href}
                             href={child.href}
+                            {...externalProps(child.href)}
                             onClick={() => handleNavClick(child.href)}
                             className={`header__mobile-sublink ${
                               isActive(child.href) ? "is-active" : ""
