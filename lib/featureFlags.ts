@@ -33,6 +33,7 @@ export type FeatureName =
   | "mobileHome"
   | "tabletHome"
   | "mobileHomeV2"
+  | "mobileHeroParallax"
   | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
@@ -144,6 +145,9 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   // Why, card fan, Brutus film, quote marquee, logo carousel, desktop closing;
   // 2026-12-24 review). Server-only, like mobileHome.
   mobileHomeV2: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HOME_V2,
+  // With mobileHomeV2: the person sits in front of the hero heading and the
+  // heading scrolls out from behind them (George, 2026-12-24, option 6).
+  mobileHeroParallax: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HERO_PARALLAX,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
