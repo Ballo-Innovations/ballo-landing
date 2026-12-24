@@ -2,46 +2,119 @@
 
 /**
  * Christmas splash: the first thing a visitor sees while the theme is on.
- * The BalloAds mark fades up on the hero blue, a Santa hat drops onto it in
- * falling snow, then the splash fades away to the page.
+ * A glossy BalloAds mark rises in a warm winter-night scene, a Santa hat
+ * drops onto its dot in falling snow, then the splash fades to the page.
  *
- * - Behind the `xmasSplash` flag AND the CMS `christmas_theme` switch (or a
- *   `?xmas=on` review override, see lib/christmasTheme.ts).
- * - Once per browser session. `?splash=1` shows it again for review.
- * - Rendered by the server so it is in the first paint; an inline script hides
- *   it before paint for visitors who already saw it this session.
- * - Skip button, Escape or a click anywhere closes it; it never stays longer
- *   than MAX_MS even if images fail to load.
+ * - ChristmasSplashScene is the picture alone (used by /xmas-splash, the
+ *   review page with a Replay button).
+ * - ChristmasSplash wraps it for the live site: behind the `xmasSplash` flag
+ *   AND the CMS `christmas_theme` switch (or `?xmas=on`), once per browser
+ *   session, `?splash=1` to see it again. Server-rendered so it is in the first
+ *   paint; an inline script hides it before paint if already seen.
+ * - Skip button, Escape or a click closes it; never longer than MAX_MS.
+ *
+ * Hat picture and its anchor/tail numbers come from the 21st.dev demo of the
+ * santa-hat-logo component. The 3D mark is rendered from the header logo.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SantaHatLogo } from "@/app/components/ui/santa-hat-logo";
+import { Playfair_Display } from "next/font/google";
+import { SantaHatLogo, type SantaHatLogoApi } from "@/app/components/ui/santa-hat-logo";
 import { useChristmasActive } from "./ChristmasTheme";
 
+const serif = Playfair_Display({ subsets: ["latin"], style: ["italic"], weight: ["500"], display: "swap" });
+
 const SEEN_KEY = "balloads.xmas-splash-seen";
-const HOLD_AFTER_LAND_MS = 1400;
-const FADE_MS = 650;
-const MAX_MS = 6000;
+const HOLD_AFTER_LAND_MS = 1800;
+const FADE_MS = 700;
+const MAX_MS = 7000;
 
-// The same Santa hat the nav logo wears (ChristmasTheme's SantaHat).
-const HAT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="430" viewBox="0 0 50 43"><path d="M6 32 C 9 16, 22 4, 37 6 C 41 7, 45 12, 46 19 C 41 15, 37 16, 36 22 C 35 27, 38 30, 40 33 Z" fill="#d42a35"/><path d="M12 26 C 16 17, 25 10, 34 10" stroke="#ff6b73" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><rect x="2" y="29" width="42" height="11" rx="5.5" fill="#fff"/><circle cx="45" cy="20" r="5" fill="#fff"/></svg>`;
-
-const toDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-// The BalloAds "a" mark (header logo), recoloured white with its cyan dot
-// kept so it reads on the hero blue. 545x640, 21 KB.
-const LOGO = "/Assets/christmas/balloads-mark-white.png";
-const HAT = toDataUrl(HAT_SVG);
-
-// Brim centre, a little above its bottom edge so the hat sits snugly.
-const HAT_ANCHOR = [0.47, 0.86];
-// The tip and bobble swing on a hinge where the hat folds over.
+const LOGO = "/Assets/christmas/balloads-mark-3d.webp";
+const HAT = "/Assets/christmas/santa-hat.webp";
+const HAT_ANCHOR = [0.45, 0.5];
 const HAT_TAIL = [
-  [0.74, 0.1],
-  [0.72, 0.6],
-  [1.02, 0.66],
-  [1.02, 0.02],
-  [0.82, 0.0],
+  [0.765, 0.615],
+  [0.96, 0.54],
+  [1.03, 0.54],
+  [1.03, 1.03],
+  [0.69, 1.03],
+  [0.69, 0.77],
+  [0.765, 0.72],
 ];
+
+// Warm out-of-focus lights: [left %, top %, size vw, red?, seconds, delay].
+const LIGHTS = [
+  [8, 14, 3.2, 0, 3.4, 0],
+  [17, 32, 2.4, 1, 4.2, 1.1],
+  [6, 58, 3.6, 0, 3.8, 0.4],
+  [24, 76, 2.2, 0, 4.6, 2.2],
+  [30, 10, 2, 0, 3.6, 0.8],
+  [70, 8, 2.4, 0, 4.4, 1.7],
+  [84, 22, 3.4, 1, 4, 0.2],
+  [92, 48, 2.6, 0, 3.2, 2.6],
+  [78, 70, 3, 0, 3.9, 1.4],
+  [62, 84, 2, 1, 4.3, 0.6],
+  [44, 6, 1.6, 0, 3.7, 1.9],
+  [96, 82, 2.2, 0, 4.1, 0.9],
+];
+
+type SceneProps = {
+  apiRef?: { current: SantaHatLogoApi | null };
+  onLand?: () => void;
+  /** Bump to replay the title entrance. */
+  round?: number;
+  interactive?: boolean;
+};
+
+export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = false }: SceneProps) {
+  return (
+    <div className="xmas-scene">
+      <div className="xmas-scene__glow" aria-hidden="true" />
+      <div className="xmas-scene__lights" aria-hidden="true">
+        {LIGHTS.map((l, i) => (
+          <i
+            key={i}
+            style={
+              {
+                left: `${l[0]}%`,
+                top: `${l[1]}%`,
+                "--s": `clamp(18px,${l[2]}vw,${l[2] * 18}px)`,
+                "--c": l[3] ? "rgb(255 110 90 / .55)" : "rgb(255 200 120 / .55)",
+                "--t": `${l[4]}s`,
+                "--d": `${l[5]}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div className="xmas-scene__veil" aria-hidden="true" />
+      <SantaHatLogo
+        className="xmas-scene__logo"
+        src={LOGO}
+        hat={HAT}
+        alt="BalloAds logo wearing a Santa hat"
+        logoSize={0.3}
+        logoBase={0.74}
+        hatAnchor={HAT_ANCHOR}
+        hatTail={HAT_TAIL}
+        hatWidth={0.62}
+        hatX={0.3}
+        hatY={0.05}
+        hatRotate={-6}
+        interactive={interactive}
+        groundLight="rgb(236 240 252)"
+        groundShade="rgb(150 166 206)"
+        apiRef={apiRef}
+        onLand={onLand}
+      />
+      <div className="xmas-scene__copy" key={round}>
+        <div className="xmas-scene__eyebrow">Season&apos;s greetings from BalloAds</div>
+        <h2 className={`xmas-scene__title ${serif.className}`}>Happy Holidays</h2>
+        <p className="xmas-scene__text">Thank you for growing with us this year.</p>
+      </div>
+    </div>
+  );
+}
 
 // Runs before paint: hides the splash for visitors who already saw it.
 const PRE_PAINT = `try{var u=new URL(location.href);if(u.searchParams.get("splash")!=="1"&&sessionStorage.getItem("${SEEN_KEY}")==="1")document.documentElement.setAttribute("data-xmas-splash","seen")}catch(e){}`;
@@ -87,7 +160,7 @@ export function ChristmasSplash({ cmsOn }: { cmsOn: boolean }) {
       return;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) later(leave, 1200);
+    if (reduce) later(leave, 1500);
     later(leave, MAX_MS);
     const list = timers.current;
     return () => list.forEach((id) => window.clearTimeout(id));
@@ -97,7 +170,6 @@ export function ChristmasSplash({ cmsOn }: { cmsOn: boolean }) {
     if (phase === "leaving") later(() => setPhase("gone"), FADE_MS);
   }, [phase]);
 
-  // Hold the page still and let Escape close it while it is up.
   const showing = active && phase !== "gone";
   useEffect(() => {
     if (!showing) return;
@@ -125,28 +197,7 @@ export function ChristmasSplash({ cmsOn }: { cmsOn: boolean }) {
       onClick={leave}
     >
       <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
-      <SantaHatLogo
-        className="xmas-splash__stage"
-        src={LOGO}
-        hat={HAT}
-        alt="BalloAds logo wearing a Santa hat"
-        logoSize={0.22}
-        logoBase={0.56}
-        hatAnchor={HAT_ANCHOR}
-        hatTail={HAT_TAIL}
-        hatWidth={0.5}
-        hatX={0.29}
-        hatRotate={-10}
-        interactive={false}
-        snow={0.8}
-        groundLight="rgb(150 180 240)"
-        groundShade="rgb(40 82 168)"
-        onLand={() => later(leave, HOLD_AFTER_LAND_MS)}
-      />
-      <div className="xmas-splash__copy">
-        <p className="xmas-splash__title">Season&apos;s greetings</p>
-        <p className="xmas-splash__text">from everyone at BalloAds</p>
-      </div>
+      <ChristmasSplashScene onLand={() => later(leave, HOLD_AFTER_LAND_MS)} />
       <button
         type="button"
         className="xmas-splash__skip"
