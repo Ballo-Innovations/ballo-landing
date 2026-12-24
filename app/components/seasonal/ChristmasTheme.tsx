@@ -10,8 +10,8 @@
  * What it does:
  *  - light snow falls around the nav bar;
  *  - snow caps sit on every pill (logo, menu, Book a demo, Sign in) and a
- *    Santa hat sits on the logo, all there from the first paint, with no
- *    waiting for a scroll;
+ *    Santa hat (a photo, with a swinging pom-pom) sits on the logo, all there
+ *    from the first paint, with no waiting for a scroll;
  *  - on the home page the hero carousel also swaps to its Christmas photos
  *    (HomeClient, through useChristmasActive).
  * The nav decoration is on every page; the photos are home only.
@@ -293,22 +293,55 @@ function SnowCap({ box }: { box: Box }) {
 
 /* ------------------------------------------------------------ santa hat */
 
+/*
+ * Photo hat (public/seasonal/santa-hat.webp, 900x717 original), from the
+ * 21st.dev "Santa Hat Avatar" component. The pom-pom is cut out of the main
+ * image with one clip-path and drawn again on its own with another, so it can
+ * swing from where it hangs. It is on the logo from the first paint; the
+ * pom-pom swings once on load and the hat nods when the logo is hovered.
+ */
+const HAT_SRC = "/seasonal/santa-hat.webp";
+const HAT_ASPECT = 900 / 717;
+const HAT_TAIL_CLIP = "78.2% 53.5%, 93% 45%, 102% 45%, 102% 102%, 70% 102%, 70% 80%, 76.5% 74.5%, 78.2% 70%";
+const HAT_TAIL_HOLE = "79.45% 56.9%, 94.25% 48.4%, 102% 48.4%, 102% 102%, 73% 102%, 73% 83%, 79% 77.5%, 80% 71%";
+const HAT_BODY_CLIP = `polygon(evenodd, -4% -4%, 104% -4%, 104% 104%, -4% 104%, -4% -4%, ${HAT_TAIL_HOLE}, ${HAT_TAIL_HOLE.split(",")[0]})`;
+
 function SantaHat({ box }: { box: Box }) {
-  const size = Math.max(26, box.height * 0.95);
+  const [nods, setNods] = useState(0);
+
+  // Nod when a mouse comes onto the logo (the decoration layer itself takes no
+  // pointer events, so listen on the logo pill).
+  useEffect(() => {
+    const pill = document.querySelector(".header__pill--logo");
+    if (!pill) return;
+    const nod = (e: Event) => {
+      if ((e as PointerEvent).pointerType === "mouse") setNods((n) => n + 1);
+    };
+    pill.addEventListener("pointerenter", nod);
+    return () => pill.removeEventListener("pointerenter", nod);
+  }, []);
+
+  const size = Math.max(30, box.height);
+  // Phones have a smaller mark, so the hat is a touch bigger relative to it.
+  const width = size * (size < 45 ? 1.12 : 1.02);
+  const height = width / HAT_ASPECT;
+  // Brim anchor (38% / 72% of the image) sits a little right of the mark's
+  // middle, near its top, so the hat reads as worn by the "a".
+  const left = box.left + size * 0.5 - width * 0.38;
+  const top = box.top + size * 0.27 - height * 0.72;
+
   return (
-    <svg
+    <span
+      key={nods}
       className="xmas-hat"
-      width={size}
-      height={size * 0.86}
-      viewBox="0 0 50 43"
-      style={{ left: box.left - box.height * 0.18, top: Math.max(3, box.top - box.height * 0.42) }}
-      aria-hidden="true"
+      data-nod={nods > 0 ? "1" : undefined}
+      style={{ left, top: Math.max(2, top), width, height }}
     >
-      <path d="M6 32 C 9 16, 22 4, 37 6 C 41 7, 45 12, 46 19 C 41 15, 37 16, 36 22 C 35 27, 38 30, 40 33 Z" fill="#d42a35" />
-      <path d="M12 26 C 16 17, 25 10, 34 10" stroke="#ff6b73" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".6" />
-      <rect x="2" y="29" width="42" height="11" rx="5.5" fill="#fff" />
-      <circle cx="45" cy="20" r="5" fill="#fff" />
-    </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny decorative layer, clipped in two */}
+      <img src={HAT_SRC} alt="" draggable={false} style={{ clipPath: HAT_BODY_CLIP }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="xmas-hat__tail" src={HAT_SRC} alt="" draggable={false} style={{ clipPath: `polygon(${HAT_TAIL_CLIP})` }} />
+    </span>
   );
 }
 
