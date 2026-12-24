@@ -957,3 +957,8 @@ html.hm2-hide-chat .brutus-widget__launcher {
     transition: none;
   }
 }
+
+/* mobileHeroPin: the hero holds while its heading slides up from behind the person. */
+.hm2-hero-pin { position: relative; }
+.hm2-hero-pin > .hm2-hero { position: sticky; top: 0; }
+.hm2-thumbs--no-icons .hm2-thumb--icon { display: none; }
