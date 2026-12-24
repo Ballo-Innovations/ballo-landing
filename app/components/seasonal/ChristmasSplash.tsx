@@ -32,7 +32,8 @@ const TOSS_AFTER_MS = 2300;
 
 const LOGO = "/Assets/christmas/balloads-mark-3d.webp";
 const HAT = "/Assets/christmas/santa-hat.webp";
-const HAT_ANCHOR = [0.45, 0.5];
+// Middle of the fur brim, so the brim centres on the dot.
+const HAT_ANCHOR = [0.4, 0.52];
 const HAT_TAIL = [
   [0.765, 0.615],
   [0.96, 0.54],
@@ -122,10 +123,10 @@ export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = 
         logoBase={0.74}
         hatAnchor={HAT_ANCHOR}
         hatTail={HAT_TAIL}
-        hatWidth={0.62}
-        hatX={0.3}
-        hatY={0.05}
-        hatRotate={-6}
+        hatWidth={0.58}
+        hatX={0.27}
+        hatY={0.11}
+        hatRotate={-9}
         interactive={interactive}
         groundLight="rgb(236 240 252)"
         groundShade="rgb(150 166 206)"
