@@ -11,7 +11,7 @@
  *   AND the CMS `christmas_theme` switch (or `?xmas=on`), once per browser
  *   session, `?splash=1` to see it again. Server-rendered so it is in the first
  *   paint; an inline script hides it before paint if already seen.
- * - Skip button, Escape or a click closes it; never longer than MAX_MS.
+ * - Escape or a click closes it (no Skip button, 2026-12-24); never longer than MAX_MS.
  *
  * Hat picture and its anchor/tail numbers come from the 21st.dev demo of the
  * santa-hat-logo component. The 3D mark is rendered from the header logo.
@@ -224,16 +224,6 @@ export function ChristmasSplash({ cmsOn }: { cmsOn: boolean }) {
     >
       <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       <ChristmasSplashScene onLand={() => later(leave, HOLD_AFTER_LAND_MS)} />
-      <button
-        type="button"
-        className="xmas-splash__skip"
-        onClick={(e) => {
-          e.stopPropagation();
-          leave();
-        }}
-      >
-        Skip
-      </button>
     </div>
   );
 }
