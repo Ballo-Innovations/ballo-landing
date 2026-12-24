@@ -134,7 +134,12 @@
      source's corners curve over ~110 of the 120px slice, so 1.8rem draws them
      at this panel's 1.65rem radius, a touch rounder than the dropdowns' to
      suit the bigger box. */
-  background: none;
+  /* Stands in while the glass bitmap loads (slow connections showed an empty,
+     see-through box); the opaque bitmap paints over it once it arrives. Colours
+     sampled from the bitmap: lit rim, body, bounce light at the foot. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #1a3e8e 0%, #163684 45%, #163684 78%, #2a4f9e 100%);
   border: 0 solid transparent;
   border-image-source: url("/Assets/brutus-chat-glass.png");
   border-image-slice: 120 fill;

@@ -523,7 +523,12 @@
    border-radius matches so the cast shadow follows the glass. The bitmap is
    near-opaque, so there is nothing for a backdrop blur to show through. */
 .header__dropdown.glass-surface-nav {
-  background: none;
+  /* Stands in while the glass bitmap loads (slow connections showed an empty,
+     see-through box); the opaque bitmap paints over it once it arrives. Colours
+     sampled from the bitmap: lit rim, body, bounce light at the foot. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #295fb4 0%, #2555a9 45%, #2555a9 78%, #3a6dc0 100%);
   border: 0 solid transparent;
   border-radius: 1.6rem;
   border-image-source: url("/Assets/dropdown-glass.png");
@@ -914,7 +919,12 @@
   .header__pill--nav.glass-surface-nav,
   .header__pill--logo.header-glass-pill,
   .header__auth-signin {
-    background: none;
+    /* Stands in while the glass bitmap loads (slow connections showed an empty,
+     see-through box); the opaque bitmap paints over it once it arrives. Colours
+     sampled from the bitmap: lit rim, body, bounce light at the foot. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #2658aa 0%, #13337d 45%, #13337d 78%, #3d63ad 100%);
     border: 0 solid transparent;
     border-image-source: url("/Assets/nav-glass-pill.png");
     /* 104, not 111 (= half of the source's 222px height). Slicing at exactly

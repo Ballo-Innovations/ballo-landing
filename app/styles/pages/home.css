@@ -1957,7 +1957,12 @@
   font-weight: 600;
   color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
-  background: none;
+  /* Stands in while the glass bitmap loads (slow connections showed an empty,
+     see-through box); the opaque bitmap paints over it once it arrives. Colours
+     sampled from the bitmap: lit rim, body, bounce light at the foot. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #1c4797 0%, #173b89 45%, #173b89 78%, #2c5aa8 100%);
   border: 0 solid transparent;
   border-image-source: url("/Assets/chip-glass-pill.png");
   /* 124, not 132 (= half of the source's 265px height). Slicing at exactly the
