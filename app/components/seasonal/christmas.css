@@ -131,10 +131,10 @@ html[data-xmas-splash="seen"] .xmas-splash { display: none; }
   overflow: hidden;
   isolation: isolate;
   color: #f7f3ea;
+  /* Site blue (#153D87, the hero background) lit from behind the logo. */
   background:
-    radial-gradient(60% 48% at 50% 62%, #1b3f9e 0%, rgb(14 36 104 / .6) 45%, transparent 75%),
-    radial-gradient(90% 70% at 50% 110%, #2a1a12 0%, transparent 60%),
-    linear-gradient(180deg, #050b26 0%, #0b1a4d 55%, #120f22 100%);
+    radial-gradient(60% 50% at 50% 60%, #2459b8 0%, rgb(21 61 135 / .7) 45%, transparent 78%),
+    linear-gradient(180deg, #0f2f6e 0%, #153d87 50%, #0f2f6e 100%);
 }
 .xmas-scene__glow {
   position: absolute;
@@ -163,8 +163,8 @@ html[data-xmas-splash="seen"] .xmas-splash { display: none; }
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(70% 55% at 50% 58%, rgb(3 6 20 / 0), rgb(3 6 20 / .55) 100%),
-    linear-gradient(180deg, rgb(3 6 20 / .55), rgb(3 6 20 / 0) 30%);
+    radial-gradient(70% 55% at 50% 58%, rgb(3 6 20 / 0), rgb(6 22 60 / .45) 100%),
+    linear-gradient(180deg, rgb(6 22 60 / .4), rgb(6 22 60 / 0) 30%);
 }
 .xmas-scene__logo { position: absolute; inset: 0; }
 .xmas-scene__copy {
