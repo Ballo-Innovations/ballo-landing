@@ -21,7 +21,7 @@ export function SplashPreview() {
 
   return (
     <div className="xmas-preview">
-      <ChristmasSplashScene apiRef={api} round={round} interactive />
+      <ChristmasSplashScene apiRef={api} round={round} interactive loopAfterMs={6500} />
       <div className="xmas-preview__foot">
         <button
           type="button"
