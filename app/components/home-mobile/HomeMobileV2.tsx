@@ -642,6 +642,8 @@ export default function HomeMobileV2({
   const clientLogos = withoutBackers(partnerLogos, backerLogos);
   const heroCta = useRef<HTMLDivElement>(null);
   const closing = useRef<HTMLElement>(null);
+  // mobileHideDock: no sign-up bar at the bottom (George, 2026-12-24).
+  const showDock = !isFeatureEnabled("mobileHideDock");
   const [dock, setDock] = useState(false);
   const [heroCtaOn, setHeroCtaOn] = useState(true);
 
@@ -670,7 +672,7 @@ export default function HomeMobileV2({
 
   // The Ask Brutus button would sit on the hero's buttons and on the bar, so
   // it steps aside while either is on screen.
-  const hideChat = dock || heroCtaOn;
+  const hideChat = (showDock && dock) || heroCtaOn;
   useEffect(() => {
     document.documentElement.classList.toggle("hm2-hide-chat", hideChat);
     return () => document.documentElement.classList.remove("hm2-hide-chat");
@@ -689,14 +691,16 @@ export default function HomeMobileV2({
         <Trusted clients={clientLogos} backers={backerLogos} />
         <Closing sectionRef={closing} />
       </main>
-      <div className={`hm2-dock${dock ? " is-on" : ""}`} aria-hidden={!dock}>
-        <p>
-          <b>BalloAds</b> is free to start
-        </p>
-        <Link href={APP_LINKS.signUp} className="hm2-btn hm2-btn--white hm2-dock__btn" tabIndex={dock ? 0 : -1}>
-          Create account
-        </Link>
-      </div>
+      {showDock ? (
+        <div className={`hm2-dock${dock ? " is-on" : ""}`} aria-hidden={!dock}>
+          <p>
+            <b>BalloAds</b> is free to start
+          </p>
+          <Link href={APP_LINKS.signUp} className="hm2-btn hm2-btn--white hm2-dock__btn" tabIndex={dock ? 0 : -1}>
+            Create account
+          </Link>
+        </div>
+      ) : null}
     </>
   );
 }
