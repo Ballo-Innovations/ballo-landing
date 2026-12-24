@@ -4,6 +4,7 @@ import { getSiteSettings } from "@/lib/siteSettingsApi";
 import { CHRISTMAS_SETTING_KEY, isChristmasSettingOn } from "@/lib/christmasTheme";
 import HomeClient, { type HomeTestimonialItem, type HomeLogoItem } from "./HomeClient";
 import HomeMobile from "./components/home-mobile/HomeMobile";
+import HomeMobileV2 from "./components/home-mobile/HomeMobileV2";
 import HomeResponsive, { MOBILE_HOME_QUERY, TABLET_HOME_QUERY } from "./components/home-mobile/HomeResponsive";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { headers } from "next/headers";
@@ -217,12 +218,21 @@ export default async function Home() {
       query={tablets ? TABLET_HOME_QUERY : MOBILE_HOME_QUERY}
       desktop={desktop}
       mobile={
-        <HomeMobile
-          christmas={christmas}
-          testimonials={testimonials}
-          partnerLogos={partnerLogos}
-          backerLogos={backerLogos}
-        />
+        isFeatureEnabled("mobileHomeV2") ? (
+          <HomeMobileV2
+            christmas={christmas}
+            testimonials={testimonials}
+            partnerLogos={partnerLogos}
+            backerLogos={backerLogos}
+          />
+        ) : (
+          <HomeMobile
+            christmas={christmas}
+            testimonials={testimonials}
+            partnerLogos={partnerLogos}
+            backerLogos={backerLogos}
+          />
+        )
       }
     />
   );

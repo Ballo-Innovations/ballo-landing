@@ -32,6 +32,7 @@ export type FeatureName =
   | "brutusStage"
   | "mobileHome"
   | "tabletHome"
+  | "mobileHomeV2"
   | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
@@ -139,6 +140,10 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   // With mobileHome: tablets (768-1199px) get the stacked home page too
   // (George, 2026-12-23). Server-only, like mobileHome.
   tabletHome: process.env.NEXT_PUBLIC_FEATURE_TABLET_HOME,
+  // With mobileHome: the second phone design (poster hero, pinned About and
+  // Why, card fan, Brutus film, quote marquee, logo carousel, desktop closing;
+  // 2026-12-24 review). Server-only, like mobileHome.
+  mobileHomeV2: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HOME_V2,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
