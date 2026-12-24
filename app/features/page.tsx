@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import type { StaticImageData } from "next/image";
+import FeaturesMobilePin from "@/app/components/features-mobile/FeaturesMobilePin";
 import { FadeUpReveal } from "@/app/components/ui/FadeUpReveal";
 import person from "@/public/Assets/15.png";
 import phoneFrame from "@/public/Assets/features-phone/frame.png";
@@ -41,6 +42,18 @@ const phoneScreens: { src: StaticImageData; alt: string }[] = [
   { src: screenCalendar, alt: "BalloAds app: campaign calendar" },
   { src: screenBrutus, alt: "BalloAds app: Brutus AI assistant suggesting campaigns" },
   { src: screenAnalytics, alt: "BalloAds app: analytics and reports" },
+];
+
+// One line per feature for the phone opener (mobileFeaturesV2), in featureLabels order.
+const featureBlurbs = [
+  "Send to thousands at once, or only to the people a message is for.",
+  "Broadcasts, replies and catalogues from your verified business number.",
+  "Design, personalise and schedule emails without leaving BalloAds.",
+  "Catch visitors on your site and bring them back with a nudge.",
+  "Every tool one tap from home, built for busy people on phones.",
+  "Plan on a calendar, schedule sends and keep every campaign in one place.",
+  "Brutus drafts campaigns in your voice and suggests who to send them to.",
+  "See deliveries, clicks and what each message earned as it happens.",
 ];
 
 const featureLabels = [
@@ -113,6 +126,7 @@ function chartPoint(value: number, index: number, count: number) {
 
 export default function FeaturesPage() {
   const [active, setActive] = useState(0);
+  const mobilePin = isFeatureEnabled("mobileFeaturesV2");
   const radialRef = useRef<HTMLDivElement>(null);
   const [radialInView, setRadialInView] = useState(false);
 
@@ -205,7 +219,19 @@ export default function FeaturesPage() {
   );
 
   return (
-    <main className="features-page">
+    <main className={`features-page${mobilePin ? " features-page--m2" : ""}`}>
+      {mobilePin ? (
+        <FeaturesMobilePin
+          frame={phoneFrame}
+          features={featureLabels.map((f, i) => ({
+            text: f.text,
+            Icon: f.Icon,
+            tone: f.tone,
+            blurb: featureBlurbs[i],
+            screen: phoneScreens[f.screen],
+          }))}
+        />
+      ) : null}
       <section className="features-radial-section relative px-4 py-14 md:px-8 md:py-20">
         <div className="features-radial-wrap">
         <div ref={radialRef} className="features-radial-host">
