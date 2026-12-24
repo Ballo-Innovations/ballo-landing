@@ -135,6 +135,12 @@ export type TubesCursorProps = {
   bloom?: BloomOptions;
   /** Re-roll both palettes on click. Off by default: the colours are brand. */
   recolorOnClick?: boolean;
+  /**
+   * Phones have no pointer to chase. With this on the effect also runs on
+   * touch screens and is steered by a pointer of its own that loops a slow
+   * figure of eight over the layer, only while the layer is on screen.
+   */
+  autoPilot?: boolean;
 };
 
 const randomColors = (count: number) =>
@@ -154,6 +160,7 @@ export function TubesCursor({
   lightIntensity = 360,
   bloom = DEFAULT_BLOOM,
   recolorOnClick = false,
+  autoPilot = false,
 }: TubesCursorProps) {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -171,7 +178,10 @@ export function TubesCursor({
 
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if ((!autoPilot && !finePointer.matches) || reducedMotion.matches) return;
+    let pilotFrame = 0;
+    let pilotStop = () => {};
+    let pilotOn = false;
 
     // A context is created and immediately dropped rather than trusting a
     // `WebGL2RenderingContext in window` check: the constructor exists on
@@ -237,6 +247,27 @@ export function TubesCursor({
           // Drives the opacity transition in tubes-cursor.css, so the first
           // painted frame fades in instead of snapping on.
           wrapper.dataset.ready = "true";
+          if (autoPilot) {
+            const t0 = performance.now();
+            const fly = (now: number) => {
+              pilotFrame = 0;
+              if (cancelled || !pilotOn) return;
+              const r = wrapper.getBoundingClientRect();
+              const t = (now - t0) / 1000;
+              const x = r.left + r.width * (0.5 + 0.36 * Math.sin(t * 0.7));
+              const y = r.top + r.height * (0.5 + 0.22 * Math.sin(t * 1.4));
+              document.body.dispatchEvent(
+                new PointerEvent("pointermove", { clientX: x, clientY: y, bubbles: true, pointerType: "mouse" })
+              );
+              pilotFrame = requestAnimationFrame(fly);
+            };
+            const seen = new IntersectionObserver(([entry]) => {
+              pilotOn = entry.isIntersecting;
+              if (pilotOn && !pilotFrame) pilotFrame = requestAnimationFrame(fly);
+            });
+            seen.observe(wrapper);
+            pilotStop = () => seen.disconnect();
+          }
         })
         .catch((error) => {
           // A decoration: a CDN that is blocked or offline leaves the section
@@ -265,6 +296,8 @@ export function TubesCursor({
 
     return () => {
       cancelled = true;
+      pilotStop();
+      if (pilotFrame) cancelAnimationFrame(pilotFrame);
       warm.remove();
       observer.disconnect();
       window.removeEventListener("resize", frameCamera);
@@ -273,7 +306,7 @@ export function TubesCursor({
       appRef.current?.dispose();
       appRef.current = null;
     };
-  }, []);
+  }, [autoPilot]);
 
   const handleClick = React.useCallback(() => {
     if (!recolorOnClick || !appRef.current) return;
