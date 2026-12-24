@@ -18,20 +18,22 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Playfair_Display } from "next/font/google";
 import { SantaHatLogo, type SantaHatLogoApi } from "@/app/components/ui/santa-hat-logo";
 import { useChristmasActive } from "./ChristmasTheme";
 
-const serif = Playfair_Display({ subsets: ["latin"], style: ["italic"], weight: ["500"], display: "swap" });
-
 const SEEN_KEY = "balloads.xmas-splash-seen";
-const HOLD_AFTER_LAND_MS = 1800;
+// Long enough for the hat to tip, flip off and land again before fading.
+const HOLD_AFTER_LAND_MS = 5400;
 const FADE_MS = 700;
-const MAX_MS = 7000;
+const MAX_MS = 11000;
+// After the hat lands it tips, then flips into the air on its own.
+const TIP_AFTER_MS = 900;
+const TOSS_AFTER_MS = 2300;
 
 const LOGO = "/Assets/christmas/balloads-mark-3d.webp";
 const HAT = "/Assets/christmas/santa-hat.webp";
-const HAT_ANCHOR = [0.45, 0.5];
+// Middle of the fur brim, so the brim centres on the dot.
+const HAT_ANCHOR = [0.4, 0.52];
 const HAT_TAIL = [
   [0.765, 0.615],
   [0.96, 0.54],
@@ -64,9 +66,33 @@ type SceneProps = {
   /** Bump to replay the title entrance. */
   round?: number;
   interactive?: boolean;
+  /** Replay the whole drop this long after it lands (review page). */
+  loopAfterMs?: number;
 };
 
-export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = false }: SceneProps) {
+export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = false, loopAfterMs }: SceneProps) {
+  const ownApi = useRef<SantaHatLogoApi | null>(null);
+  const api = apiRef ?? ownApi;
+  const steps = useRef<number[]>([]);
+  const clearSteps = () => {
+    steps.current.forEach((id) => window.clearTimeout(id));
+    steps.current = [];
+  };
+  useEffect(() => clearSteps, []);
+
+  // The hat tips and flips by itself; nobody has to click. Only runs on the
+  // first landing of each drop (onLand doesn't fire for the toss's landing).
+  const landed = () => {
+    clearSteps();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      steps.current.push(window.setTimeout(() => api.current?.tip(), TIP_AFTER_MS));
+      steps.current.push(window.setTimeout(() => api.current?.toss(), TOSS_AFTER_MS));
+      if (loopAfterMs) steps.current.push(window.setTimeout(() => api.current?.replay(), loopAfterMs));
+    }
+    onLand?.();
+  };
+
   return (
     <div className="xmas-scene">
       <div className="xmas-scene__glow" aria-hidden="true" />
@@ -97,19 +123,19 @@ export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = 
         logoBase={0.74}
         hatAnchor={HAT_ANCHOR}
         hatTail={HAT_TAIL}
-        hatWidth={0.62}
-        hatX={0.3}
-        hatY={0.05}
-        hatRotate={-6}
+        hatWidth={0.58}
+        hatX={0.27}
+        hatY={0.11}
+        hatRotate={-9}
         interactive={interactive}
         groundLight="rgb(236 240 252)"
         groundShade="rgb(150 166 206)"
-        apiRef={apiRef}
-        onLand={onLand}
+        apiRef={api}
+        onLand={landed}
       />
       <div className="xmas-scene__copy" key={round}>
         <div className="xmas-scene__eyebrow">Season&apos;s greetings from BalloAds</div>
-        <h2 className={`xmas-scene__title ${serif.className}`}>Happy Holidays</h2>
+        <h2 className="xmas-scene__title">Happy Holidays</h2>
         <p className="xmas-scene__text">Thank you for growing with us this year.</p>
       </div>
     </div>
