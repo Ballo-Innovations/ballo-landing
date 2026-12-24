@@ -135,6 +135,9 @@ function useOnScreen(ref: React.RefObject<HTMLElement | null>, threshold = 0.2) 
 
 /* ---------------------------------------------------------------- Hero -- */
 
+// mobileHeroPin: how fast each floating photo rises during the hold, by order.
+const THUMB_SPEEDS = [0.45, 0.8, 0.3, 0, 0, 0, 0.95, 0.55, 0.7];
+
 function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObject<HTMLDivElement | null> }) {
   const reduced = useReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
@@ -144,6 +147,11 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
   const section = useRef<HTMLElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  // mobileHeroPin: the hero holds still while the heading slides up and every
+  // line hidden behind the person has shown, then the page scrolls on.
+  const pin = parallax && isFeatureEnabled("mobileHeroPin");
+  const [pinDist, setPinDist] = useState(0);
+  const pinRef = useRef(0);
 
   // Heading rises out from behind the person faster than the page scrolls;
   // the person drifts down and the floating photos fade early.
@@ -156,24 +164,53 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
       const el = section.current;
       if (!el) return;
       const h = el.offsetHeight;
-      const y = Math.min(Math.max(window.scrollY, 0), h);
+      const d = pinRef.current;
+      const raw = Math.max(window.scrollY, 0);
+      const held = Math.min(raw, d);
+      const y = Math.min(Math.max(raw - d, 0), h);
       const p = y / h;
-      if (topRef.current) topRef.current.style.transform = `translate3d(0, ${-y * 0.7}px, 0)`;
+      if (topRef.current) topRef.current.style.transform = `translate3d(0, ${-held - y * 0.7}px, 0)`;
       if (stage.current) stage.current.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
+      if (thumbsRef.current && pin) {
+        // Each photo drifts up at its own speed while the hero holds (margin,
+        // since transform and translate are taken by the tilt and float).
+        Array.from(thumbsRef.current.children).forEach((n, i) => {
+          (n as HTMLElement).style.marginTop = `${(-held * THUMB_SPEEDS[i % THUMB_SPEEDS.length]).toFixed(1)}px`;
+        });
+      }
       if (thumbsRef.current) {
         thumbsRef.current.style.transform = `translate3d(0, ${-y * 0.3}px, 0)`;
         thumbsRef.current.style.opacity = String(Math.max(0, 1 - p * 3));
       }
     };
+    const measure = () => {
+      if (!pin) return;
+      const el = section.current;
+      const span = topRef.current?.querySelector("h1 span");
+      const img = stage.current?.querySelector(".hm2-people__img.is-on") ?? stage.current;
+      if (!el || !span || !img || !topRef.current) return;
+      const shift = new DOMMatrixReadOnly(getComputedStyle(topRef.current).transform).m42;
+      // Scroll until the last hidden line clears the top of the person.
+      const spanBottom = span.getBoundingClientRect().bottom - shift;
+      const personTop = img.getBoundingClientRect().top + window.scrollY - (stage.current ? new DOMMatrixReadOnly(getComputedStyle(stage.current).transform).m42 : 0);
+      const d = Math.max(0, Math.round(spanBottom + window.scrollY - personTop + 28));
+      pinRef.current = d;
+      setPinDist(d);
+    };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    measure();
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
       nodes.forEach((n) => {
         if (n) {
@@ -182,7 +219,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
         }
       });
     };
-  }, [parallax, reduced]);
+  }, [parallax, reduced, pin]);
 
   useEffect(() => {
     if (reduced || !onScreen) return;
@@ -202,7 +239,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
     { kind: "small", src: sized(byId("nonprofit"), 72, 72) },
   ];
 
-  return (
+  const hero = (
     <section
       ref={section}
       className={`hm2-hero${parallax ? " hm2-hero--px" : ""}${isFeatureEnabled("mobileAboutArt") ? " hm2-hero--blend" : ""}`}
@@ -214,7 +251,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
           Reach every customer.<span>On SMS, WhatsApp and email.</span>
         </h1>
       </div>
-      <div ref={thumbsRef} className="hm2-thumbs" aria-hidden="true">
+      <div ref={thumbsRef} className={`hm2-thumbs${pin ? " hm2-thumbs--no-icons" : ""}`} aria-hidden="true">
         {thumbs.map((t, i) => (
           <span key={i} className={`hm2-thumb hm2-thumb--${t.kind}`}>
             <Image
@@ -253,6 +290,13 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
         </Link>
       </div>
     </section>
+  );
+  if (!pin) return hero;
+  return (
+    <div className="hm2-hero-pin">
+      {hero}
+      <div aria-hidden="true" style={{ height: pinDist }} />
+    </div>
   );
 }
 

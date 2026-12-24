@@ -182,6 +182,13 @@ export function TubesCursor({
     let pilotFrame = 0;
     let pilotStop = () => {};
     let pilotOn = false;
+    // On touch screens the tubes follow only the pilot, never a finger. The
+    // library listens on document.body; a body listener added before it loads
+    // runs first, so it can stop real touch moves while the tubes are on screen.
+    const ignoreTouch = (e: PointerEvent) => {
+      if (pilotOn && e.isTrusted && e.pointerType !== "mouse") e.stopImmediatePropagation();
+    };
+    if (autoPilot) document.body.addEventListener("pointermove", ignoreTouch);
 
     // A context is created and immediately dropped rather than trusting a
     // `WebGL2RenderingContext in window` check: the constructor exists on
@@ -296,6 +303,7 @@ export function TubesCursor({
 
     return () => {
       cancelled = true;
+      document.body.removeEventListener("pointermove", ignoreTouch);
       pilotStop();
       if (pilotFrame) cancelAnimationFrame(pilotFrame);
       warm.remove();
