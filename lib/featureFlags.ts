@@ -35,6 +35,7 @@ export type FeatureName =
   | "mobileHomeV2"
   | "mobileHeroParallax"
   | "mobileHideDock"
+  | "mobileAboutArt"
   | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
@@ -151,6 +152,9 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   mobileHeroParallax: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HERO_PARALLAX,
   // With mobileHomeV2: no sign-up bar at the bottom of the phone page.
   mobileHideDock: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HIDE_DOCK,
+  // With mobileHomeV2: hero blends into the page background and What We're
+  // About carries the desktop closing scene (tubes + glass icons) as a still.
+  mobileAboutArt: process.env.NEXT_PUBLIC_FEATURE_MOBILE_ABOUT_ART,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
