@@ -18,11 +18,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Playfair_Display } from "next/font/google";
 import { SantaHatLogo, type SantaHatLogoApi } from "@/app/components/ui/santa-hat-logo";
 import { useChristmasActive } from "./ChristmasTheme";
-
-const serif = Playfair_Display({ subsets: ["latin"], style: ["italic"], weight: ["500"], display: "swap" });
 
 const SEEN_KEY = "balloads.xmas-splash-seen";
 // Long enough for the hat to tip, flip off and land again before fading.
@@ -137,7 +134,7 @@ export function ChristmasSplashScene({ apiRef, onLand, round = 0, interactive = 
       />
       <div className="xmas-scene__copy" key={round}>
         <div className="xmas-scene__eyebrow">Season&apos;s greetings from BalloAds</div>
-        <h2 className={`xmas-scene__title ${serif.className}`}>Happy Holidays</h2>
+        <h2 className="xmas-scene__title">Happy Holidays</h2>
         <p className="xmas-scene__text">Thank you for growing with us this year.</p>
       </div>
     </div>
