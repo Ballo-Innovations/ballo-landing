@@ -146,6 +146,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
   // the person drifts down and the floating photos fade early.
   useEffect(() => {
     if (!parallax || reduced) return;
+    const nodes = [topRef.current, stage.current, thumbsRef.current];
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -171,7 +172,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
-      [topRef.current, stage.current, thumbsRef.current].forEach((n) => {
+      nodes.forEach((n) => {
         if (n) {
           n.style.transform = "";
           n.style.opacity = "";
