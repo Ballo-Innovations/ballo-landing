@@ -158,6 +158,27 @@
   pointer-events: none;
 }
 
+/* mobileHeroParallax: the person stands in front of the heading. */
+.hm2-hero--px .hm2-hero__top,
+.hm2-hero--px .hm2-thumbs {
+  z-index: 1;
+  will-change: transform;
+}
+.hm2-hero--px .hm2-people {
+  z-index: 3;
+  will-change: transform;
+}
+.hm2-hero--px::after {
+  z-index: 4;
+  height: 320px;
+}
+.hm2-hero--px .hm2-hero__bar {
+  z-index: 5;
+}
+.hm2-hero--px .hm2-hero__title {
+  font-size: 3.625rem;
+}
+
 /* Photos and channel icons floating around the heading. Each moves in its
    own slow circle; `translate` keeps the tilt in `transform`. */
 .hm2-thumbs {

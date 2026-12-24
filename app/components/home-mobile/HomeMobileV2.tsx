@@ -1,5 +1,6 @@
 "use client";
 
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -136,6 +137,48 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
   const stage = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(stage, 0.1);
   const [active, setActive] = useState(0);
+  const parallax = isFeatureEnabled("mobileHeroParallax");
+  const section = useRef<HTMLElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+
+  // Heading rises out from behind the person faster than the page scrolls;
+  // the person drifts down and the floating photos fade early.
+  useEffect(() => {
+    if (!parallax || reduced) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = section.current;
+      if (!el) return;
+      const h = el.offsetHeight;
+      const y = Math.min(Math.max(window.scrollY, 0), h);
+      const p = y / h;
+      if (topRef.current) topRef.current.style.transform = `translate3d(0, ${-y * 0.7}px, 0)`;
+      if (stage.current) stage.current.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
+      if (thumbsRef.current) {
+        thumbsRef.current.style.transform = `translate3d(0, ${-y * 0.3}px, 0)`;
+        thumbsRef.current.style.opacity = String(Math.max(0, 1 - p * 3));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      [topRef.current, stage.current, thumbsRef.current].forEach((n) => {
+        if (n) {
+          n.style.transform = "";
+          n.style.opacity = "";
+        }
+      });
+    };
+  }, [parallax, reduced]);
 
   useEffect(() => {
     if (reduced || !onScreen) return;
@@ -156,14 +199,18 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
   ];
 
   return (
-    <section className="hm2-hero" aria-labelledby="hm2-hero-title">
-      <div className="hm2-hero__top">
+    <section
+      ref={section}
+      className={`hm2-hero${parallax ? " hm2-hero--px" : ""}`}
+      aria-labelledby="hm2-hero-title"
+    >
+      <div ref={topRef} className="hm2-hero__top">
         <p className="hm2-kick">AI-Powered Performance Marketing</p>
         <h1 id="hm2-hero-title" className="hm2-hero__title">
           Reach every customer.<span>On SMS, WhatsApp and email.</span>
         </h1>
       </div>
-      <div className="hm2-thumbs" aria-hidden="true">
+      <div ref={thumbsRef} className="hm2-thumbs" aria-hidden="true">
         {thumbs.map((t, i) => (
           <span key={i} className={`hm2-thumb hm2-thumb--${t.kind}`}>
             <Image
