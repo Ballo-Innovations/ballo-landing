@@ -37,6 +37,7 @@ export type FeatureName =
   | "mobileHideDock"
   | "mobileAboutArt"
   | "mobileFeaturesV2"
+  | "mobileHeroPin"
   | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
@@ -158,6 +159,8 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   mobileAboutArt: process.env.NEXT_PUBLIC_FEATURE_MOBILE_ABOUT_ART,
   // Phone Features: pinned header and one ring that becomes the progress bar.
   mobileFeaturesV2: process.env.NEXT_PUBLIC_FEATURE_MOBILE_FEATURES_V2,
+  // With mobileHeroParallax: hero holds until the hidden heading lines show; no channel icons.
+  mobileHeroPin: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HERO_PIN,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
