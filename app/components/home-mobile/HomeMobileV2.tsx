@@ -28,6 +28,9 @@ import personEmailXmas from "@/public/Assets/christmas/woman-laptop-santa.png";
 import personPushXmas from "@/public/Assets/christmas/woman-arms-elf.png";
 import iconWhatsapp from "@/public/Assets/home-mobile/ic-wa.png";
 import iconSms from "@/public/Assets/home-mobile/ic-sms.png";
+import { FloatingGlassIcons } from "@/app/components/ui/FloatingGlassIcons";
+import { TubesCursor } from "@/app/components/ui/TubesCursor";
+import aboutTubes from "@/public/Assets/home-mobile/about-tubes.webp";
 import iconEmail from "@/public/Assets/home-mobile/ic-email.png";
 import glassShield from "@/public/Assets/glass-icon-shield.png";
 import glassMessages from "@/public/Assets/glass-icon-messeges.png";
@@ -202,7 +205,7 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
   return (
     <section
       ref={section}
-      className={`hm2-hero${parallax ? " hm2-hero--px" : ""}`}
+      className={`hm2-hero${parallax ? " hm2-hero--px" : ""}${isFeatureEnabled("mobileAboutArt") ? " hm2-hero--blend" : ""}`}
       aria-labelledby="hm2-hero-title"
     >
       <div ref={topRef} className="hm2-hero__top">
@@ -224,18 +227,20 @@ function Hero({ christmas, ctaRef }: { christmas: boolean; ctaRef: React.RefObje
           </span>
         ))}
       </div>
-      <div ref={stage} className="hm2-people" aria-hidden="true">
-        {PEOPLE.map((p, i) => (
-          <Image
-            key={`${p.key}-${christmas ? "x" : "s"}`}
-            src={christmas ? p.xmas : p.src}
-            alt=""
-            data-person={p.key}
-            className={`hm2-people__img${i === active ? " is-on" : ""}`}
-            sizes="(max-width: 767px) 90vw, 480px"
-            priority={i === 0}
-          />
-        ))}
+      <div className="hm2-people-clip">
+        <div ref={stage} className="hm2-people" aria-hidden="true">
+          {PEOPLE.map((p, i) => (
+            <Image
+              key={`${p.key}-${christmas ? "x" : "s"}`}
+              src={christmas ? p.xmas : p.src}
+              alt=""
+              data-person={p.key}
+              className={`hm2-people__img${i === active ? " is-on" : ""}`}
+              sizes="(max-width: 767px) 90vw, 480px"
+              priority={i === 0}
+            />
+          ))}
+        </div>
       </div>
       <div ref={ctaRef} className="hm2-hero__bar">
         <Link href={APP_LINKS.signUp} className="hm2-btn hm2-btn--white">
@@ -258,6 +263,8 @@ function About() {
   const title = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLParagraphElement>(null);
   const rule = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const withArt = isFeatureEnabled("mobileAboutArt");
   const reduced = useReducedMotion();
   usePinProgress(wrap, (p) => {
     const t = reduced ? 1 : p;
@@ -270,14 +277,34 @@ function About() {
       body.current.style.transform = `translateY(${((1 - b) * 24).toFixed(1)}px)`;
     }
     if (rule.current) rule.current.style.width = `${(b * 70).toFixed(1)}%`;
+    // The scene is the background while the heading is alone, then dims
+    // behind the paragraph so the text keeps its contrast.
+    if (art.current) {
+      art.current.style.opacity = (Math.min(1, 0.35 + e) * (1 - 0.82 * b)).toFixed(3);
+      art.current.style.transform = `scale(${(1.12 - 0.12 * e).toFixed(3)})`;
+    }
   });
   return (
     <section ref={wrap} className="hm2-about" aria-labelledby="hm2-about-title">
       <div className="hm2-about__stage">
+        {withArt ? (
+          <div ref={art} className="hm2-about__art" aria-hidden="true">
+            <Image
+              src={aboutTubes}
+              alt=""
+              fill
+              sizes="(max-width: 767px) 100vw, 560px"
+              placeholder="blur"
+              className="hm2-about__still"
+            />
+            <TubesCursor autoPilot className="hm2-about__tubes" />
+            <FloatingGlassIcons />
+          </div>
+        ) : null}
         <h2 ref={title} id="hm2-about-title" className="hm2-silver hm2-about__title">
           <span>What We&rsquo;re About</span>
         </h2>
-        <div ref={rule} className="hm2-about__rule" aria-hidden="true" />
+        {withArt ? null : <div ref={rule} className="hm2-about__rule" aria-hidden="true" />}
         <p ref={body} className="hm2-about__body">
           {ABOUT}
         </p>
@@ -597,7 +624,11 @@ function Closing({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | nul
     { src: glassEmail, cls: "hm2-gi--4" },
   ];
   return (
-    <section ref={sectionRef} className="hm2-close" aria-labelledby="hm2-close-title">
+    <section
+      ref={sectionRef}
+      className={`hm2-close${isFeatureEnabled("mobileAboutArt") ? " hm2-close--center" : ""}`}
+      aria-labelledby="hm2-close-title"
+    >
       {icons.map((ic) => (
         <span key={ic.cls} className={`hm2-gi ${ic.cls}`} aria-hidden="true">
           <Image src={ic.src} alt="" sizes="96px" />
