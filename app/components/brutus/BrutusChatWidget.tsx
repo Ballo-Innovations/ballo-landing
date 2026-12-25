@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { BrutusChatSource } from "@/lib/brutusChat";
 import { MAX_MESSAGE_CHARS } from "@/lib/brutusChat";
+import { splitContactLinks } from "@/lib/contactLinks";
 import { BrutusRobot } from "./BrutusRobot";
 import { BRUTUS_ASK_EVENT, BRUTUS_OPEN_EVENT, type BrutusAskDetail } from "./brutusAsk";
 import { LAUNCHER_TUCK_QUERY, nextTucked } from "@/lib/launcherTuck";
@@ -44,7 +45,7 @@ const GREETING: Message = {
   // Kept in step with STARTER_QUESTIONS in brutus's site-assistant-smalltalk.ts.
   // Both are verified to retrieve an answer: a chip that dead-ends is worse
   // than no chip at all.
-  followUps: ["How do I improve my SMS results?", "How much does SMS cost?"],
+  followUps: ["How do I send my first campaign?", "How much does SMS cost?"],
 };
 
 export function BrutusChatWidget() {
@@ -55,6 +56,8 @@ export function BrutusChatWidget() {
   const nextId = useRef(1);
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const router = useRouter();
 
   // Read the flag after mount so the server and client render the same markup.
@@ -149,6 +152,9 @@ export function BrutusChatWidget() {
 
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
+    // Closing removes the focused control, so keyboard users go back to the button.
+    else if (wasOpen.current) launcherRef.current?.focus({ preventScroll: true });
+    wasOpen.current = isOpen;
   }, [isOpen]);
 
   useEffect(() => {
@@ -189,6 +195,8 @@ export function BrutusChatWidget() {
         const data = await res.json().catch(() => null);
 
         if (!res.ok) {
+          // Put the question back so trying again is one tap.
+          setInput((typed) => typed || message);
           setMessages((prev) => [
             ...prev,
             {
@@ -218,6 +226,7 @@ export function BrutusChatWidget() {
           },
         ]);
       } catch {
+        setInput((typed) => typed || message);
         setMessages((prev) => [
           ...prev,
           {
@@ -253,6 +262,7 @@ export function BrutusChatWidget() {
           a second one sitting on top of the card is just clutter. */}
       {!isOpen ? (
         <button
+          ref={launcherRef}
           type="button"
           className="brutus-widget__launcher brutus-widget__launcher--robot"
           onClick={() => setIsOpen(true)}
@@ -316,7 +326,19 @@ export function BrutusChatWidget() {
                 <div
                   className={`brutus-widget__bubble${message.isError ? " brutus-widget__bubble--error" : ""}`}
                 >
-                  <p>{message.content}</p>
+                  <p>
+                    {message.role === "user"
+                      ? message.content
+                      : splitContactLinks(message.content).map((part, i) =>
+                          part.href ? (
+                            <a key={i} href={part.href}>
+                              {part.text}
+                            </a>
+                          ) : (
+                            part.text
+                          ),
+                        )}
+                  </p>
                 </div>
 
                 {message.sources && message.sources.length > 0 ? (
@@ -392,7 +414,6 @@ export function BrutusChatWidget() {
                 placeholder="Ask a question"
                 maxLength={MAX_MESSAGE_CHARS}
                 aria-label="Your question"
-                disabled={isSending}
               />
               <button
                 type="submit"
@@ -410,7 +431,7 @@ export function BrutusChatWidget() {
                   somewhere to go. Dropped when the bubble above already offers it,
                   so the same button never shows twice. */}
               {last?.offerHandoff ? (
-                "If Brutus is not sure, our team will follow up."
+                "If Brutus is not sure, our team can help."
               ) : (
                 <>
                   <button
