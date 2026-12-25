@@ -38,6 +38,7 @@ export type FeatureName =
   | "mobileAboutArt"
   | "mobileFeaturesV2"
   | "mobileHeroPin"
+  | "mobileAboutNoTubes"
   | "xmasSplash";
 
 const STORAGE_KEY = "balloads.feature-overrides";
@@ -161,6 +162,8 @@ const FEATURE_ENV_VALUES: Record<FeatureName, string | undefined> = {
   mobileFeaturesV2: process.env.NEXT_PUBLIC_FEATURE_MOBILE_FEATURES_V2,
   // With mobileHeroParallax: hero holds until the hidden heading lines show; no channel icons.
   mobileHeroPin: process.env.NEXT_PUBLIC_FEATURE_MOBILE_HERO_PIN,
+  // With mobileAboutArt: What We're About keeps the glass icons but drops the tubes.
+  mobileAboutNoTubes: process.env.NEXT_PUBLIC_FEATURE_MOBILE_ABOUT_NO_TUBES,
   trustedLockScreen: process.env.NEXT_PUBLIC_FEATURE_TRUSTED_LOCK_SCREEN,
   sectionTitles: process.env.NEXT_PUBLIC_FEATURE_SECTION_TITLES,
   defaultPageBg: process.env.NEXT_PUBLIC_FEATURE_DEFAULT_PAGE_BG,
