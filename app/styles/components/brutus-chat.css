@@ -266,6 +266,20 @@
   white-space: pre-wrap;
 }
 
+/* A phone number or email in a reply. */
+.brutus-widget__bubble a {
+  color: #9fe8ff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  white-space: nowrap;
+}
+
+.brutus-widget__bubble a:focus-visible {
+  outline: 2px solid #9fe8ff;
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
 .brutus-widget__row--in .brutus-widget__bubble {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom-left-radius: 0.4rem;

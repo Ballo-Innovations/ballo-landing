@@ -7,6 +7,8 @@
  * only thing that talks to Brutus.
  */
 
+import { fixBrandName } from "./brandName";
+
 export const BRUTUS_CHAT_TASK = "site-assistant";
 
 /** Matches SITE_MAX_MESSAGE_CHARS in brutus (the task rejects longer). */
@@ -141,7 +143,7 @@ export function normalizeBrutusChatAnswer(data: unknown): BrutusChatAnswer | nul
   if (!data || typeof data !== "object") return null;
   const record = data as Record<string, unknown>;
 
-  const reply = typeof record.reply === "string" ? record.reply.trim() : "";
+  const reply = typeof record.reply === "string" ? fixBrandName(record.reply.trim()) : "";
   if (!reply) return null;
 
   const sources: BrutusChatSource[] = Array.isArray(record.sources)
@@ -149,7 +151,7 @@ export function normalizeBrutusChatAnswer(data: unknown): BrutusChatAnswer | nul
         .filter((s): s is Record<string, unknown> => !!s && typeof s === "object")
         .map((s) => ({
           type: typeof s.type === "string" ? s.type : "page",
-          title: typeof s.title === "string" ? s.title : "",
+          title: typeof s.title === "string" ? fixBrandName(s.title) : "",
           ...(typeof s.url === "string" && s.url.startsWith("/") ? { url: s.url } : {}),
         }))
         .filter((s) => s.title !== "")
@@ -161,7 +163,9 @@ export function normalizeBrutusChatAnswer(data: unknown): BrutusChatAnswer | nul
     confidence: typeof record.confidence === "number" ? record.confidence : 0,
     sources,
     followUps: Array.isArray(record.followUps)
-      ? record.followUps.filter((f): f is string => typeof f === "string" && f.trim() !== "")
+      ? record.followUps
+          .filter((f): f is string => typeof f === "string" && f.trim() !== "")
+          .map(fixBrandName)
       : [],
     escalate: record.escalate === true,
   };
