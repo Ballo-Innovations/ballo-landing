@@ -309,6 +309,8 @@ function About() {
   const rule = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLDivElement>(null);
   const withArt = isFeatureEnabled("mobileAboutArt");
+  // mobileAboutNoTubes: only the floating glass icons, no tubes (2026-12-25).
+  const noTubes = isFeatureEnabled("mobileAboutNoTubes");
   const reduced = useReducedMotion();
   usePinProgress(wrap, (p) => {
     const t = reduced ? 1 : p;
@@ -332,16 +334,20 @@ function About() {
     <section ref={wrap} className="hm2-about" aria-labelledby="hm2-about-title">
       <div className="hm2-about__stage">
         {withArt ? (
-          <div ref={art} className="hm2-about__art" aria-hidden="true">
-            <Image
-              src={aboutTubes}
-              alt=""
-              fill
-              sizes="(max-width: 767px) 100vw, 560px"
-              placeholder="blur"
-              className="hm2-about__still"
-            />
-            <TubesCursor autoPilot className="hm2-about__tubes" />
+          <div ref={art} className={`hm2-about__art${noTubes ? " hm2-about__art--icons" : ""}`} aria-hidden="true">
+            {noTubes ? null : (
+              <>
+                <Image
+                  src={aboutTubes}
+                  alt=""
+                  fill
+                  sizes="(max-width: 767px) 100vw, 560px"
+                  placeholder="blur"
+                  className="hm2-about__still"
+                />
+                <TubesCursor autoPilot className="hm2-about__tubes" />
+              </>
+            )}
             <FloatingGlassIcons />
           </div>
         ) : null}
