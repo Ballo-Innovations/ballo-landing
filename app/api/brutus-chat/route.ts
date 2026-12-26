@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { callBrutusChat, validateBrutusChatRequest } from "@/lib/brutusChat";
+import { brutusFailureHeaders, callBrutusChat, validateBrutusChatRequest } from "@/lib/brutusChat";
 import { clientKeyFromHeaders, createRateLimiter } from "@/lib/rateLimit";
 
 /** Leaves headroom over the client's 25s upstream timeout. */
@@ -31,7 +31,10 @@ export async function POST(request: NextRequest) {
 
   const result = await callBrutusChat(validated.value);
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: result.status });
+    return NextResponse.json(
+      { error: result.error },
+      { status: result.status, headers: brutusFailureHeaders(result) },
+    );
   }
 
   return NextResponse.json(result.answer);
